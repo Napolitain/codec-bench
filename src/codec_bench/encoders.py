@@ -163,7 +163,25 @@ def amd_devices():
     return nodes
 
 
-def recipes(*, amd_nodes=None, nvenc_gpu=None):
+PRESET_SETS = ("all", "baseline", "supplemental")
+
+
+def recipes(*, amd_nodes=None, nvenc_gpu=None, preset_set="all"):
+    if preset_set not in PRESET_SETS:
+        raise ValueError(f"Unknown preset set: {preset_set}")
+    if preset_set != "supplemental":
+        yield from baseline_recipes(amd_nodes, nvenc_gpu)
+    if preset_set != "baseline":
+        for codec, name, presets in (
+            ("h264", "libx264", ("fast", "veryslow")),
+            ("hevc", "libx265", ("fast", "veryslow")),
+            ("av1", "libsvtav1", ("8", "2")),
+        ):
+            for preset in presets:
+                yield Encoder(codec, name, preset, ("-preset", preset))
+
+
+def baseline_recipes(amd_nodes, nvenc_gpu):
     if amd_nodes is None:
         amd_nodes = amd_devices()
     if nvenc_gpu is None:

@@ -10,7 +10,7 @@ from pathlib import Path
 from filelock import Timeout
 
 from .diagnostics import diagnostics
-from .encoders import Tools, execute, inspect_stream, recipes
+from .encoders import PRESET_SETS, Tools, execute, inspect_stream, recipes
 from .metrics import frame_clock
 from .results import submit, validate
 from .runner import benchmark
@@ -57,6 +57,12 @@ def parser():
     run = sub.add_parser("run", help="Probe encoders, measure and checkpoint each completed point")
     run.add_argument("--smoke", action="store_true")
     run.add_argument(
+        "--preset-set",
+        choices=PRESET_SETS,
+        default="all",
+        help="Select all recipes, the original baseline, or only the additional software presets",
+    )
+    run.add_argument(
         "--keep-streams",
         action="store_true",
         help="Keep scored video files locally for repeatable analysis",
@@ -97,7 +103,7 @@ def dispatch(args, cache):
             for scene in SEEDS:
                 print(reference(cache / "references", scene, SMOKE if args.smoke else FULL))
         case "run":
-            benchmark(cache, args.smoke, args.fresh, args.keep_streams)
+            benchmark(cache, args.smoke, args.fresh, args.keep_streams, args.preset_set)
         case "submit":
             directory = (
                 args.directory

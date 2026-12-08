@@ -25,7 +25,7 @@ def test_native_encoder_checkpoint(tmp_path, native, monkeypatch):
     monkeypatch.setattr(runner, "reference", smoke_reference)
     software = next(encoders.recipes())
     missing = encoders.Encoder("av1", "unavailable_test", "test", ())
-    monkeypatch.setattr(runner, "recipes", lambda: [software, missing])
+    monkeypatch.setattr(runner, "recipes", lambda **_: [software, missing])
     directory = runner.benchmark(tmp_path, smoke=True, keep_streams=True)
     run = json.loads((directory / "run.json").read_text())
     assert run["complete"] and len(run["points"]) == 1
@@ -236,7 +236,7 @@ def test_bad_alignment(monkeypatch, tmp_path):
 
 def test_probe_outcomes(monkeypatch, tmp_path):
     a, b = list(encoders.recipes())[:2]
-    monkeypatch.setattr(runner, "recipes", lambda: [a, b])
+    monkeypatch.setattr(runner, "recipes", lambda **_: [a, b])
 
     def reject(args):
         if "-encoders" in args:
@@ -267,6 +267,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     for tail in (
         ["generate", "--smoke"],
         ["run", "--fresh", "--keep-streams"],
+        ["run", "--preset-set", "supplemental"],
         ["submit"],
         ["validate", str(tmp_path)],
         ["site"],
@@ -277,7 +278,8 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     cache = tmp_path.resolve()
     assert handlers.mock_calls == [
         *(call.reference(cache / "references", scene, sources.SMOKE) for scene in sources.SEEDS),
-        call.benchmark(cache, False, True, True),
+        call.benchmark(cache, False, True, True, "all"),
+        call.benchmark(cache, False, False, False, "supplemental"),
         call.submit(cache / "runs" / "latest"),
         call.validate(tmp_path),
         call.build(Path("results"), Path("_site"), cache),

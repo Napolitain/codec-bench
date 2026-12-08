@@ -38,11 +38,15 @@ Before timing a full run, the harness wraps a moving reference losslessly in Mat
 
 The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordered sample bytes and excludes container headers. All three canonical hashes are checked during generation and on cache reuse. A new source or scoring protocol needs a new version before pooling its results. These scenes characterize synthetic workloads. Future film excerpts need their own provenance and reference hashes.
 
-| Codec | Medium CPU anchor | Slow CPU anchor | Hardware adapters |
+| Codec | Baseline software presets | Supplemental software presets | Hardware adapters |
 | --- | --- | --- | --- |
-| H.264 | x264 medium | x264 slow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
-| HEVC | x265 medium | x265 slow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
-| AV1 | SVT-AV1 preset 6 | SVT-AV1 preset 4 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
+| H.264 | x264 medium, slow | x264 fast, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
+| HEVC | x265 medium, slow | x265 fast, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
+| AV1 | SVT-AV1 6, 4 | SVT-AV1 8, 2 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
+
+The default `run` measures both software columns and the available hardware adapters. On a machine with an existing baseline, `uv run codec-bench run --preset-set supplemental --keep-streams` measures just the six additional recipes in a separate session. With all six available, that adds 108 points and 324 timed encodes. Use `--preset-set baseline` to reproduce or resume the original matrix. Each set supports smoke tests and checkpoint resume. Submit a completed supplemental session using the ordinary `submit` command.
+
+Compare presets on the same machine and scene using achieved bitrate, quality and median encoding FPS. For a bitrate cap and minimum acceptable quality, compare the FPS of the measured points that meet both. Preset labels are specific to an implementation. Higher numbered SVT-AV1 presets are faster. [SVT-AV1 options](https://ffmpeg.org/ffmpeg-codecs.html#libsvtav1) · [x265 presets](https://x265.readthedocs.io/en/stable/presets.html)
 
 NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak-constrained VBR, and VideoToolbox uses offline hardware encoding. AMD VAAPI uses a detected AMD render node and requests VBR. Each available recipe gets a real untimed probe. Each point then gets three sequential timed FFmpeg processes. Reported FPS is frame count divided by the median wall time, including startup, input reads, upload and muxing. The first timed output supplies the quality scores and packet-byte measurement. Source generation, decoding for scoring, and metric computation occur outside the timer.
 
@@ -87,7 +91,7 @@ Select a target bitrate to highlight each encoder’s achieved rate on the quali
 
 ### Re-score an archived v2 run
 
-On its original machine and toolchain, run `uv run python tools/rescore_v2.py PATH/TO/V2_RUN` and then `uv run codec-bench run --keep-streams`. The migration accepts only previously retained Matroska files whose SHA-256 matches the first timed stream. It verifies timestamps, payload, keyframes and every unchanged PSNR/SSIM frame value, recomputes source-weighted XPSNR, and records the original timing run ID on each reused point. The ordinary runner measures every remaining point from scratch.
+On its original machine and toolchain, run `uv run python tools/rescore_v2.py PATH/TO/V2_RUN` and then `uv run codec-bench run --preset-set baseline --keep-streams`. The migration accepts only previously retained Matroska files whose SHA-256 matches the first timed stream. It verifies timestamps, payload, keyframes and every unchanged PSNR/SSIM frame value, recomputes source-weighted XPSNR, and records the original timing run ID on each reused point. The ordinary runner measures every remaining point from scratch.
 
 ## Development
 

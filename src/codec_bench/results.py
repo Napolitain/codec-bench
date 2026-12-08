@@ -11,7 +11,7 @@ from itertools import pairwise
 from pathlib import Path
 from statistics import fmean
 
-from .encoders import Encoder, execute, recipes
+from .encoders import PRESET_SETS, Encoder, execute, recipes
 from .metrics import MODEL0, MODEL1, MODELS, NAMES, worst_window
 from .runner import LEGACY_PROTOCOL, PROTOCOL, digest
 from .sources import FULL, GOLDEN, RATES, SEEDS
@@ -131,7 +131,7 @@ def check_point(p, directory):
     check_detail(read_detail(trace), FULL.frames, p["metrics"])
 
 
-def check_encoder(label, record):
+def check_encoder(label, record, preset_set="all"):
     require(isinstance(record, dict), "Invalid encoder record")
     options = record.get("options")
     device = record.get("device")
@@ -148,7 +148,8 @@ def check_encoder(label, record):
         record.get("codec"), record.get("name"), record.get("preset"), tuple(options), tuple(device)
     )
     require(
-        label == actual.id and actual in recipes(amd_nodes=nodes, nvenc_gpu=gpu),
+        label == actual.id
+        and actual in recipes(amd_nodes=nodes, nvenc_gpu=gpu, preset_set=preset_set),
         "Encoder settings differ from the protocol",
     )
 
@@ -244,8 +245,11 @@ def validate(directory: Path, *, pilot=False):
     require(
         0 < len(encoders) <= 64 and all(SAFE.fullmatch(e) for e in encoders), "Invalid encoder IDs"
     )
+    preset_set = run.get("preset_set", "baseline")
+    require(preset_set in PRESET_SETS, "Unknown preset set")
+    require(run["protocol"] == PROTOCOL or preset_set == "baseline", "Unexpected legacy preset set")
     for label, record in encoders.items():
-        check_encoder(label, record)
+        check_encoder(label, record, preset_set)
     expected = {
         f"{s}_{e}_{r}M": (s, e, r) for s, e in measurement_curves(run, pilot) for r in RATES
     }

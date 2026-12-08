@@ -99,7 +99,25 @@ def test_adapter_arguments(monkeypatch):
     monkeypatch.setattr(encoders, "amd_devices", lambda: ["/dev/dri/renderD129"])
     recipes = list(encoders.recipes())
     assert len({e.id for e in recipes}) == len(recipes)
-    assert len([e for e in recipes if e.name.startswith("lib")]) == 6
+    baseline = set(encoders.recipes(preset_set="baseline"))
+    supplemental = set(encoders.recipes(preset_set="supplemental"))
+    assert {e.id for e in supplemental} == {
+        "libx264-fast",
+        "libx264-veryslow",
+        "libx265-fast",
+        "libx265-veryslow",
+        "libsvtav1-8",
+        "libsvtav1-2",
+    }
+    assert {e.id for e in baseline if e.name.startswith("lib")} == {
+        "libx264-medium",
+        "libx264-slow",
+        "libx265-medium",
+        "libx265-slow",
+        "libsvtav1-6",
+        "libsvtav1-4",
+    }
+    assert baseline.isdisjoint(supplemental) and baseline | supplemental == set(recipes)
     assert len([e for e in recipes if e.name.endswith("nvenc")]) == 3
     for e in recipes:
         args = e.command("ffmpeg", Path("reference"), sources.FULL, 3, Path("out"), True)

@@ -43,11 +43,11 @@ def provenance(tools):
     return result
 
 
-def probe(tools, source, suite, directory):
+def probe(tools, source, suite, directory, preset_set="all"):
     installed = execute([tools.ffmpeg, "-hide_banner", "-encoders"]).stdout
     names = {fields[1] for line in installed.splitlines() if len(fields := line.split()) >= 2}
     available, unavailable = [], {}
-    for recipe in recipes():
+    for recipe in recipes(preset_set=preset_set):
         if recipe.name not in names:
             unavailable[recipe.id] = "Encoder absent from FFmpeg build"
             continue
@@ -182,7 +182,7 @@ def verify_alignment(tools, sample, scratch):
             raise ValueError(f"Lossless alignment check failed for {name}")
 
 
-def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False):
+def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False, preset_set="all"):
     suite = SMOKE if smoke else FULL
     profile = "smoke" if smoke else "full"
     cache = cache.resolve()
@@ -195,7 +195,7 @@ def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False):
         tempfile.TemporaryDirectory(dir=cache) as temp,
     ):
         scratch = Path(temp)
-        available, skipped = probe(tools, next(iter(sources.values())), suite, scratch)
+        available, skipped = probe(tools, next(iter(sources.values())), suite, scratch, preset_set)
         if not available:
             raise ValueError(f"No working video encoders: {skipped}")
         print("Available: " + ", ".join(r.id for r in available), flush=True)
@@ -214,6 +214,9 @@ def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False):
             "rates": list(rates),
             "repetitions": 1 if smoke else 3,
         }
+        # Preserve the fingerprint of earlier baseline checkpoints and v2 migrations.
+        if preset_set != "baseline":
+            meta["preset_set"] = preset_set
         directory, run = begin(cache, meta, fresh)
         if not smoke and not run["complete"]:
             sample = reference(cache / "references", "mandelbrot", SMOKE)

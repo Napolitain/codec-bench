@@ -453,3 +453,15 @@ def test_incremental_pilot_exports_only_completed_scene_curves(bundle, tmp_path)
     runner.save(dest / "run.json", pilot)
     with pytest.raises(ValueError, match="pilot scenes"):
         results.validate(dest)
+
+
+@pytest.mark.parametrize("bundle", ["libsvtav1-8"], indirect=True)
+def test_supplemental_bundle_declares_its_preset_set(bundle):
+    manifest = bundle / "run.json"
+    run = json.loads(manifest.read_text())
+    with pytest.raises(ValueError, match="Encoder settings"):
+        results.validate(bundle)
+    for preset_set in ("supplemental", "all"):
+        run["preset_set"] = preset_set
+        runner.save(manifest, run)
+        assert len(results.validate(bundle)["points"]) == 18
