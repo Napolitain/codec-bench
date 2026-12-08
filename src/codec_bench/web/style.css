@@ -542,6 +542,14 @@ footer a {
 .fine {
     font-size: 11px;
 }
+#paced-panel {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+}
+#paced-panel th {
+    white-space: normal;
+}
 .speed-card .fine {
     margin-top: 21px;
 }

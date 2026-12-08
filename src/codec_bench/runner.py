@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import os
 import tempfile
 import time
 import uuid
@@ -12,8 +13,20 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from .encoders import BT709, Tools, execute, host, inspect_stream, recipes
+from .encoders import (
+    BT709,
+    COMPARISON_PROFILES,
+    PROFILE_PROTOCOL,
+    RTC_RATES,
+    Tools,
+    execute,
+    host,
+    inspect_stream,
+    recipes,
+)
+from .latency import CONTRACT, paced_encode
 from .metrics import MODEL0, MODEL1, MODELS, score, ten_bit
+from .rtc_probe import observed_settings
 from .sources import FULL, GOLDEN, RATES, SEEDS, SMOKE, reference
 
 PROTOCOL = "sdr1080-v3"
@@ -43,7 +56,7 @@ def provenance(tools):
     return result
 
 
-def probe(tools, source, suite, directory, preset_set="all"):
+def probe(tools, source, suite, directory, preset_set="all", observed=None):
     installed = execute([tools.ffmpeg, "-hide_banner", "-encoders"]).stdout
     names = {fields[1] for line in installed.splitlines() if len(fields := line.split()) >= 2}
     available, unavailable = [], {}
@@ -53,11 +66,21 @@ def probe(tools, source, suite, directory, preset_set="all"):
             continue
         try:
             result = execute(
-                recipe.command(tools.ffmpeg, source, suite, 2, directory / "probe.mkv", probe=True)
+                recipe.command(
+                    tools.ffmpeg,
+                    source,
+                    suite,
+                    2,
+                    directory / "probe.mkv",
+                    probe=True,
+                    loglevel="debug" if preset_set == "realtime" else "error",
+                )
             )
             recipe.verify_probe(result.stderr)
+            if preset_set == "realtime" and observed is not None:
+                observed[recipe.id] = observed_settings(recipe, result.stderr)
             available.append(recipe)
-        except RuntimeError as error:
+        except (ValueError, RuntimeError) as error:
             unavailable[recipe.id] = str(error).replace(str(directory), "<workspace>")[-700:]
     return available, unavailable
 
@@ -143,6 +166,12 @@ def matrix(tools, sources, suite, available, rates, directory, run, scratch, str
                 point, detail = measure(
                     tools, recipe, scene, rate, source, ref10, scratch, suite, run["repetitions"]
                 )
+                if run.get("comparison_profile") == "realtime":
+                    point["paced"], detail["paced"] = paced_encode(
+                        tools, recipe, source, suite, rate
+                    )
+                    if point["keyframes"] != list(range(0, suite.frames, 2 * suite.fps)):
+                        raise ValueError("Real-time keyframes differ from the fixed GOP")
                 checkpoint(directory, point, detail)
                 if streams is not None:
                     (scratch / "scored.mkv").replace(streams / (point_id + ".mkv"))
@@ -183,7 +212,36 @@ def verify_alignment(tools, sample, scratch):
             raise ValueError(f"Lossless alignment check failed for {name}")
 
 
-def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False, preset_set="all"):
+def select_rates(preset_set, custom_rates):
+    if custom_rates is None:
+        return RTC_RATES if preset_set == "realtime" else RATES
+    rates = tuple(custom_rates)
+    if (
+        preset_set != "realtime"
+        or not 1 <= len(rates) <= 3
+        or any(type(r) is not int or r not in RATES for r in rates)
+        or tuple(sorted(set(rates))) != rates
+    ):
+        raise ValueError(
+            "Real-time rates must be 1-3 distinct ascending targets from the standard ladder"
+        )
+    return rates
+
+
+def profile_metadata(preset_set):
+    if preset_set in COMPARISON_PROFILES:
+        method = {"protocol": PROFILE_PROTOCOL, "comparison_profile": preset_set}
+        if preset_set == "realtime":
+            method["latency_contract"] = CONTRACT
+        return method
+    # Keep the exact identity of historical runs for checkpoint resume.
+    return {"preset_set": preset_set} if preset_set != "baseline" else {}
+
+
+def benchmark(
+    cache: Path, smoke=False, fresh=False, keep_streams=False, preset_set="offline", rtc_rates=None
+):
+    rates = select_rates(preset_set, rtc_rates)
     suite = SMOKE if smoke else FULL
     profile = "smoke" if smoke else "full"
     cache = cache.resolve()
@@ -196,12 +254,15 @@ def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False, preset_
         tempfile.TemporaryDirectory(dir=cache) as temp,
     ):
         scratch = Path(temp)
-        available, skipped = probe(tools, next(iter(sources.values())), suite, scratch, preset_set)
+        observed = {}
+        available, skipped = probe(
+            tools, next(iter(sources.values())), suite, scratch, preset_set, observed
+        )
         if not available:
             raise ValueError(f"No working video encoders: {skipped}")
         print("Available: " + ", ".join(r.id for r in available), flush=True)
         # Probe included an untimed encode on each backend.
-        rates = (2,) if smoke else RATES
+        rates = (rates[0] if rtc_rates else 2,) if smoke else rates
         meta = {
             "schema": 1,
             "protocol": PROTOCOL,
@@ -215,9 +276,12 @@ def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False, preset_
             "rates": list(rates),
             "repetitions": 1 if smoke else 3,
         }
-        # Preserve the fingerprint of earlier baseline checkpoints and v2 migrations.
-        if preset_set != "baseline":
-            meta["preset_set"] = preset_set
+        if preset_set == "realtime":
+            affinity = getattr(os, "sched_getaffinity", None)
+            meta["host"]["cpu_affinity"] = sorted(affinity(0)) if affinity else None
+        for name, settings in observed.items():
+            meta["encoders"][name]["probe_2mbps"] = settings
+        meta.update(profile_metadata(preset_set))
         directory, run = begin(cache, meta, fresh)
         if not smoke and not run["complete"]:
             sample = reference(cache / "references", "mandelbrot", SMOKE)

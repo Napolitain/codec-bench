@@ -185,6 +185,7 @@ def test_full_run_selects_all_sources_rates_and_repetitions(tmp_path, monkeypatc
     directory = runner.benchmark(tmp_path)
     run = json.loads((directory / "run.json").read_text())
     assert run["profile"] == "full" and run["complete"]
+    assert run["comparison_profile"] == "offline" and run["protocol"] == encoders.PROFILE_PROTOCOL
     assert run["rates"] == [1, 2, 3, 5, 8, 12] and run["repetitions"] == 3
     expected = {(s, r) for s in ("mandelbrot", "terrain", "gradients") for r in run["rates"]}
     assert len(measured) == 18 and set(measured) == expected
@@ -268,6 +269,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         ["generate", "--smoke"],
         ["run", "--fresh", "--keep-streams"],
         ["run", "--preset-set", "supplemental"],
+        ["run", "--comparison-profile", "realtime", "--rtc-rates", "1", "8"],
         ["submit"],
         ["validate", str(tmp_path)],
         ["site"],
@@ -278,8 +280,9 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     cache = tmp_path.resolve()
     assert handlers.mock_calls == [
         *(call.reference(cache / "references", scene, sources.SMOKE) for scene in sources.SEEDS),
-        call.benchmark(cache, False, True, True, "all"),
-        call.benchmark(cache, False, False, False, "supplemental"),
+        call.benchmark(cache, False, True, True, "offline", None),
+        call.benchmark(cache, False, False, False, "supplemental", None),
+        call.benchmark(cache, False, False, False, "realtime", [1, 8]),
         call.submit(cache / "runs" / "latest"),
         call.validate(tmp_path),
         call.build(Path("results"), Path("_site"), cache),

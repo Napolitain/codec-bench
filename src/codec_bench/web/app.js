@@ -32,11 +32,13 @@ const scenes = {
         "Moving edges and thin lines cross a smooth color ramp.",
     ],
 };
+const methodNames = {offline: "Offline", realtime: "Real-time", legacy: "Legacy · unpaced throughput"};
 const codecNames = { h264: "H.264 / AVC", hevc: "H.265 / HEVC", av1: "AV1" };
 function encoderName(id) {
     if (!id) return "";
     return id
         .replace(/^libx(264|265)-/, "x$1 · ")
+        .replace(/^libaom-av1-good-/, "libaom · good · cpu-used ")
         .replace(/^libaom-av1-realtime-/, "libaom · realtime · cpu-used ")
         .replace(/^libsvtav1-rtc-/, "SVT-AV1 · RTC · preset ")
         .replace(/^libsvtav1-/, "SVT-AV1 · preset ")
@@ -432,6 +434,7 @@ function syncUrl() {
         params.set("source", source.key);
     else params.delete("source");
     params.set("codec", el("codec").value);
+    params.set("method", source.profile);
     sides.forEach((s, i) => {
         params.set(sessionIds[i], s.run.id);
         params.set(sideIds[i], s.group.encoder);
@@ -441,6 +444,25 @@ function syncUrl() {
     params.set("timeline", traceMetric);
     history.replaceState(null, "", "?" + params + location.hash);
 }
+function renderPaced(points) {
+    const panel = el("paced-panel");
+    panel.hidden = source.profile !== "realtime";
+    if (panel.hidden) return;
+    el("paced-a").textContent = sideName(0);
+    el("paced-b").textContent = sideName(1);
+    const fields = [
+        ["Startup · ms", "startup_ms"], ["First frame · ms", "first_frame_ms"],
+        ["Median · ms", "median_ms"], ["p95 · ms", "p95_ms"], ["p99 · ms", "p99_ms"],
+        ["Median input lateness · ms", "median_input_late_ms"],
+        ["Delivered FPS", "delivered_fps"], ["Deadline misses / " + run.suite.frames, "deadline_misses"],
+        ["Peak backlog · frames", "peak_backlog_frames"], ["Paced Mbps", "mbps"],
+        ["Rate error · %", "target_error_pct"], ["CPU ms/frame", "cpu_ms_per_frame"],
+    ];
+    el("paced-rows").replaceChildren(...fields.map(([label, key]) => row([
+        label, ...points.map(p => p.paced[key] == null ? "Unavailable" : fmt(p.paced[key], Number.isInteger(p.paced[key]) ? 0 : 2))
+    ])));
+}
+
 function render() {
     selectionVersion++;
     timeline?.destroy();
@@ -508,6 +530,7 @@ function render() {
         el("speed-bars").append(
             bar(sideName(p.side), fmt(fps(p), 1), fps(p) / fastest),
         );
+    renderPaced(selected);
     choices(
         el("trace-series"),
         [
@@ -712,6 +735,8 @@ async function loadPair() {
                     session: s.run.id,
                     device: s.group.device,
                     protocol: s.run.protocol,
+                    comparison_profile: s.run.comparison_profile || "legacy",
+                    latency_contract: s.run.latency_contract,
                     host: s.run.host,
                     recipe: s.run.encoders[s.group.encoder],
                     tools: s.run.tools,
@@ -732,6 +757,7 @@ async function loadPair() {
             : (run.profile === "pilot" ? "Pilot" : "Full benchmark") +
               " · " +
               run.protocol.split("-").at(-1);
+    el("profile").textContent += " · " + methodNames[source.profile];
     el("specs").replaceChildren(
         ...[
             run.suite.width + " × " + run.suite.height,
@@ -751,6 +777,37 @@ function report(e) {
     el("loading").textContent = e.message;
     el("status").textContent = e.message;
 }
+function chooseMethod(catalog, method, scene, preferred, codec) {
+    sources = sourceCatalog(
+        catalog.filter((r) => (r.comparison_profile || "legacy") === method),
+    );
+    const selected =
+        sources.find((s) => s.key === params.get("source")) ||
+        sources.find(
+            (s) =>
+                s.scene === scene &&
+                s.entries.some((e) => e.id === preferred[0].id),
+        ) ||
+        sources.find((s) => s.scene === scene) ||
+        sources[0];
+    choices(
+        el("scene"),
+        sources.map((s) => [
+            s.key,
+            (scenes[s.scene]?.[0] || s.scene) +
+                (sources.some((t) => t !== s && t.scene === s.scene)
+                    ? " · " +
+                      s.hash.slice(0, 8) + " · " + (s.entries[0].rates || []).join("/") + " Mbps" +
+                      " · " +
+                      s.entries[0].suite.fps +
+                      " fps"
+                    : ""),
+        ]),
+        selected.key,
+    );
+    setSource(preferred, codec);
+}
+
 async function main() {
     const compact = matchMedia("(max-width:850px)");
     el("filters").open = !compact.matches;
@@ -759,40 +816,29 @@ async function main() {
     });
     const catalog = await get("./catalog.json");
     if (catalog.length) {
-        sources = sourceCatalog(catalog);
         const preferred = sideIds.map((k, i) => ({
             encoder: params.get(k),
             id: params.get(sessionIds[i]) || params.get("run"),
         }));
         const scene = params.get("scene") || "mandelbrot";
-        const selected =
-            sources.find((s) => s.key === params.get("source")) ||
-            sources.find(
-                (s) =>
-                    s.scene === scene &&
-                    s.entries.some((e) => e.id === preferred[0].id),
-            ) ||
-            sources.find((s) => s.scene === scene) ||
-            sources[0];
-        choices(
-            el("scene"),
-            sources.map((s) => [
-                s.key,
-                (scenes[s.scene]?.[0] || s.scene) +
-                    (sources.some((t) => t !== s && t.scene === s.scene)
-                        ? " · " +
-                          s.hash.slice(0, 8) +
-                          " · " +
-                          s.entries[0].suite.fps +
-                          " fps"
-                        : ""),
-            ]),
-            selected.key,
-        );
-        setSource(
-            preferred,
-            params.get("codec") || (params.has("run") ? "h264" : "all"),
-        );
+        const linkedRun = catalog.find((r) => preferred.some((p) => p.id === r.id));
+        const available = new Set(catalog.map((r) => r.comparison_profile || "legacy"));
+        const requested = params.get("method") ||
+            (linkedRun && (linkedRun.comparison_profile || "legacy"));
+        const method = available.has(requested) ? requested :
+            Object.keys(methodNames).find((key) => available.has(key));
+        for (const [key, name] of Object.entries(methodNames)) {
+            const option = new Option(available.has(key) ? name : name + " · awaiting results", key);
+            option.disabled = !available.has(key);
+            el("method").append(option);
+        }
+        el("method").value = method;
+        chooseMethod(catalog, method, scene, preferred,
+            params.get("codec") || (params.has("run") ? "h264" : "all"));
+        el("method").onchange = () => {
+            chooseMethod(catalog, el("method").value, source.scene, [{}, {}], el("codec").value);
+            loadPair().catch(report);
+        };
         // A legacy link pins both sessions even when it specified no encoder.
         preferred.forEach((p, i) => {
             if (p.id)

@@ -10,7 +10,7 @@ from pathlib import Path
 from filelock import Timeout
 
 from .diagnostics import diagnostics
-from .encoders import PRESET_SETS, Tools, execute, inspect_stream, recipes
+from .encoders import COMPARISON_PROFILES, PRESET_SETS, Tools, execute, inspect_stream, recipes
 from .metrics import frame_clock
 from .results import submit, validate
 from .runner import benchmark
@@ -33,7 +33,16 @@ def replay(cache, manifest, point_id, anchor):
         for label in (anchor, point["encoder"]):
             # Execute only this host's built-in recipes, never commands read from a result file.
 
-            matched = next((r for r in recipes() if r.id == label), None)
+            matched = next(
+                (
+                    r
+                    for r in recipes(
+                        preset_set=run.get("comparison_profile", run.get("preset_set", "baseline"))
+                    )
+                    if r.id == label
+                ),
+                None,
+            )
             if not matched:
                 raise ValueError(f"Encoder unavailable on this host: {label}")
             path = Path(work) / (label + ".mkv")
@@ -56,11 +65,23 @@ def parser():
     gen.add_argument("--smoke", action="store_true")
     run = sub.add_parser("run", help="Probe encoders, measure and checkpoint each completed point")
     run.add_argument("--smoke", action="store_true")
+    method = run.add_mutually_exclusive_group()
+    method.add_argument(
+        "--comparison-profile",
+        choices=COMPARISON_PROFILES,
+        help="Offline quality/throughput (default) or a paced real-time comparison",
+    )
     run.add_argument(
+        "--rtc-rates",
+        type=int,
+        nargs="+",
+        metavar="MBPS",
+        help="Select 1-3 ascending real-time targets (default 2 5 8 Mbps)",
+    )
+    method.add_argument(
         "--preset-set",
         choices=PRESET_SETS,
-        default="all",
-        help="Select all recipes, the original baseline, or only the additional software presets",
+        help="Reproduce a legacy throughput session with its original recipe set",
     )
     run.add_argument(
         "--keep-streams",
@@ -103,7 +124,14 @@ def dispatch(args, cache):
             for scene in SEEDS:
                 print(reference(cache / "references", scene, SMOKE if args.smoke else FULL))
         case "run":
-            benchmark(cache, args.smoke, args.fresh, args.keep_streams, args.preset_set)
+            benchmark(
+                cache,
+                args.smoke,
+                args.fresh,
+                args.keep_streams,
+                args.comparison_profile or args.preset_set or "offline",
+                args.rtc_rates,
+            )
         case "submit":
             directory = (
                 args.directory

@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 from .analysis import comparisons, curve_library
+from .encoders import PROFILE_PROTOCOL
 from .results import validate
 from .runner import PROTOCOL, save
 
@@ -93,6 +94,8 @@ def catalog_entry(run):
         "protocol": run["protocol"],
         "cpu": host["cpu"],
         "profile": run["profile"],
+        "comparison_profile": run.get("comparison_profile", "legacy"),
+        "rates": run["rates"],
         "graphics": host.get("nvidia") or host.get("graphics", ""),
         "os": host.get("os", ""),
         "arch": host.get("arch", ""),
@@ -126,7 +129,12 @@ def build(results, dest, cache):
         )
         catalog.append(catalog_entry(run))
     catalog.sort(
-        key=lambda row: (row["protocol"] == PROTOCOL, row["profile"] == "full", row["id"]),
+        key=lambda row: (
+            row["protocol"] == PROFILE_PROTOCOL,
+            row["protocol"] == PROTOCOL,
+            row["profile"] == "full",
+            row["id"],
+        ),
         reverse=True,
     )
     save(dest / "catalog.json", catalog)

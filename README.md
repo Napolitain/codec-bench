@@ -26,7 +26,7 @@ Use the global `--cache DIRECTORY` option before the subcommand or set `CODEC_BE
 
 ## Benchmark protocol
 
-`sdr1080-v3` uses single-pass offline encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
+The current `sdr1080-v4` profiles and the historical `sdr1080-v3` throughput suite use single-pass encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six offline target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
 
 Before timing a full run, the harness wraps a moving reference losslessly in Matroska and requires perfect PSNR, SSIM and XPSNR on every decoded frame. It verifies presentation timestamps, pairs frames by index on a common clock, and labels both inputs BT.709 so that the scorer reads their original YUV samples. Tests independently compute luma PSNR from decoded bytes and check the 10-bit expansion used by VMAF. The first pilot was withdrawn after identifying frame mismatches from millisecond timestamp rounding and an implicit color-matrix conversion on the untagged Y4M reference.
 
@@ -38,13 +38,38 @@ Before timing a full run, the harness wraps a moving reference losslessly in Mat
 
 The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordered sample bytes and excludes container headers. All three canonical hashes are checked during generation and on cache reuse. A new source or scoring protocol needs a new version before pooling its results. These scenes characterize synthetic workloads. Future film excerpts need their own provenance and reference hashes.
 
+### Offline and real-time profiles
+
+The default `uv run codec-bench run` selects **Offline**. It measures bitrate, quality and unpaced file-encoding throughput. x264 and x265 each use fast, medium, slow and veryslow. SVT-AV1 uses random-access presets 2, 4, 6, 8 and 10. libaom uses good-quality mode at cpu-used 6 with its normal lookahead. Available hardware encoders use their offline recipes below.
+
+**Real-time** adds an independent paced pass to each operating point. Use the same run command with `--comparison-profile realtime`. The default matrix is 45 points across three scenes, five recipes and 2, 5 and 8 Mbps. To select a smaller ladder, use e.g. `--rtc-rates 2 8` with this profile. Supply one to three distinct ascending targets from the six standard rates. Both profiles support `--smoke`, `--fresh`, `--keep-streams`, resume and submission.
+
+| Real-time encoder | Recipes | Latency and rate-control settings |
+| --- | --- | --- |
+| x264 | fast and medium | zerolatency tune, no B-frames, zero rate-control and sync lookahead, CBR HRD |
+| SVT-AV1 | RTC 10 and 12 | low-delay prediction, zero lookahead, temporal filtering off, CBR |
+| libaom | realtime cpu-used 8 | zero lag, alternate references off, CBR |
+
+The shared contract requests a 60-frame GOP, no future-frame lookahead or presentation reordering, and a one-second CBR buffer initially 60% full. The harness checks keyframe positions in the scored stream and requires one paced packet per input frame, in order with matching PTS and DTS. Each real-time encoder must confirm the settings it reports in a 2 Mbps startup probe. The manifest records x264’s effective lookahead, rate control and threads, SVT’s prediction structure and parallelism, and libaom’s lag, rate control, buffer and speed controls. It also retains the requested options for reproduction. Unsupported or unconfirmed recipes appear under `unavailable` with the probe reason. x265 and hardware encoders currently contribute offline results. [FFmpeg codec options](https://ffmpeg.org/ffmpeg-codecs.html) · [SVT-AV1 parameters](https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/v4.1.0/Docs/Parameters.md)
+
+The paced pass feeds the canonical Y4M to FFmpeg on monotonic 30 Hz release times. A writer timestamps each frame immediately before writing its marker and pixels. A concurrent reader timestamps receipt of the flushed framecrc packet record for that frame's PTS. This boundary includes pipe transfer, FFmpeg scheduling, color handling, encoding, packet checksumming and observation by the reader. Capture, network, playback and display are outside it. Each trace retains submission and receipt offsets in nanoseconds and packet sizes in bytes. [FFmpeg framecrc format](https://ffmpeg.org/ffmpeg-formats.html#framecrc)
+
+- First-frame latency runs from the first submission to its packet. Startup also includes process launch. Median, p95 and p99 summarize per-frame delays in milliseconds with nearest-rank tail percentiles.
+- Each packet is due one frame interval after its **scheduled** release. Frames that have accumulated are sent in order as soon as the pipe permits. Median input lateness shows pacing and backpressure delays. Late input writes count against that deadline. Peak backlog counts released frames still awaiting packets. Delivered FPS uses the first-to-last packet interval and excludes initial startup.
+- Paced bitrate uses packet bytes over source duration. The signed percentage shows overshoot or undershoot against the target. Quality and unpaced throughput use the independent file encodes, so their achieved bitrate may differ.
+- Encoder threads use library defaults and inherit host affinity. The manifest records the allowed CPU indices when the OS exposes them. On POSIX the harness records the child's user and system CPU time per frame. An unavailable CPU measurement is displayed explicitly.
+
+The explorer selects one comparison profile at a time and keeps different real-time rate ladders separate. The compact ladder supports direct point comparisons. BD-rate still requires at least four usable points. Older sessions are labeled **Legacy · unpaced throughput** and retain their original manifests, settings and deep links.
+
+### Historical throughput matrix
+
 | Codec | Baseline software presets | Supplemental software presets | Hardware adapters |
 | --- | --- | --- | --- |
 | H.264 | x264 medium, slow | x264 fast, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
 | HEVC | x265 medium, slow | x265 fast, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
 | AV1 | SVT-AV1 6, 4 | SVT-AV1 10, 8, 2 · SVT-AV1 RTC 10, 12 · libaom realtime cpu-used 8 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
 
-The default `run` measures both software columns and the available hardware adapters. On a machine with an existing baseline, `uv run codec-bench run --preset-set supplemental --keep-streams` measures just the ten additional recipes in a separate session. With all ten available, that adds 180 points and 540 timed encodes. Use `--preset-set baseline` to reproduce or resume the original matrix. Each set supports smoke tests and checkpoint resume. Submit a completed supplemental session using the ordinary `submit` command.
+The historical `run --preset-set all` measures both software columns and the available hardware adapters. On a machine with an existing baseline, `uv run codec-bench run --preset-set supplemental --keep-streams` measures just the ten additional recipes in a separate session. With all ten available, that adds 180 points and 540 timed encodes. Use `--preset-set baseline` to reproduce or resume the original matrix. Each set supports smoke tests and checkpoint resume. Submit a completed supplemental session using the ordinary `submit` command.
 
 The SVT-AV1 4.1.0 build maps random-access preset 12 to 11 at 1080p. The RTC recipes exercise the effective presets 10 and 12 with low-delay prediction and CBR. The untimed probe checks the effective SVT configuration. libaom uses FFmpeg realtime mode, cpu-used 8, zero lookahead and CBR. Both RTC implementations use a one-second rate-control buffer. The suite measures file-encoding throughput and quality. Live capture, transport and frame-delivery latency require separate measurements. [SVT parameters](https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/v4.1.0/Docs/Parameters.md) · [FFmpeg libaom options](https://ffmpeg.org/ffmpeg-codecs.html#libaom_002dav1)
 
@@ -85,7 +110,7 @@ Publication validation checks the encoder recipe, executable versions and SHA-25
 
 Run `uv run codec-bench diagnose` to score a source against itself, a luma blur, a steady Cb shift, an alternating Cb shift, and a quantized gradient. The published controls use the first second of the full-resolution gradients scene. To repeat the optional spatiotemporal assessment, install `cvvdp==0.5.7` in a separate compatible Python environment and pass its executable to `diagnose --cvvdp PATH`. The CPU study uses the `standard_fhd` display, a 24-inch 1080p monitor at 0.6 m, 200 cd/m² and 250 lux. [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP)
 
-A pilot publishes each complete six-rate curve while the remaining combinations are being measured. Run `uv run python tools/pilot.py .codec-bench/runs/RUN_ID --output NEW_DIRECTORY` to export all finished curves from one checkpoint. The pilot records the available encoders for each scene so earlier curves stay accessible as measurements arrive. The full run replaces its matching pilot after validation.
+A pilot publishes each curve with all of its session’s selected rates while the remaining combinations are being measured. Run `uv run python tools/pilot.py .codec-bench/runs/RUN_ID --output NEW_DIRECTORY` to export all finished curves from one checkpoint. The pilot records the available encoders for each scene so earlier curves stay accessible as measurements arrive. The full run replaces its matching pilot after validation.
 
 Choose a source, then choose the baseline and comparison independently. The picker groups encoders by hardware and includes every published codec by default. For example, a contributed Apple Silicon VideoToolbox measurement can be compared directly with NVENC on a GeForce card or x265 on an Intel CPU. Multiple sessions for the same hardware and preset appear under **Measurement sessions**. The default is the first compatible result in the catalog, ordered by current protocol, full-run status and session ID. Each side keeps its own timing samples, frame traces and downloadable manifest. Links preserve both selected sessions. Cross-protocol comparisons between v2 and v3 show PSNR, SSIM and VMAF. XPSNR requires a matching weighting definition.
 
