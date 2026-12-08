@@ -73,6 +73,10 @@ A pilot publishes complete six-rate curves for the named scene and encoders whil
 
 Select a target bitrate to highlight each encoder’s achieved rate on the quality curves, compare median encoding FPS and inspect per-frame quality. The shaded timeline interval marks the worst one-second window for the chosen metric. On a phone, switch plots using the metric tabs. Expand **Exact measurements** for the numerical rows. Each run directory contains one summary and individually compressed frame traces. Use `uv run codec-bench replay PATH/TO/run.json POINT_ID BASELINE_ID` on a machine with the selected encoders to regenerate a synchronized lossless comparison. The three panels show the reference, baseline and candidate in that order. A replay uses the current machine and toolchain.
 
+### Re-score an archived v2 run
+
+On its original machine and toolchain, run `uv run python tools/rescore_v2.py PATH/TO/V2_RUN` and then `uv run codec-bench run --keep-streams`. The migration accepts only previously retained Matroska files whose SHA-256 matches the first timed stream. It verifies timestamps, payload, keyframes and every unchanged PSNR/SSIM frame value, recomputes source-weighted XPSNR, and records the original timing run ID on each reused point. The ordinary runner measures every remaining point from scratch.
+
 ## Development
 
 ```sh
