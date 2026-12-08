@@ -1,0 +1,247 @@
+"""FFmpeg recipes and observed device capabilities."""
+
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+from .sources import Suite
+
+
+def execute(args, *, cwd=None):
+    result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, errors="replace")
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip()[-2200:] or result.stdout.strip()[-2200:])
+    return result
+
+
+def binary(name: str) -> str:
+    override = os.environ.get("CODEC_BENCH_" + name.upper())
+    pinned = shutil.which("codec-bench-" + name) if os.name == "nt" else None
+    path = shutil.which(override or pinned or name)
+    if not path:
+        raise ValueError(f"Missing {name}. Enter nix develop or run setup.ps1 first.")
+    return path
+
+
+@dataclass(frozen=True)
+class Tools:
+    ffmpeg: str
+    ffprobe: str
+    vmaf: str
+
+    @classmethod
+    def discover(cls):
+        return cls(binary("ffmpeg"), binary("ffprobe"), binary("vmaf"))
+
+
+def optional(*args: str) -> str:
+    try:
+        return execute(args).stdout.strip()
+    except OSError, RuntimeError:
+        return ""
+
+
+def host():
+    system = platform.system()
+    cpu = platform.processor() or platform.machine()
+    graphics = ""
+    if system == "Linux":
+        cpuinfo = Path("/proc/cpuinfo").read_text()
+        model = re.search(r"^model name\s*:\s*(.*)", cpuinfo, re.MULTILINE)
+        cpu = model[1] if model else cpu
+        graphics = "\n".join(
+            x
+            for x in optional("lspci", "-nnk").splitlines()
+            if any(k in x for k in ("VGA compatible", "Display controller", "3D controller"))
+        )
+    elif system == "Darwin":
+        cpu = optional("sysctl", "-n", "machdep.cpu.brand_string") or cpu
+        graphics = cpu + " / " + optional("sw_vers", "-buildVersion")
+    elif system == "Windows":
+        graphics = optional(
+            "powershell",
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_VideoController | "
+            "ForEach-Object { $_.Name + ' / ' + $_.DriverVersion }",
+        )
+    nvidia = optional(
+        "nvidia-smi", "--query-gpu=index,name,driver_version", "--format=csv,noheader"
+    )
+    return {
+        "os": system,
+        "release": platform.release(),
+        "arch": platform.machine(),
+        "cpu": cpu,
+        "graphics": graphics,
+        "nvidia": nvidia,
+    }
+
+
+@dataclass(frozen=True)
+class Encoder:
+    codec: str
+    name: str
+    preset: str
+    options: tuple[str, ...]
+    device: tuple[str, ...] = ()
+
+    @property
+    def id(self):
+        return f"{self.name}-{self.preset}"
+
+    def command(self, exe: str, source: Path, suite: Suite, rate: int, output: Path, probe=False):
+        conversion = (
+            "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709"
+        )
+        if self.name.endswith("_vaapi"):
+            conversion += ",format=nv12,hwupload"
+        return [
+            exe,
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            *self.device,
+            "-i",
+            str(source),
+            "-an",
+            "-vf",
+            conversion,
+            "-c:v",
+            self.name,
+            *self.options,
+            "-b:v",
+            f"{rate}M",
+            "-g",
+            str(2 * suite.fps),
+            "-colorspace",
+            "bt709",
+            "-color_primaries",
+            "bt709",
+            "-color_trc",
+            "bt709",
+            "-color_range",
+            "tv",
+            "-frames:v",
+            str(min(12, suite.frames) if probe else suite.frames),
+            str(output),
+        ]
+
+
+def amd_devices():
+    nodes = []
+    for render in sorted(Path("/sys/class/drm").glob("renderD*")):
+        vendor = render / "device/vendor"
+        if vendor.is_file() and vendor.read_text().strip() == "0x1002":
+            nodes.append("/dev/dri/" + render.name)
+    return nodes
+
+
+def recipes():
+    for codec, name, presets in (
+        ("h264", "libx264", ("medium", "slow")),
+        ("hevc", "libx265", ("medium", "slow")),
+        ("av1", "libsvtav1", ("6", "4")),
+    ):
+        for preset in presets:
+            yield Encoder(codec, name, preset, ("-preset", preset))
+    for codec in ("h264", "hevc", "av1"):
+        yield Encoder(
+            codec,
+            codec + "_nvenc",
+            "p6",
+            (
+                "-gpu",
+                os.environ.get("CODEC_BENCH_NVENC_GPU", "0"),
+                "-preset",
+                "p6",
+                "-tune",
+                "hq",
+                "-rc",
+                "vbr",
+            ),
+        )
+        yield Encoder(
+            codec,
+            codec + "_qsv",
+            "slow",
+            ("-preset", "slow", "-pix_fmt", "nv12"),
+            ("-init_hw_device", "qsv=qs:hw", "-filter_hw_device", "qs"),
+        )
+        yield Encoder(
+            codec,
+            codec + "_amf",
+            "quality",
+            ("-quality", "quality", "-rc", "vbr_peak", "-pix_fmt", "nv12"),
+        )
+        for node in amd_devices():
+            yield Encoder(
+                codec,
+                codec + "_vaapi",
+                "vbr-" + Path(node).name,
+                (
+                    "-rc_mode",
+                    "VBR",
+                ),
+                ("-vaapi_device", node),
+            )
+        if codec != "av1":
+            yield Encoder(
+                codec, codec + "_videotoolbox", "offline", ("-allow_sw", "0", "-realtime", "0")
+            )
+
+
+def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
+    args = [
+        tool,
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_packets",
+        "-show_frames",
+        "-show_entries",
+        "stream=width,height,pix_fmt,codec_name,color_range,color_space,color_transfer,color_primaries:packet=size:frame=best_effort_timestamp_time,key_frame",
+        "-of",
+        "json",
+        str(path),
+    ]
+    data = json.loads(execute(args).stdout)
+    stream = data["streams"][0]
+    expected = (suite.width, suite.height, "yuv420p", codec, "tv", "bt709", "bt709", "bt709")
+    keys = (
+        "width",
+        "height",
+        "pix_fmt",
+        "codec_name",
+        "color_range",
+        "color_space",
+        "color_transfer",
+        "color_primaries",
+    )
+    if tuple(stream.get(k) for k in keys) != expected:
+        raise ValueError(f"Unexpected stream format: {stream}")
+    records = data["packets_and_frames"]
+    pts = [r for r in records if r["type"] == "frame"]
+    if len(pts) != suite.frames or any(
+        abs(float(r["best_effort_timestamp_time"]) - i / suite.fps) > 0.001
+        for i, r in enumerate(pts)
+    ):
+        raise ValueError("Decoded frame count or presentation timestamps differ from the reference")
+    keys = [i for i, r in enumerate(pts) if r["key_frame"]]
+    if (
+        not keys
+        or keys[0]
+        or max(b - a for a, b in zip(keys, [*keys[1:], suite.frames], strict=True)) > 2 * suite.fps
+    ):
+        raise ValueError(f"Unexpected keyframe spacing: {keys}")
+    size = sum(int(r["size"]) for r in records if r["type"] == "packet")
+    return size, keys

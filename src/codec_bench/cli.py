@@ -1,0 +1,107 @@
+"""Entry points for collecting, inspecting and publishing a benchmark."""
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+from filelock import Timeout
+
+from .diagnostics import diagnostics
+from .encoders import Tools, execute, recipes
+from .results import submit, validate
+from .runner import benchmark
+from .site import build
+from .sources import FULL, SEEDS, SMOKE, reference
+
+
+def replay(cache, manifest, point_id, anchor):
+    """Regenerate a synchronized local three-way comparison using recorded settings."""
+    run = validate(manifest.parent)
+    point = next((p for p in run["points"] if p["id"] == point_id), None)
+    if not point or anchor not in run["encoders"]:
+        raise ValueError("Select a measured point and software baseline from run.json")
+    tools = Tools.discover()
+    source = reference(cache / "references", point["scene"], FULL)
+    dest = cache / f"{point_id}-vs-{anchor}.mkv"
+    with tempfile.TemporaryDirectory(dir=cache) as work:
+        args = [tools.ffmpeg, "-nostdin", "-v", "error", "-y", "-i", str(source)]
+        for label in (anchor, point["encoder"]):
+            # Execute only this host's built-in recipes, never commands read from a result file.
+
+            matched = next((r for r in recipes() if r.id == label), None)
+            if not matched:
+                raise ValueError(f"Encoder unavailable on this host: {label}")
+            path = Path(work) / (label + ".mkv")
+            execute(matched.command(tools.ffmpeg, source, FULL, point["target_mbps"], path))
+            args.extend(["-i", str(path)])
+        execute(
+            [*args, "-filter_complex", "[0:v][1:v][2:v]hstack=inputs=3", "-c:v", "ffv1", str(dest)]
+        )
+    print(f"{dest} (left to right: reference, {anchor}, {point['encoder']})")
+
+
+def parser():
+    p = argparse.ArgumentParser(prog="codec-bench", description=__doc__)
+    p.add_argument(
+        "--cache", type=Path, default=Path(os.environ.get("CODEC_BENCH_CACHE", ".codec-bench"))
+    )
+    sub = p.add_subparsers(dest="command", required=True)
+    gen = sub.add_parser("generate", help="Generate and verify canonical Y4M references")
+    gen.add_argument("--smoke", action="store_true")
+    run = sub.add_parser("run", help="Probe encoders, measure and checkpoint each completed point")
+    run.add_argument("--smoke", action="store_true")
+    run.add_argument("--fresh", action="store_true", help="Start a new independent run")
+    pub = sub.add_parser("submit", help="Open a GitHub results pull request")
+    pub.add_argument("directory", nargs="?", type=Path)
+    check = sub.add_parser("validate", help="Validate public measurement bundles")
+    check.add_argument("directory", nargs="*", type=Path)
+    site = sub.add_parser("site", help="Build the static Pages artifact")
+    site.add_argument("--results", type=Path, default=Path("results"))
+    site.add_argument("--output", type=Path, default=Path("_site"))
+    diag = sub.add_parser("diagnose", help="Measure known distortions")
+    diag.add_argument("--cvvdp", help="Path to the optional ColorVideoVDP executable")
+    compare = sub.add_parser(
+        "replay", help="Regenerate synchronized reference, baseline and candidate"
+    )
+    compare.add_argument("manifest", type=Path)
+    compare.add_argument("point_id")
+    compare.add_argument("anchor")
+    return p
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    cache = args.cache.resolve()
+    try:
+        dispatch(args, cache)
+    except (OSError, ValueError, RuntimeError, KeyError, Timeout) as error:
+        print(f"codec-bench: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def dispatch(args, cache):
+    match args.command:
+        case "generate":
+            for scene in SEEDS:
+                print(reference(cache / "references", scene, SMOKE if args.smoke else FULL))
+        case "run":
+            benchmark(cache, args.smoke, args.fresh)
+        case "submit":
+            directory = (
+                args.directory
+                or cache / "runs" / json.loads((cache / "latest.json").read_text())["id"]
+            )
+            print(submit(directory))
+        case "validate":
+            for item in args.directory or sorted(Path("results").glob("*/run.json")):
+                validate(item if item.is_dir() else item.parent)
+        case "site":
+            build(args.results, args.output, cache)
+        case "diagnose":
+            diagnostics(cache, str(Path(args.cvvdp).resolve()) if args.cvvdp else None)
+        case "replay":
+            replay(cache, args.manifest, args.point_id, args.anchor)

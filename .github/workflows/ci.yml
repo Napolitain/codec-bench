@@ -1,0 +1,39 @@
+name: Verify benchmark
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: cachix/install-nix-action@v32.1.0
+      - run: nix develop -c uv sync --locked
+      - run: nix develop -c prek run --all-files
+      - run: nix develop -c prek run --all-files --hook-stage pre-push
+      - run: nix develop -c uv build
+      - run: nix develop -c uv run --locked codec-bench validate
+      - run: nix develop -c uv run --locked codec-bench site
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - if: runner.os != 'Windows'
+        uses: cachix/install-nix-action@v32.1.0
+      - if: runner.os != 'Windows'
+        run: |
+          nix develop -c uv run --locked codec-bench generate
+          nix develop -c uv run --locked codec-bench run --smoke
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./setup.ps1
+          ./setup.ps1 -SkipSmoke
+          uv run --locked codec-bench generate

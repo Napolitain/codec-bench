@@ -1,0 +1,86 @@
+# Codec Bench
+
+Compare hardware and software video encoders against identical lossless samples. Explore PSNR, SSIM, VMAF and other quality measurements at the bitrate each encoder actually produced. Inspect individual frames, timing repetitions, encoder settings and the source of every published point.
+
+**[Open the encoder comparisons](https://napolitain.github.io/codec-bench/)**
+
+## Run the benchmark
+
+Clone this repository. On Linux (x86-64 or ARM64) or Apple Silicon, enter `nix develop` with Nix flakes enabled. On x64 Windows, run `.\setup.ps1` in PowerShell as your normal user. The Windows setup installs checksummed FFmpeg and VMAF builds through Scoop under project-specific names and runs a smoke test. Both environments use Python 3.15 and the committed uv lock.
+
+```sh
+uv run codec-bench generate
+uv run codec-bench run
+uv run codec-bench submit
+```
+
+`run` generates missing references and automatically resumes its last matching run. `run --smoke` exercises the available encoders and all metrics on 12 frames. `run --fresh` starts an independent timing run. During a full run, leave the machine idle and keep its power settings consistent. The three sources occupy approximately 2.1 GiB. Allow 8 GiB of working space and substantially more time for the slow CPU presets.
+
+`submit` uses your authenticated GitHub CLI and Git commit identity to open a pull request containing the latest completed full run. Sign in with `gh auth login` first. An existing contributor fork works, or the command creates one. Merging the result rebuilds Pages. By submitting a measurement bundle you dedicate that data under CC0.
+
+### Native tooling
+
+A native installation can supply uv, FFmpeg, ffprobe and the upstream v3.2.1 VMAF executable. FFmpeg needs the software encoders, PSNR, SSIM and XPSNR. The standalone scorer supplies both VMAF models independently of FFmpeg's build. The tagged v3.2.1 source reports 3.2.0 internally. Each run records executable and model hashes. The Windows and Nix FFmpeg distributions have their own build configurations.
+
+Use the global `--cache DIRECTORY` option before the subcommand or set `CODEC_BENCH_CACHE` to move the local cache. `CODEC_BENCH_FFMPEG`, `CODEC_BENCH_FFPROBE` and `CODEC_BENCH_VMAF` select explicit executables. Use `CODEC_BENCH_NVENC_GPU` to select the NVIDIA device index (default 0). GPU drivers and device permissions come from the host.
+
+## Benchmark protocol
+
+`sdr1080-v1` uses single-pass offline encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
+
+| Scene | Seed | What to inspect |
+| --- | ---: | --- |
+| Mandelbrot zoom | 701 | Fine boundary detail and movement across the pixel grid |
+| Panning terrain | 491 | A coherent field of textures at four spatial scales |
+| Gradients and shapes | 173 | Contours in a ramp, moving edges and thin lines |
+
+The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordered sample bytes and excludes container headers. All three canonical hashes are checked during generation and on cache reuse. A new source or scoring protocol needs a new version before pooling its results. These scenes characterize synthetic workloads. Future film excerpts need their own provenance and reference hashes.
+
+| Codec | Medium CPU anchor | Slow CPU anchor | Hardware adapters |
+| --- | --- | --- | --- |
+| H.264 | x264 medium | x264 slow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
+| HEVC | x265 medium | x265 slow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
+| AV1 | SVT-AV1 preset 6 | SVT-AV1 preset 4 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
+
+NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak-constrained VBR, and VideoToolbox uses offline hardware encoding. AMD VAAPI uses a detected AMD render node and requests VBR. Each available recipe gets a real untimed probe. Each point then gets three sequential timed FFmpeg processes. Reported FPS is frame count divided by the median wall time, including startup, input reads, upload and muxing. The first timed output supplies the quality scores and packet-byte measurement. Source generation, decoding for scoring, and metric computation occur outside the timer.
+
+### Reading the metrics
+
+| Metric | What is reported |
+| --- | --- |
+| PSNR | Y, Cb, Cr and sample-weighted YUV. Clip PSNR uses pooled squared error before conversion to dB. |
+| SSIM | FFmpeg per-plane and all-plane means. Inspect chroma separately on colored detail. |
+| MS-SSIM | libvmaf multiscale structural similarity on luma. |
+| XPSNR | FFmpeg perceptually weighted PSNR, separately for Y, Cb and Cr. |
+| VMAF | Netflix v0.6.1 NEG and v1.0.16 1080p/3H, reported separately with arithmetic frame means. |
+| Full-reference CAMBI | Additional banding relative to the measured source. Higher values indicate more banding. |
+
+The scorer checks decoded frame count, presentation order and timestamps, format, color tags and geometry. VMAF inputs use matching 10-bit expansions and the v1 CAMBI feature receives the original 8-bit encode depth. Fidelity metrics operate at the original precision. The worst one-second window uses the mean of 30 consecutive frame scores, choosing the earliest tie. FFmpeg's frame log precision applies to its traces. JSON `null` represents positive infinity for a perfect dB score. The manifest's `stream_sha256` identifies the scored Matroska file, and `bytes` sums video packet payloads, excluding container overhead.
+
+**BD-rate** is available for individual metrics against the same scene and codec's software anchor. A negative result indicates fewer bits at equal measured quality. The implementation integrates PCHIP-interpolated log bitrate over the shared quality range. PSNR and XPSNR use their dB scales. SSIM and VMAF use `−10 log10(1 − quality/ceiling)` with ceilings 1 and 100. Trailing ceiling scores are omitted from the integral and retained in the plots. At least four strictly increasing finite usable points per curve are required. The display flags overlap below 75% of the combined transformed span. A tie, reversal, or missing interval produces an explanation.
+
+[Netflix VMAF models](https://github.com/Netflix/vmaf/blob/v3.2.1/resource/doc/models_v1.md) · [CAMBI](https://github.com/Netflix/vmaf/blob/v3.2.1/resource/doc/cambi.md) · [The Bjøntegaard Bible](https://arxiv.org/abs/2304.12852) · [Independent BD-rate implementation](https://github.com/FAU-LMS/bjontegaard)
+
+## Inspect and reproduce
+
+Run `uv run codec-bench diagnose` to score a source against itself, a luma blur, a steady Cb shift, an alternating Cb shift, and a quantized gradient. The published controls use the first second of the full-resolution gradients scene. To repeat the optional spatiotemporal assessment, install `cvvdp==0.5.7` in a separate compatible Python environment and pass its executable to `diagnose --cvvdp PATH`. The CPU study uses the `standard_fhd` display, a 24-inch 1080p monitor at 0.6 m, 200 cd/m² and 250 lux. [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP)
+
+Each run directory contains one summary and individually compressed frame traces. The site loads a trace when you select **Inspect**. Use `uv run codec-bench replay PATH/TO/run.json POINT_ID BASELINE_ID` on a machine with the selected encoders to regenerate a synchronized lossless comparison. The three panels show the reference, baseline and candidate in that order. A replay uses the current machine and toolchain.
+
+## Development
+
+```sh
+nix develop
+uv sync --locked
+prek install
+prek run --all-files
+prek run --all-files --hook-stage pre-push
+uv build
+uv run codec-bench validate
+uv run codec-bench site
+uv run python -m http.server --directory _site 8000
+```
+
+The site build verifies its pinned Chart.js download and serves the bundle locally. CI checks the source hashes on Linux, macOS and Windows. GPU support is established by the recorded device probes and successful full runs.
+
+Code and site sources use [MIT](LICENSE). The generated synthetic sources, diagnostic measurements and public runs use [CC0](LICENSE-DATA). The two unmodified Netflix scoring models retain their [upstream license](src/codec_bench/models/LICENSE). Chart.js carries its own MIT notice in the site artifact.

@@ -1,0 +1,12 @@
+{
+    "smoke": {
+        "mandelbrot": "076ec0b31a6016d4806f36b817d4abc8d8cd9cb155f100088dd3a2b2cee11e6e",
+        "terrain": "d335f88197aba5876e997a9d32fadac2a3b776de9d0d1417cb2a5dcd37e00726",
+        "gradients": "7550d3f1a3a8b7bce806b140f51c67b6d6a165f685d46e01b325d1dc4a20d562"
+    },
+    "full": {
+        "mandelbrot": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234",
+        "terrain": "1f1371ecf36dc154296ffc74182a6bdb83764a94bc2aef95b20a0547d0a3cea6",
+        "gradients": "5913de0a9e3a3523099e3525f865b4543e82185b6a68603f3de58e9b9a1ffd8c"
+    }
+}

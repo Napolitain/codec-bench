@@ -1,0 +1,199 @@
+"""Serial measurement and atomic checkpoints. A completed point is independent of its neighbours."""
+
+import gzip
+import hashlib
+import json
+import tempfile
+import time
+import uuid
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+
+from filelock import FileLock
+
+from .encoders import Tools, execute, host, inspect_stream, recipes
+from .metrics import MODEL0, MODEL1, MODELS, score, ten_bit
+from .sources import FULL, GOLDEN, RATES, SEEDS, SMOKE, reference
+
+PROTOCOL = "sdr1080-v1"
+
+
+def digest(path: Path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def save(path, data):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, indent=4, allow_nan=False) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def provenance(tools):
+    result = {}
+    for name, path in asdict(tools).items():
+        output = execute([path, "--version" if name == "vmaf" else "-version"])
+        info = (output.stdout or output.stderr).strip().splitlines()
+        result[name] = {"version": info[0], "binary_sha256": digest(Path(path))}
+        if name == "ffmpeg":
+            result[name]["build"] = info[1:]
+    result["models"] = {m: digest(MODELS / m) for m in (MODEL0, MODEL1)}
+    return result
+
+
+def probe(tools, source, suite, directory):
+    installed = execute([tools.ffmpeg, "-hide_banner", "-encoders"]).stdout
+    names = {fields[1] for line in installed.splitlines() if len(fields := line.split()) >= 2}
+    available, unavailable = [], {}
+    for recipe in recipes():
+        if recipe.name not in names:
+            unavailable[recipe.id] = "Encoder absent from FFmpeg build"
+            continue
+        try:
+            execute(
+                recipe.command(tools.ffmpeg, source, suite, 2, directory / "probe.mkv", probe=True)
+            )
+            available.append(recipe)
+        except RuntimeError as error:
+            unavailable[recipe.id] = str(error).replace(str(directory), "<workspace>")[-700:]
+    return available, unavailable
+
+
+def identifier(scene, recipe, rate):
+    return f"{scene}_{recipe.id}_{rate}M"
+
+
+def measure(tools, recipe, scene, rate, source, ref10, directory, suite, repetitions):
+    candidate = directory / "scored.mkv"
+    command = recipe.command(tools.ffmpeg, source, suite, rate, candidate)
+    times = []
+    for index in range(repetitions):
+        args = [*command[:-1], str(candidate if index == 0 else directory / "repeat.mkv")]
+        start = time.perf_counter()
+        execute(args)
+        times.append(time.perf_counter() - start)
+    size, keys = inspect_stream(tools.ffprobe, candidate, suite, recipe.codec)
+    pooled, windows, traces = score(tools, source, ref10, candidate, directory, suite)
+    point = {
+        "id": identifier(scene, recipe, rate),
+        "scene": scene,
+        "encoder": recipe.id,
+        "target_mbps": rate,
+        "bytes": size,
+        "seconds": times,
+        "keyframes": keys,
+        "metrics": pooled,
+        "stream_sha256": digest(candidate),
+    }
+    return point, {"worst": windows, "frames": traces}
+
+
+def checkpoint(report_dir, point, detail):
+    folder = report_dir / "traces"
+    folder.mkdir(exist_ok=True)
+    data = gzip.compress(
+        json.dumps(detail, separators=(",", ":"), allow_nan=False).encode(), mtime=0
+    )
+    trace = folder / (point["id"] + ".json.gz")
+    tmp = trace.with_suffix(".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(trace)
+    point["trace_sha256"] = hashlib.sha256(data).hexdigest()
+
+
+def begin(cache, meta, fresh):
+    identity = {k: v for k, v in meta.items() if k != "unavailable"}
+    fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
+    state = cache / ("current-" + fingerprint)
+    if not fresh and state.is_file():
+        directory = cache / "runs" / state.read_text().strip()
+        return directory, json.loads((directory / "run.json").read_text())
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+    directory = cache / "runs" / run_id
+    directory.mkdir(parents=True)
+    run = {**meta, "id": run_id, "points": [], "errors": {}, "complete": False}
+    save(directory / "run.json", run)
+    temp = state.with_suffix(".tmp")
+    temp.write_text(run_id)
+    temp.replace(state)
+    return directory, run
+
+
+def matrix(tools, sources, suite, available, rates, directory, run, scratch):
+    done = {p["id"] for p in run["points"]}
+    total = len(sources) * len(available) * len(rates)
+    for scene, source in sources.items():
+        jobs = [
+            (recipe, rate)
+            for recipe in available
+            for rate in rates
+            if identifier(scene, recipe, rate) not in done
+        ]
+        if not jobs:
+            continue
+        ref10 = scratch / "reference10.y4m"
+        ten_bit(tools.ffmpeg, source, ref10)
+        for recipe, rate in jobs:
+            point_id = identifier(scene, recipe, rate)
+            print(f"[{len(run['points']) + 1}/{total}] {point_id}", flush=True)
+            try:
+                point, detail = measure(
+                    tools, recipe, scene, rate, source, ref10, scratch, suite, run["repetitions"]
+                )
+                checkpoint(directory, point, detail)
+                run["points"].append(point)
+                run["errors"].pop(point_id, None)
+            except (RuntimeError, ValueError) as error:
+                run["errors"][point_id] = str(error).replace(str(scratch), "<scratch>")
+                print(f"  failed: {run['errors'][point_id]}", flush=True)
+            save(directory / "run.json", run)
+    run["complete"] = len(run["points"]) == total and total > 0
+    save(directory / "run.json", run)
+
+
+def benchmark(cache: Path, smoke=False, fresh=False):
+    suite = SMOKE if smoke else FULL
+    profile = "smoke" if smoke else "full"
+    cache = cache.resolve()
+    cache.mkdir(parents=True, exist_ok=True)
+    tools = Tools.discover()
+    scenes = ("mandelbrot",) if smoke else tuple(SEEDS)
+    sources = {s: reference(cache / "references", s, suite) for s in scenes}
+    with (
+        FileLock(str(cache / "benchmark.lock"), timeout=0),
+        tempfile.TemporaryDirectory(dir=cache) as temp,
+    ):
+        scratch = Path(temp)
+        available, skipped = probe(tools, next(iter(sources.values())), suite, scratch)
+        if not available:
+            raise ValueError(f"No working video encoders: {skipped}")
+        print("Available: " + ", ".join(r.id for r in available), flush=True)
+        # Probe included an untimed encode on each backend.
+        rates = (2,) if smoke else RATES
+        meta = {
+            "schema": 1,
+            "protocol": PROTOCOL,
+            "profile": profile,
+            "suite": asdict(suite),
+            "host": host(),
+            "tools": provenance(tools),
+            "references": {s: json.loads(GOLDEN.read_text())[profile][s] for s in scenes},
+            "encoders": {r.id: asdict(r) for r in available},
+            "unavailable": skipped,
+            "rates": list(rates),
+            "repetitions": 1 if smoke else 3,
+        }
+        directory, run = begin(cache, meta, fresh)
+        if not smoke and not run["complete"]:
+            sample = reference(cache / "references", "mandelbrot", SMOKE)
+            sample10 = scratch / "sample10.y4m"
+            ten_bit(tools.ffmpeg, sample, sample10)
+            score(tools, sample, sample10, sample, scratch, SMOKE)
+        matrix(tools, sources, suite, available, rates, directory, run, scratch)
+        if not run["complete"]:
+            raise ValueError(f"Run has failures. See {directory / 'run.json'}")
+        if not smoke:
+            save(cache / "latest.json", {"id": run["id"]})
+        print(directory / "run.json", flush=True)
+        return directory
