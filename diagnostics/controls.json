@@ -1,0 +1,130 @@
+{
+    "source": "gradients / first 30 frames at 1080p30",
+    "tools": {
+        "ffmpeg": {
+            "version": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+            "binary_sha256": "50bb8df13fbf141351dc7a72942c4cfc8f8c735f0f24daaf2db5089099391511",
+            "build": [
+                "built with gcc 16.2.0 (GCC)",
+                "configuration: --disable-static --prefix=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2 --target_os=linux --arch=x86_64 --pkg-config=pkg-config --enable-gpl --enable-version3 --disable-nonfree --disable-static --enable-shared --enable-pic --disable-thumb --disable-small --enable-runtime-cpudetect --enable-gray --enable-swscale-alpha --enable-hardcoded-tables --enable-safe-bitstream-reader --enable-pthreads --disable-w32threads --disable-os2threads --enable-network --enable-pixelutils --datadir=/nix/store/2bqm0dakz5qn2dsrysvhqsf237lql9l8-ffmpeg-full-9.0.2-data/share/ffmpeg --enable-ffmpeg --enable-ffplay --enable-ffprobe --bindir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-bin/bin --enable-avcodec --enable-avdevice --enable-avfilter --enable-avformat --enable-avutil --enable-swresample --enable-swscale --libdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-lib/lib --incdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-dev/include --enable-doc --enable-htmlpages --enable-manpages --mandir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-man/share/man --enable-podpages --enable-txtpages --docdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-doc/share/doc/ffmpeg --enable-alsa --enable-amf --enable-libaom --enable-libaribb24 --enable-libaribcaption --enable-libass --enable-avisynth --enable-libbluray --enable-libbs2b --enable-bzlib --enable-libcaca --enable-cairo --enable-libcdio --enable-chromaprint --enable-libcodec2 --enable-cuda --enable-cuda-llvm --disable-cuda-nvcc --enable-cuvid --enable-libdav1d --enable-libdavs2 --enable-libdc1394 --enable-libdrm --enable-libdvdnav --enable-libdvdread --disable-libfdk-aac --enable-ffnvcodec --enable-libflite --enable-fontconfig --enable-libfontconfig --enable-libfreetype --enable-frei0r --enable-libfribidi --enable-libgme --enable-gmp --enable-gnutls --enable-libgsm --enable-libharfbuzz --enable-iconv --enable-libilbc --enable-libjack --enable-libjxl --enable-libkvazaar --enable-ladspa --enable-liblc3 --enable-liblcevc-dec --enable-lcms2 --enable-lzma --disable-metal --disable-libmfx --enable-libmodplug --enable-libmp3lame --disable-libmpeghdec --enable-libmysofa --disable-libnpp --enable-nvdec --enable-nvenc --enable-openal --enable-liboapv --enable-opencl --enable-libopencolorio --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-opengl --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-libplacebo --enable-libpulse --enable-libqrencode --enable-libquirc --enable-librav1e --enable-librist --disable-librtmp --enable-librubberband --enable-libsmbclient --enable-sdl2 --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libssh --enable-librsvg --enable-libsvtav1 --disable-libtensorflow --enable-libtheora --enable-libtwolame --enable-libuavs3d --enable-libv4l2 --enable-v4l2-m2m --enable-vaapi --enable-vdpau --enable-libvpl --enable-libvidstab --enable-libvmaf --enable-libvo-amrwbenc --enable-libvorbis --enable-libvpx --enable-vulkan --enable-libvvenc --enable-libwebp --enable-whisper --enable-libx264 --enable-libx265 --enable-libxavs --enable-libxavs2 --enable-libxcb --enable-libxcb-shape --enable-libxcb-shm --enable-libxcb-xfixes --enable-libxevd --enable-libxeve --enable-xlib --enable-libxml2 --enable-libxvid --enable-libzimg --enable-zlib --enable-libzmq --enable-libzvbi --disable-debug --enable-optimizations --disable-extra-warnings --disable-stripping --nvcc=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-clang-21.1.8/bin/clang",
+                "libavutil      61.  1.102 / 61.  1.102",
+                "libavcodec     63.  1.102 / 63.  1.102",
+                "libavformat    63.  1.102 / 63.  1.102",
+                "libavdevice    63.  1.102 / 63.  1.102",
+                "libavfilter    12.  1.102 / 12.  1.102",
+                "libswscale     10.  1.102 / 10.  1.102",
+                "libswresample   7.  1.102 /  7.  1.102",
+                "",
+                "Exiting with exit code 0"
+            ]
+        },
+        "ffprobe": {
+            "version": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers",
+            "binary_sha256": "38d74b7463ab7abfe466dc8de2918abf88a7f5ed58c8d4552b53d806454ea570"
+        },
+        "vmaf": {
+            "version": "3.2.0",
+            "binary_sha256": "96dfec255abcd5c2d10fd29adae43541a3fdadac1f3147f4260947366225e15c"
+        },
+        "models": {
+            "vmaf_v0.6.1neg.json": "1fcda193aaa2a3136471b7516b3c5dc344546c05fcde2d58609f8c60a2387392",
+            "vmaf_v1.0.16_3d0h.json": "e4cf8c147e1368b35497d772920bc92f98c1ad7853c1033d8a836947f427140e"
+        }
+    },
+    "measurements": {
+        "identity": {
+            "vmaf_neg": 98.807089,
+            "vmaf_v1": 90.447883,
+            "ms_ssim": 1.0,
+            "cambi": 0.0,
+            "psnr_y": null,
+            "psnr_u": null,
+            "psnr_v": null,
+            "psnr_all": null,
+            "ssim_y": 1.0,
+            "ssim_u": 1.0,
+            "ssim_v": 1.0,
+            "ssim_all": 1.0,
+            "xpsnr_y": null,
+            "xpsnr_u": null,
+            "xpsnr_v": null
+        },
+        "blur": {
+            "vmaf_neg": 87.165356,
+            "vmaf_v1": 81.916297,
+            "ms_ssim": 0.999835,
+            "cambi": 0.0,
+            "psnr_y": 44.358561,
+            "psnr_u": null,
+            "psnr_v": null,
+            "psnr_all": 46.119473,
+            "ssim_y": 0.998073,
+            "ssim_u": 1.0,
+            "ssim_v": 1.0,
+            "ssim_all": 0.998716,
+            "xpsnr_y": 40.712,
+            "xpsnr_u": null,
+            "xpsnr_v": null
+        },
+        "chroma shift": {
+            "vmaf_neg": 98.807089,
+            "vmaf_v1": 90.44788,
+            "ms_ssim": 1.0,
+            "cambi": 0.0,
+            "psnr_y": null,
+            "psnr_u": 30.069004,
+            "psnr_v": null,
+            "psnr_all": 37.850516,
+            "ssim_y": 1.0,
+            "ssim_u": 0.998217,
+            "ssim_v": 1.0,
+            "ssim_all": 0.999703,
+            "xpsnr_y": null,
+            "xpsnr_u": 19.223,
+            "xpsnr_v": null
+        },
+        "chroma flicker": {
+            "vmaf_neg": 98.807089,
+            "vmaf_v1": 90.44788,
+            "ms_ssim": 1.0,
+            "cambi": 0.0,
+            "psnr_y": null,
+            "psnr_u": 30.069004,
+            "psnr_v": null,
+            "psnr_all": 37.850516,
+            "ssim_y": 1.0,
+            "ssim_u": 0.998088,
+            "ssim_v": 1.0,
+            "ssim_all": 0.999681,
+            "xpsnr_y": null,
+            "xpsnr_u": 19.223,
+            "xpsnr_v": null
+        },
+        "banding": {
+            "vmaf_neg": 97.534415,
+            "vmaf_v1": 99.305201,
+            "ms_ssim": 0.998244,
+            "cambi": 0.0,
+            "psnr_y": 51.335925,
+            "psnr_u": null,
+            "psnr_v": null,
+            "psnr_all": 53.096838,
+            "ssim_y": 0.998579,
+            "ssim_u": 1.0,
+            "ssim_v": 1.0,
+            "ssim_all": 0.999053,
+            "xpsnr_y": 40.418,
+            "xpsnr_u": null,
+            "xpsnr_v": null
+        }
+    },
+    "colorvideovdp": {
+        "display": "standard_fhd",
+        "device": "CPU",
+        "scores": {
+            "identity": 10.0,
+            "chroma shift": 8.6086,
+            "chroma flicker": 9.4144
+        }
+    }
+}
