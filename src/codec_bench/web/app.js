@@ -304,7 +304,7 @@ async function loadRun() {
         2,
     );
     el("status").textContent =
-        run.suite.width +
+        (run.profile === "pilot" ? "Pilot · " : "") + run.suite.width +
         " × " +
         run.suite.height +
         " · " +
@@ -324,7 +324,7 @@ async function main() {
     if (catalog.length) {
         choices(
             el("run"),
-            catalog.map((r) => [r.id, r.cpu + " · " + r.id.slice(0, 8)]),
+            catalog.map((r) => [r.id, (r.profile === "pilot" ? "Pilot · " : "") + r.cpu + " · " + r.id.slice(0, 8)]),
             params.get("run"),
         );
         await loadRun();

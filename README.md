@@ -65,6 +65,8 @@ The scorer checks decoded frame count, presentation order and timestamps, format
 
 Run `uv run codec-bench diagnose` to score a source against itself, a luma blur, a steady Cb shift, an alternating Cb shift, and a quantized gradient. The published controls use the first second of the full-resolution gradients scene. To repeat the optional spatiotemporal assessment, install `cvvdp==0.5.7` in a separate compatible Python environment and pass its executable to `diagnose --cvvdp PATH`. The CPU study uses the `standard_fhd` display, a 24-inch 1080p monitor at 0.6 m, 200 cd/m² and 250 lux. [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP)
 
+A pilot publishes complete six-rate curves for the named scene and encoders while the remaining combinations are being measured. The full run replaces its matching pilot after validation.
+
 Each run directory contains one summary and individually compressed frame traces. The site loads a trace when you select **Inspect**. Use `uv run codec-bench replay PATH/TO/run.json POINT_ID BASELINE_ID` on a machine with the selected encoders to regenerate a synchronized lossless comparison. The three panels show the reference, baseline and candidate in that order. A replay uses the current machine and toolchain.
 
 ## Development
@@ -80,6 +82,8 @@ uv run codec-bench validate
 uv run codec-bench site
 uv run python -m http.server --directory _site 8000
 ```
+
+Mutation testing runs once at final release acceptance with the **Final mutation check** workflow or `prek run --all-files --hook-stage manual mutmut`. Ordinary iterations use the regular prek gates.
 
 The site build verifies its pinned Chart.js download and serves the bundle locally. CI checks the source hashes on Linux, macOS and Windows. GPU support is established by the recorded device probes and successful full runs.
 

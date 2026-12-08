@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import shutil
+import ssl
 import struct
 import tarfile
 import urllib.request
@@ -28,7 +29,11 @@ def chart_assets(dest, cache):
     pkg = cache / "chart-4.6.3.tgz"
     cache.mkdir(parents=True, exist_ok=True)
     if not pkg.exists():
-        with urllib.request.urlopen(CHART_URL, timeout=60) as response:
+        trust = ssl.create_default_context()
+        system_bundle = Path("/etc/ssl/certs/ca-bundle.crt")
+        if not trust.get_ca_certs() and system_bundle.is_file():
+            trust.load_verify_locations(cafile=str(system_bundle))
+        with urllib.request.urlopen(CHART_URL, timeout=60, context=trust) as response:
             pkg.write_bytes(response.read())
     archive = pkg.read_bytes()
     if base64.b64encode(hashlib.sha512(archive).digest()).decode() != CHART_SHA:
@@ -75,8 +80,12 @@ def build(results, dest, cache):
     for scene in SEEDS:
         thumbnail(scene, dest / (scene + ".png"))
     catalog = []
-    for manifest in sorted(results.glob("*/run.json"), reverse=True):
-        run = validate(manifest.parent)
+    pilots = sorted((results.parent / "pilots").glob("*/run.json"), reverse=True)
+    full = sorted(results.glob("*/run.json"), reverse=True)
+    for manifest in [*full, *pilots]:
+        if any(item["id"] == manifest.parent.name for item in catalog):
+            continue
+        run = validate(manifest.parent, pilot=manifest in pilots)
         target = dest / "runs" / run["id"]
         shutil.copytree(manifest.parent, target, dirs_exist_ok=True)
         save(target / "comparisons.json", comparisons(run))
@@ -84,6 +93,7 @@ def build(results, dest, cache):
             {
                 "id": run["id"],
                 "cpu": run["host"]["cpu"],
+                "profile": run["profile"],
                 "graphics": run["host"]["nvidia"] or run["host"]["graphics"],
             }
         )

@@ -78,7 +78,7 @@ def test_public_bundle_and_edits(bundle):
     "change,reason",
     [
         (lambda r: r.update(profile="smoke"), "smoke"),
-        (lambda r: r["references"].clear(), "hashes"),
+        (lambda r: r["references"].update(mandelbrot="0" * 64), "hashes"),
         (lambda r: r["points"].pop(), "matrix"),
         (lambda r: r["points"][0].update(seconds=[0, 2, 3]), "timings"),
         (lambda r: r["points"][0]["metrics"].update(vmaf_v1=101), "metrics"),
@@ -145,3 +145,21 @@ def test_build_static_release(bundle, tmp_path, monkeypatch):
     assert (output / "controls.json").is_file()
     assert (output / "mandelbrot.png").read_bytes().startswith(b"\x89PNG")
     assert (output / "runs" / bundle.name / "comparisons.json").is_file()
+
+
+def test_pilot_requires_complete_curves_and_cannot_be_submitted(bundle):
+    manifest = bundle / "run.json"
+    run = json.loads(manifest.read_text())
+    run.update(profile="pilot", references={"terrain": run["references"]["terrain"]})
+    for point in run["points"].copy():
+        if point["scene"] != "terrain":
+            (bundle / "traces" / (point["id"] + ".json.gz")).unlink()
+            run["points"].remove(point)
+    runner.save(manifest, run)
+    assert len(results.validate(bundle, pilot=True)["points"]) == 6
+    with pytest.raises(ValueError, match="smoke"):
+        results.validate(bundle)
+    run["points"].pop()
+    runner.save(manifest, run)
+    with pytest.raises(ValueError, match="matrix"):
+        results.validate(bundle, pilot=True)

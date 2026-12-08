@@ -91,13 +91,15 @@ def check_point(p, directory):
     check_detail(read_detail(trace), FULL.frames)
 
 
-def validate(directory: Path):
+def validate(directory: Path, *, pilot=False):
     file = directory / "run.json"
     require(file.stat().st_size < 2_000_000 and not file.is_symlink(), "Invalid run manifest")
     run = json.loads(file.read_text(encoding="utf-8"))
     require(RUN_ID.fullmatch(directory.name) and run["id"] == directory.name, "Invalid run ID")
     require(
-        run["complete"] is True and not run["errors"] and run["profile"] == "full",
+        run["complete"] is True
+        and not run["errors"]
+        and run["profile"] == ("pilot" if pilot else "full"),
         "Incomplete or smoke run",
     )
     require(
@@ -105,7 +107,10 @@ def validate(directory: Path):
         "Protocol differs",
     )
     require(run["rates"] == list(RATES) and run["repetitions"] == 3, "Run settings differ")
-    require(run["references"] == json.loads(GOLDEN.read_text())["full"], "Reference hashes differ")
+    golden = json.loads(GOLDEN.read_text())["full"]
+    scenes = set(run["references"])
+    require(scenes and scenes <= set(SEEDS) if pilot else scenes == set(SEEDS), "Unexpected scenes")
+    require(all(run["references"][s] == golden[s] for s in scenes), "Reference hashes differ")
     require(
         run["tools"]["models"] == {m: digest(MODELS / m) for m in (MODEL0, MODEL1)},
         "Scoring models differ",
@@ -114,7 +119,7 @@ def validate(directory: Path):
     require(
         0 < len(encoders) <= 64 and all(SAFE.fullmatch(e) for e in encoders), "Invalid encoder IDs"
     )
-    expected = {f"{s}_{e}_{r}M" for s in SEEDS for e in encoders for r in RATES}
+    expected = {f"{s}_{e}_{r}M" for s in scenes for e in encoders for r in RATES}
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
     for p in run["points"]:
         name = f"{p['scene']}_{p['encoder']}_{p['target_mbps']}M"
@@ -187,6 +192,9 @@ def submit(directory):
             return f"https://github.com/{REPO}/tree/main/results/{directory.name}"
         git(["switch", "-c", branch], clone)
         shutil.copytree(directory, target)
+        pilot_path = Path("pilots") / directory.name
+        if (clone / pilot_path).is_dir():
+            git(["rm", "-r", "--", pilot_path.as_posix()], clone)
         git(["add", "--", f"results/{directory.name}"], clone)
         git(["commit", "-m", title, "-m", body], clone)
         owner = REPO.split("/")[0]

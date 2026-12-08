@@ -109,3 +109,11 @@ def test_adapter_arguments(monkeypatch):
             assert e.codec != "av1" and args[args.index("-allow_sw") + 1] == "0"
         if e.name.endswith("vaapi"):
             assert "hwupload" in args[args.index("-vf") + 1]
+
+
+@pytest.mark.parametrize(
+    ("score", "ceiling", "expected"),
+    [(0.99, 1, 20), (90, 100, 10), (99.9, 100, 30), (39.4, None, 39.4)],
+)
+def test_quality_axis_units(score, ceiling, expected):
+    assert analysis.quality(score, ceiling) == pytest.approx(expected)
