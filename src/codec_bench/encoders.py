@@ -65,6 +65,15 @@ def host():
         cpu = optional("sysctl", "-n", "machdep.cpu.brand_string") or cpu
         graphics = cpu + " / " + optional("sw_vers", "-buildVersion")
     elif system == "Windows":
+        cpu = (
+            optional(
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_Processor | Select-Object -First 1).Name",
+            )
+            or cpu
+        )
         graphics = optional(
             "powershell",
             "-NoProfile",
@@ -75,7 +84,7 @@ def host():
     nvidia = optional(
         "nvidia-smi", "--query-gpu=index,name,driver_version", "--format=csv,noheader"
     )
-    return {
+    info = {
         "os": system,
         "release": platform.release(),
         "arch": platform.machine(),
@@ -83,6 +92,16 @@ def host():
         "graphics": graphics,
         "nvidia": nvidia,
     }
+    if system == "Linux":
+        render_nodes = {}
+        for node in amd_devices():
+            pci = (Path("/sys/class/drm") / Path(node).name / "device").resolve().name
+            label = optional("lspci", "-s", pci)
+            if label:
+                render_nodes[node] = label
+        if render_nodes:
+            info["render_nodes"] = render_nodes
+    return info
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,89 @@
+"use strict";
+
+// Group sources by the actual samples and playback conditions before offering a pair.
+export function sourceCatalog(entries) {
+    const groups = new Map();
+    for (const entry of entries) {
+        const { width, height, frames, fps } = entry.suite;
+        const protocol = ["sdr1080-v2", "sdr1080-v3"].includes(entry.protocol)
+            ? "sdr1080"
+            : entry.protocol;
+        for (const [scene, hash] of Object.entries(entry.references)) {
+            const key = [
+                scene,
+                hash,
+                width,
+                height,
+                frames,
+                fps,
+                protocol,
+            ].join("/");
+            if (!groups.has(key))
+                groups.set(key, { key, scene, hash, entries: [] });
+            groups.get(key).entries.push(entry);
+        }
+    }
+    return [...groups.values()];
+}
+
+export function encoderCatalog(source, codec) {
+    const groups = new Map();
+    for (const entry of source.entries) {
+        for (const [encoder, recipe] of Object.entries(entry.encoders)) {
+            if (codec !== "all" && recipe.codec !== codec) continue;
+            const key = JSON.stringify([
+                encoder,
+                recipe.device,
+                entry.cpu,
+                entry.os,
+                entry.arch,
+            ]);
+            if (!groups.has(key))
+                groups.set(key, {
+                    key,
+                    encoder,
+                    codec: recipe.codec,
+                    device: recipe.device,
+                    cpu: entry.cpu,
+                    os: entry.os,
+                    runs: [],
+                });
+            groups.get(key).runs.push(entry);
+        }
+    }
+    return [...groups.values()];
+}
+
+function integralAt(curve, x) {
+    const i = curve.x.findIndex((knot) => knot > x);
+    const index = i < 0 ? curve.x.length - 2 : Math.max(0, i - 1);
+    const offset = x - curve.x[index];
+    return curve.coefficients[index].reduce(
+        (value, c) => value * offset + c,
+        0,
+    );
+}
+
+// SciPy supplied the antiderivatives in the static artifact. Evaluate only within
+// the common quality interval so a newly added device costs one additional curve.
+export function compareCurves(a, b) {
+    if (!a || !b) return {};
+    if (a.reason || b.reason) return { reason: a.reason || b.reason };
+    const lo = Math.max(a.x[0], b.x[0]),
+        hi = Math.min(a.x.at(-1), b.x.at(-1));
+    if (lo >= hi) return { reason: "No shared quality interval" };
+    const difference =
+        integralAt(b, hi) -
+        integralAt(b, lo) -
+        (integralAt(a, hi) - integralAt(a, lo));
+    return {
+        percent: 100 * Math.expm1(difference / (hi - lo)),
+        range: [
+            Math.max(a.range[0], b.range[0]),
+            Math.min(a.range[1], b.range[1]),
+        ],
+        coverage:
+            (hi - lo) /
+            (Math.max(a.x.at(-1), b.x.at(-1)) - Math.min(a.x[0], b.x[0])),
+    };
+}

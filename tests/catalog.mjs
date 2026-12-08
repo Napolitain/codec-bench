@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+    sourceCatalog,
+    encoderCatalog,
+    compareCurves,
+} from "../src/codec_bench/web/catalog.mjs";
+
+for (const [a, b, expected] of JSON.parse(readFileSync(0, "utf8"))) {
+    const actual = compareCurves(a, b);
+    if (expected.reason) assert.equal(actual.reason, expected.reason);
+    else {
+        assert.ok(Math.abs(actual.percent - expected.percent) < 1e-9);
+        assert.ok(Math.abs(actual.coverage - expected.coverage) < 1e-12);
+        assert.deepEqual(actual.range, expected.range);
+    }
+}
+
+// Fixtures exercise cross-device identity without publishing sample measurements.
+const original = {
+    id: "rtx",
+    cpu: "Intel Core i7",
+    os: "Linux",
+    arch: "x86_64",
+    protocol: "sdr1080-v3",
+    references: { terrain: "hash-a" },
+    suite: { frames: 240, width: 1920, height: 1080, fps: 30 },
+    encoders: {
+        "x264-medium": { codec: "h264", device: "Intel Core i7" },
+        nvenc: { codec: "av1", device: "RTX 4070" },
+    },
+};
+const mac = {
+    ...original,
+    id: "mac",
+    cpu: "Apple M4 Pro",
+    os: "Darwin",
+    arch: "arm64",
+    encoders: {
+        "x264-medium": { codec: "h264", device: "Apple M4 Pro" },
+        videotoolbox: { codec: "hevc", device: "Apple M4 Pro" },
+    },
+};
+const repeated = { ...original, id: "prior", protocol: "sdr1080-v2" };
+const differentSource = {
+    ...original,
+    id: "other-seed",
+    references: { terrain: "hash-b" },
+};
+const differentClock = {
+    ...original,
+    id: "other-clock",
+    suite: { ...original.suite, fps: 60 },
+};
+const groups = sourceCatalog([
+    original,
+    mac,
+    repeated,
+    differentSource,
+    differentClock,
+]);
+assert.equal(groups.length, 3);
+assert.deepEqual(
+    groups[0].entries.map((r) => r.id),
+    ["rtx", "mac", "prior"],
+);
+const all = encoderCatalog(groups[0], "all");
+assert.equal(all.length, 4);
+assert.deepEqual(
+    all.find((g) => g.encoder === "nvenc").runs.map((r) => r.id),
+    ["rtx", "prior"],
+);
+assert.equal(
+    all.find((g) => g.encoder === "videotoolbox").device,
+    "Apple M4 Pro",
+);
+assert.equal(encoderCatalog(groups[0], "h264").length, 2);

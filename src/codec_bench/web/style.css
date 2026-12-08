@@ -321,6 +321,34 @@ select option {
 .series-label.b:before {
     border-top: 2px dashed var(--violet);
 }
+.device-caption {
+    font-weight: 450;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+.history {
+    margin-top: 12px;
+}
+.history > summary {
+    font-size: 12px;
+    color: var(--muted);
+}
+.history > label {
+    margin-top: 10px;
+}
+.manifest-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+}
+.plot.incompatible {
+    display: grid;
+    place-content: center;
+    padding: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+}
 .machine {
     border-top: 1px solid var(--line);
     margin-top: 22px;

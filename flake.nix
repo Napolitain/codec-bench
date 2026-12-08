@@ -45,6 +45,7 @@
               pkgs.python315
               pkgs.uv
               pkgs.prek
+              pkgs.nodejs
               pkgs.git
               pkgs.gh
             ];

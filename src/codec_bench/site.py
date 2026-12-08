@@ -3,13 +3,15 @@
 import base64
 import hashlib
 import io
+import json
+import re
 import shutil
 import ssl
 import tarfile
 import urllib.request
 from pathlib import Path
 
-from .analysis import comparisons
+from .analysis import comparisons, curve_library
 from .results import validate
 from .runner import PROTOCOL, save
 
@@ -41,6 +43,69 @@ def chart_assets(dest, cache):
             (dest / out).write_bytes(source.read())
 
 
+def display_name(line):
+    model = re.sub(r"^.*?controller(?: \[[0-9a-f]+\])?:\s*", "", line, flags=re.IGNORECASE)
+    return model.split(" / ")[0]
+
+
+def backend_device(host, recipe):
+    kind = recipe["name"].rsplit("_", 1)[-1]
+    if kind == "vaapi" and recipe["device"]:
+        exact = host.get("render_nodes", {}).get(recipe["device"][-1])
+        if exact:
+            return display_name(exact)
+    vendor = {
+        "qsv": r"Intel",
+        "vaapi": r"AMD|Radeon|Advanced Micro",
+        "amf": r"AMD|Radeon|Advanced Micro",
+    }.get(kind)
+    if vendor:
+        matches = [
+            s for s in host.get("graphics", "").splitlines() if re.search(vendor, s, re.IGNORECASE)
+        ]
+        if len(matches) == 1:
+            return display_name(matches[0])
+    return f"{kind.upper()} on {host['cpu']}"
+
+
+def device_label(host, recipe):
+    cpu = host["cpu"]
+    name = recipe["name"]
+    if name.startswith("lib"):
+        return cpu
+    if name.endswith("_nvenc"):
+        options = recipe["options"]
+        selected = options[options.index("-gpu") + 1] if "-gpu" in options else "0"
+        for line in host.get("nvidia", "").splitlines():
+            parts = [part.strip() for part in line.split(",")]
+            if len(parts) >= 2 and parts[0] == selected:
+                return parts[1]
+    if name.endswith("_videotoolbox") and cpu.startswith("Apple "):
+        return cpu
+    # An automatic backend may not identify its exact adapter on multi-GPU hosts.
+    return backend_device(host, recipe)
+
+
+def catalog_entry(run):
+    host = run["host"]
+    return {
+        "id": run["id"],
+        "protocol": run["protocol"],
+        "cpu": host["cpu"],
+        "profile": run["profile"],
+        "graphics": host.get("nvidia") or host.get("graphics", ""),
+        "os": host.get("os", ""),
+        "arch": host.get("arch", ""),
+        "suite": run["suite"],
+        "references": run["references"],
+        "count": len(run["points"]),
+        "encoders": {
+            name: {"codec": recipe["codec"], "device": device_label(host, recipe)}
+            for name, recipe in run["encoders"].items()
+        },
+    }
+
+
 def build(results, dest, cache):
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ASSETS, dest, dirs_exist_ok=True)
@@ -55,15 +120,10 @@ def build(results, dest, cache):
         target = dest / "runs" / run["id"]
         shutil.copytree(manifest.parent, target, dirs_exist_ok=True)
         save(target / "comparisons.json", comparisons(run))
-        catalog.append(
-            {
-                "id": run["id"],
-                "protocol": run["protocol"],
-                "cpu": run["host"]["cpu"],
-                "profile": run["profile"],
-                "graphics": run["host"]["nvidia"] or run["host"]["graphics"],
-            }
+        (target / "curves.json").write_text(
+            json.dumps(curve_library(run), separators=(",", ":"), allow_nan=False), encoding="utf-8"
         )
+        catalog.append(catalog_entry(run))
     catalog.sort(
         key=lambda row: (row["protocol"] == PROTOCOL, row["profile"] == "full", row["id"]),
         reverse=True,

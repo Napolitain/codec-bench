@@ -14,7 +14,7 @@
         />
         <link rel="stylesheet" href="./style.css" />
         <script defer src="./chart.js"></script>
-        <script defer src="./app.js"></script>
+        <script type="module" src="./app.js"></script>
     </head>
     <body>
         <a class="skip" href="#quality">Skip to quality curves</a>
@@ -66,30 +66,48 @@
                             <summary>Comparison settings</summary>
                             <div class="filter-fields">
                                 <label
-                                    >Measured run<select id="run"></select
-                                ></label>
-                                <label
                                     >Source scene<select id="scene"></select
                                 ></label>
                                 <label
-                                    >Video codec<select id="codec"></select
+                                    >Filter by codec<select id="codec"></select
                                 ></label>
                                 <div class="filter-rule"></div>
                                 <label class="series-label a"
-                                    >Baseline<select id="anchor"></select
+                                    >Baseline<select id="anchor"></select>
+                                    <span
+                                        class="device-caption"
+                                        id="device-a"
+                                    ></span
                                 ></label>
                                 <label class="series-label b"
-                                    >Compare with<select id="candidate"></select
+                                    >Compare with<select
+                                        id="candidate"
+                                    ></select>
+                                    <span
+                                        class="device-caption"
+                                        id="device-b"
+                                    ></span
                                 ></label>
                             </div>
+                            <details class="history">
+                                <summary>Measurement sessions</summary>
+                                <label
+                                    >Baseline session<select id="aRun"></select
+                                ></label>
+                                <label
+                                    >Comparison session<select
+                                        id="bRun"
+                                    ></select
+                                ></label>
+                            </details>
                         </details>
                         <section class="machine">
-                            <h2>Test machine</h2>
+                            <h2>Measurement records</h2>
                             <dl>
-                                <dt>CPU</dt>
-                                <dd id="machine-cpu"></dd>
-                                <dt>GPU</dt>
-                                <dd id="machine-gpu"></dd>
+                                <dt>Baseline</dt>
+                                <dd><a id="record-a"></a></dd>
+                                <dt>Comparison</dt>
+                                <dd><a id="record-b"></a></dd>
                             </dl>
                             <a
                                 href="https://github.com/Napolitain/codec-bench#benchmark-protocol"
@@ -188,12 +206,15 @@
                                     </table>
                                 </div>
                             </details>
-                            <a id="raw">Run JSON ↓</a>
                         </section>
                         <details class="data-block hardware">
                             <summary>
                                 Hardware, tools and encoder probes
                             </summary>
+                            <div class="manifest-links">
+                                <a id="raw-a">Baseline run JSON ↓</a
+                                ><a id="raw-b">Comparison run JSON ↓</a>
+                            </div>
                             <pre id="host"></pre>
                         </details>
                     </div>

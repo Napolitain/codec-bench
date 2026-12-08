@@ -53,6 +53,38 @@ def bd_rate(anchor, candidate, ceiling=None):
     }
 
 
+def ceiling_for(metric):
+    return 100 if metric.startswith("vmaf") else (1 if "ssim" in metric else None)
+
+
+def curve_library(run):
+    """Store each curve's antiderivative once for arbitrary pairings on static Pages."""
+    grouped = {}
+    for point in run["points"]:
+        key = point["scene"] + "/" + point["encoder"]
+        grouped.setdefault(key, []).append(point)
+    library = {}
+    for key, points in grouped.items():
+        metrics = {}
+        for metric in points[0]["metrics"]:
+            if metric == "cambi":
+                continue
+            samples = [(p["bytes"], p["metrics"][metric]) for p in points]
+            try:
+                scores, interpolator = curve(samples, ceiling_for(metric))
+            except ValueError as error:
+                metrics[metric] = {"reason": str(error)}
+                continue
+            integral = interpolator.antiderivative()
+            metrics[metric] = {
+                "range": [scores[0], scores[-1]],
+                "x": integral.x.tolist(),
+                "coefficients": integral.c.T.tolist(),
+            }
+        library[key] = metrics
+    return library
+
+
 def comparisons(run):
     groups = {}
     for point in run["points"]:
@@ -73,7 +105,6 @@ def comparisons(run):
                     # bytes to Mbps cancels in the difference of the two log-rate curves.
                     return [(p["bytes"], p["metrics"][metric]) for p in series]
 
-                cap = 100 if key.startswith("vmaf") else (1 if "ssim" in key else None)
-                pair[key] = bd_rate(rd(baseline, key), rd(points, key), cap)
+                pair[key] = bd_rate(rd(baseline, key), rd(points, key), ceiling_for(key))
             results[f"{scene}/{encoder}/{anchor}"] = pair
     return results
