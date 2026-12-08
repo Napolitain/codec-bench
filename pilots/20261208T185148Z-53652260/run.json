@@ -48,7 +48,8 @@
         }
     },
     "references": {
-        "mandelbrot": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234"
+        "mandelbrot": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234",
+        "terrain": "1f1371ecf36dc154296ffc74182a6bdb83764a94bc2aef95b20a0547d0a3cea6"
     },
     "encoders": {
         "libx264-medium": {
@@ -1469,6 +1470,228 @@
             },
             "stream_sha256": "bea91320bcfa3c45315a680110eb6c10bf9ec180053e14659e5e63a61654e78c",
             "trace_sha256": "b07ee2b8dcf7b40994dd900d893777f983784b709bd9a70d9a98c3d54ae39f24"
+        },
+        {
+            "id": "terrain_h264_videotoolbox-offline_1M",
+            "scene": "terrain",
+            "encoder": "h264_videotoolbox-offline",
+            "target_mbps": 1,
+            "bytes": 1070350,
+            "seconds": [
+                1.343211582992808,
+                1.280668124993099,
+                1.2663377919961931
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 72.306515,
+                "vmaf_v1": 76.211328,
+                "ms_ssim": 0.969554,
+                "cambi": 1e-05,
+                "psnr_y": 36.445313,
+                "psnr_u": 39.178423,
+                "psnr_v": 39.04799,
+                "psnr_all": 37.166346,
+                "ssim_y": 0.894238,
+                "ssim_u": 0.916776,
+                "ssim_v": 0.914553,
+                "ssim_all": 0.90138,
+                "xpsnr_y": 33.9315,
+                "xpsnr_u": 36.6389,
+                "xpsnr_v": 36.5082
+            },
+            "stream_sha256": "78417de50b654db4fee09bfaaabc3da93d79e2fb2d019429c13512993553798b",
+            "trace_sha256": "83202177af6dba1ba8fab3ea0c2a3a4af883326a454e67bbf640790fa05e2259"
+        },
+        {
+            "id": "terrain_h264_videotoolbox-offline_2M",
+            "scene": "terrain",
+            "encoder": "h264_videotoolbox-offline",
+            "target_mbps": 2,
+            "bytes": 2145251,
+            "seconds": [
+                1.3510697089950554,
+                1.2632678749941988,
+                1.2671705419925274
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 86.397816,
+                "vmaf_v1": 87.745655,
+                "ms_ssim": 0.987334,
+                "cambi": 4.294566843e-07,
+                "psnr_y": 39.529297,
+                "psnr_u": 40.889512,
+                "psnr_v": 40.796957,
+                "psnr_all": 39.924626,
+                "ssim_y": 0.948882,
+                "ssim_u": 0.939755,
+                "ssim_v": 0.938431,
+                "ssim_all": 0.945619,
+                "xpsnr_y": 37.1259,
+                "xpsnr_u": 38.3695,
+                "xpsnr_v": 38.2771
+            },
+            "stream_sha256": "b0e60ddd637a332f45cecd44a2c4e088b2e81d0d213bb58d4092f709e0cb118d",
+            "trace_sha256": "d0673a72578bba2eaf78b375379a1e3accd67819ca847c4dfecae662e700a7ac"
+        },
+        {
+            "id": "terrain_h264_videotoolbox-offline_3M",
+            "scene": "terrain",
+            "encoder": "h264_videotoolbox-offline",
+            "target_mbps": 3,
+            "bytes": 3164461,
+            "seconds": [
+                1.2865264590072911,
+                1.2795840409962693,
+                1.2771444170066388
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 91.570346,
+                "vmaf_v1": 92.316874,
+                "ms_ssim": 0.992583,
+                "cambi": 2.36181492e-07,
+                "psnr_y": 41.387267,
+                "psnr_u": 41.971211,
+                "psnr_v": 41.922603,
+                "psnr_all": 41.565898,
+                "ssim_y": 0.967059,
+                "ssim_u": 0.95176,
+                "ssim_v": 0.951179,
+                "ssim_all": 0.961862,
+                "xpsnr_y": 39.1066,
+                "xpsnr_u": 39.4678,
+                "xpsnr_v": 39.4205
+            },
+            "stream_sha256": "8e4d7faa8698f48300bdcb685c101ce0347aaf4788568597f6dde84801c2e265",
+            "trace_sha256": "7af30a9d9828188ab0b29319472c03d6f96e11c5efb7ddd5eb867726e5685bff"
+        },
+        {
+            "id": "terrain_h264_videotoolbox-offline_5M",
+            "scene": "terrain",
+            "encoder": "h264_videotoolbox-offline",
+            "target_mbps": 5,
+            "bytes": 5053500,
+            "seconds": [
+                1.3010673329990823,
+                1.277428041008534,
+                1.2769280829961644
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 95.580477,
+                "vmaf_v1": 95.911935,
+                "ms_ssim": 0.996082,
+                "cambi": 0.0,
+                "psnr_y": 43.505314,
+                "psnr_u": 43.453723,
+                "psnr_v": 43.441151,
+                "psnr_all": 43.485934,
+                "ssim_y": 0.980048,
+                "ssim_u": 0.964535,
+                "ssim_v": 0.964423,
+                "ssim_all": 0.974859,
+                "xpsnr_y": 41.2395,
+                "xpsnr_u": 40.9656,
+                "xpsnr_v": 40.9548
+            },
+            "stream_sha256": "d4de550b1586f38c637c7110902e7aa13bb2394f0041ed12916d09052db50ade",
+            "trace_sha256": "e86d8bf727a0215ef58b68ce38018c459b8f13beeb3a8ece7144815e925ada36"
+        },
+        {
+            "id": "terrain_h264_videotoolbox-offline_8M",
+            "scene": "terrain",
+            "encoder": "h264_videotoolbox-offline",
+            "target_mbps": 8,
+            "bytes": 7016802,
+            "seconds": [
+                1.2992191670055036,
+                1.2815341660025297,
+                1.2755756250116974
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.005832,
+                "vmaf_v1": 98.034301,
+                "ms_ssim": 0.997797,
+                "cambi": 0.0,
+                "psnr_y": 45.467745,
+                "psnr_u": 44.529424,
+                "psnr_v": 44.530423,
+                "psnr_all": 45.132127,
+                "ssim_y": 0.987418,
+                "ssim_u": 0.972083,
+                "ssim_v": 0.972087,
+                "ssim_all": 0.982307,
+                "xpsnr_y": 43.2111,
+                "xpsnr_u": 42.0279,
+                "xpsnr_v": 42.0294
+            },
+            "stream_sha256": "066ee612eea18b1224df4d0e353c36f519d12ea5dc2fd762f2024aa9aba8f485",
+            "trace_sha256": "e6ebb147c932441648a3695df5d826a554c31d16527471708b7970244252c905"
+        },
+        {
+            "id": "terrain_h264_videotoolbox-offline_12M",
+            "scene": "terrain",
+            "encoder": "h264_videotoolbox-offline",
+            "target_mbps": 12,
+            "bytes": 10531037,
+            "seconds": [
+                1.312885292005376,
+                1.2883701250102604,
+                1.2952907080034493
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.323064,
+                "vmaf_v1": 99.235813,
+                "ms_ssim": 0.998622,
+                "cambi": 0.0,
+                "psnr_y": 47.199403,
+                "psnr_u": 45.508087,
+                "psnr_v": 45.514836,
+                "psnr_all": 46.561058,
+                "ssim_y": 0.991604,
+                "ssim_u": 0.977991,
+                "ssim_v": 0.978005,
+                "ssim_all": 0.987068,
+                "xpsnr_y": 44.9509,
+                "xpsnr_u": 43.0066,
+                "xpsnr_v": 43.0136
+            },
+            "stream_sha256": "447cd9dc894d93d51bc7f6528a4ef6c7d88e9c5ad5d71c4ec1988218d39d2fc2",
+            "trace_sha256": "2897b33fb8208a04b38e25a8cc9b7450a046b690f6450e6de0e650901af120b8"
         }
     ],
     "errors": {},
@@ -1481,6 +1704,9 @@
             "libx265-medium",
             "libx265-slow",
             "hevc_videotoolbox-offline"
+        ],
+        "terrain": [
+            "h264_videotoolbox-offline"
         ]
     }
 }
