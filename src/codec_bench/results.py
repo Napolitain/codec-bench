@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 from dataclasses import asdict
+from itertools import pairwise
 from pathlib import Path
 from statistics import fmean
 
@@ -119,8 +120,7 @@ def check_point(p, directory):
         keys
         and all(type(index) is int for index in keys)
         and keys[0] == 0
-        and keys[-1] < FULL.frames
-        and all(0 < b - a <= 60 for a, b in zip(keys, [*keys[1:], FULL.frames], strict=True)),
+        and all(0 < b - a <= 2 * FULL.fps for a, b in pairwise([*keys, FULL.frames])),
         "Invalid keyframes",
     )
     require(re.fullmatch(r"[a-f0-9]{64}", p["stream_sha256"]), "Invalid stream hash")
@@ -172,6 +172,21 @@ def check_toolchain(tools):
     )
 
 
+def check_host(host):
+    require(isinstance(host, dict), "Invalid host metadata")
+    cpu = host.get("cpu")
+    require(isinstance(cpu, str) and cpu.strip(), "Missing host CPU model")
+    require(
+        all(isinstance(host.get(key, ""), str) for key in ("os", "arch", "graphics", "nvidia")),
+        "Invalid host inventory",
+    )
+    nodes = host.get("render_nodes", {})
+    require(
+        isinstance(nodes, dict) and all(isinstance(label, str) for label in nodes.values()),
+        "Invalid render node inventory",
+    )
+
+
 def validate(directory: Path, *, pilot=False):
     file = directory / "run.json"
     require(file.stat().st_size < 2_000_000 and not file.is_symlink(), "Invalid run manifest")
@@ -185,14 +200,21 @@ def validate(directory: Path, *, pilot=False):
     )
     require(
         (run["schema"], run["suite"]) == (1, asdict(FULL))
+        and is_number(run["schema"])
         and run["protocol"] in (PROTOCOL, LEGACY_PROTOCOL),
         "Protocol differs",
     )
-    require(run["rates"] == list(RATES) and run["repetitions"] == 3, "Run settings differ")
+    require(
+        run["rates"] == list(RATES)
+        and all(is_number(rate) for rate in run["rates"])
+        and run["repetitions"] == 3,
+        "Run settings differ",
+    )
     golden = json.loads(GOLDEN.read_text())["full"]
     scenes = set(run["references"])
     require(scenes and scenes <= set(SEEDS) if pilot else scenes == set(SEEDS), "Unexpected scenes")
     require(all(run["references"][s] == golden[s] for s in scenes), "Reference hashes differ")
+    check_host(run.get("host"))
     check_toolchain(run["tools"])
     encoders = run["encoders"]
     require(
@@ -200,12 +222,15 @@ def validate(directory: Path, *, pilot=False):
     )
     for label, record in encoders.items():
         check_encoder(label, record)
-    expected = {f"{s}_{e}_{r}M" for s in scenes for e in encoders for r in RATES}
+    expected = {f"{s}_{e}_{r}M": (s, e, r) for s in scenes for e in encoders for r in RATES}
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
     for p in run["points"]:
-        name = f"{p['scene']}_{p['encoder']}_{p['target_mbps']}M"
-        require(name == p["id"] and name in expected, "Duplicate or unexpected point")
-        expected.remove(name)
+        require(
+            isinstance(p["id"], str)
+            and type(p["target_mbps"]) is int
+            and expected.pop(p["id"], None) == (p["scene"], p["encoder"], p["target_mbps"]),
+            "Duplicate or unexpected point",
+        )
         check_point(p, directory)
     allowed = {
         file,

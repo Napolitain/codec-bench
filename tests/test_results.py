@@ -1,5 +1,7 @@
 import json
+import os
 import shutil
+import subprocess
 from dataclasses import asdict
 from pathlib import Path
 
@@ -9,8 +11,9 @@ from codec_bench import analysis, cli, encoders, metrics, results, runner, site,
 
 
 @pytest.fixture
-def bundle(tmp_path):
-    recipe = next(encoders.recipes())
+def bundle(tmp_path, request):
+    encoder = getattr(request, "param", "libx264-medium")
+    recipe = next(r for r in encoders.recipes() if r.id == encoder)
     run = {
         "schema": 1,
         "protocol": runner.PROTOCOL,
@@ -81,14 +84,36 @@ def test_public_bundle_and_edits(bundle):
 @pytest.mark.parametrize(
     "change,reason",
     [
+        (lambda r: r.update(id="20000101T000000Z-00000000"), "run ID"),
         (lambda r: r.update(profile="smoke"), "smoke"),
+        (lambda r: r.update(complete=False), "Incomplete"),
+        (lambda r: r.update(errors={"terrain": "interrupted"}), "Incomplete"),
+        (lambda r: r.update(protocol="sdr1080-v1"), "Protocol"),
+        (lambda r: r.update(schema=True), "Protocol"),
+        (lambda r: r["suite"].update(fps=60), "Protocol"),
+        (lambda r: r.update(repetitions=1), "settings"),
+        (lambda r: r["rates"].__setitem__(0, True), "settings"),
+        (lambda r: r["rates"].pop(), "settings"),
+        (lambda r: r["references"].pop("terrain"), "scenes"),
         (lambda r: r["references"].update(mandelbrot="0" * 64), "hashes"),
+        (lambda r: r["tools"]["models"].update({metrics.MODEL1: "0" * 64}), "models"),
         (lambda r: r["points"].pop(), "matrix"),
         (lambda r: r["points"][0].update(seconds=[0, 2, 3]), "timings"),
+        (lambda r: r["points"][0].update(bytes=0), "size"),
+        (lambda r: r["points"][0].update(bytes=1.5), "size"),
         (lambda r: r["points"][0]["metrics"].update(vmaf_v1=101), "metrics"),
         (lambda r: r["points"][0].update(id="../run"), "point"),
+        (lambda r: r["points"][0].update(target_mbps="1"), "point"),
+        (lambda r: r["host"].update(cpu=None), "CPU"),
+        (lambda r: r["host"].update(nvidia=42), "host"),
+        (lambda r: r["host"].update(render_nodes={"/dev/dri/renderD128": None}), "render"),
         (lambda r: r["points"][0].update(keyframes=[False, 60, 120, 180]), "keyframes"),
         (lambda r: r["points"][0].update(keyframes=[0, 60, 120.25, 180.25]), "keyframes"),
+        (lambda r: r["points"][0].update(keyframes=[0, 60, 60, 120, 180]), "keyframes"),
+        (lambda r: r["points"][0].update(keyframes=[0, 61, 120, 180]), "keyframes"),
+        (lambda r: r["points"][0].update(keyframes=[0, 60, 120, 179]), "keyframes"),
+        (lambda r: r["points"][0].update(stream_sha256=""), "stream hash"),
+        (lambda r: r["encoders"].clear(), "encoder IDs"),
         (lambda r: r["tools"]["vmaf"].update(binary_sha256="unspecified"), "vmaf provenance"),
         (lambda r: r["tools"]["ffprobe"].update(version=" "), "ffprobe provenance"),
         (lambda r: r["encoders"]["libx264-medium"].update(codec="av1"), "Encoder settings"),
@@ -102,6 +127,36 @@ def test_reject_invalid_run(bundle, change, reason):
     runner.save(file, run)
     with pytest.raises(ValueError, match=reason):
         results.validate(bundle)
+
+
+@pytest.mark.parametrize("bundle", ["h264_nvenc-p6"], indirect=True)
+def test_point_id_must_identify_its_scene_and_encoder(bundle):
+    path = bundle / "run.json"
+    run = json.loads(path.read_text())
+    p = run["points"][0]
+    # Moving "h264" across the separator leaves the printable ID identical.
+    p["scene"] += "_h264"
+    p["encoder"] = "nvenc-p6"
+    assert p["id"] == f"{p['scene']}_{p['encoder']}_{p['target_mbps']}M"
+    runner.save(path, run)
+    with pytest.raises(ValueError, match="point"):
+        results.validate(bundle)
+
+
+def test_keyframes_can_be_adjacent_and_include_the_final_frame(bundle):
+    path = bundle / "run.json"
+    run = json.loads(path.read_text())
+    run["points"][0]["keyframes"] = [0, 1, 61, 121, 181, 239]
+    runner.save(path, run)
+    assert results.validate(bundle)["points"][0]["keyframes"] == [0, 1, 61, 121, 181, 239]
+
+
+def test_legacy_numeric_ladder_and_cpu_only_inventory_remain_readable(bundle):
+    path = bundle / "run.json"
+    run = json.loads(path.read_text())
+    run.update(rates=list(map(float, run["rates"])), host={"cpu": "Unit CPU"})
+    runner.save(path, run)
+    assert results.validate(bundle)["host"] == {"cpu": "Unit CPU"}
 
 
 def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
@@ -143,6 +198,44 @@ def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
     assert results.submit(bundle) == prurl
 
 
+def test_publishing_retries_compare_only_the_submitted_bundle(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    clone, remote = tmp_path / "local", tmp_path / "remote.git"
+    run_id = "20000101T000000Z-00000000"
+    branch = f"results/{run_id}"
+
+    def git(cwd, *args):
+        return subprocess.run(
+            ["git", *args], cwd=cwd, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    git(tmp_path, "init", "--bare", str(remote))
+    git(tmp_path, "init", "-b", branch, str(clone))
+    git(clone, "config", "user.name", "Codec Bench test")
+    git(clone, "config", "user.email", "test@example.invalid")
+    manifest = clone / "results" / run_id / "run.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('{"value":1}\n')
+    git(clone, "add", "results")
+    git(clone, "commit", "-m", "first contribution")
+    original = git(clone, "rev-parse", "HEAD")
+    results.publish_branch(clone, str(remote), branch, run_id)
+    assert git(remote, "rev-parse", branch) == original
+
+    (clone / "README.md").write_text("Unrelated change\n")
+    git(clone, "add", "README.md")
+    git(clone, "commit", "-m", "unrelated update")
+    results.publish_branch(clone, str(remote), branch, run_id)
+    assert git(remote, "rev-parse", branch) == original
+
+    manifest.write_text('{"value":2}\n')
+    git(clone, "commit", "-am", "changed result")
+    with pytest.raises(RuntimeError):
+        results.publish_branch(clone, str(remote), branch, run_id)
+    assert git(remote, "rev-parse", branch) == original
+
+
 def test_build_static_release(bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(site, "chart_assets", lambda dest, cache: (dest / "chart.js").touch())
     root = tmp_path / "public"
@@ -151,11 +244,39 @@ def test_build_static_release(bundle, tmp_path, monkeypatch):
     runner.save(root / "diagnostics/controls.json", {"measurements": {}})
     output = tmp_path / "site"
     site.build(root / "results", output, tmp_path)
-    assert json.loads((output / "catalog.json").read_text())[0]["id"] == bundle.name
+    [entry] = json.loads((output / "catalog.json").read_text())
+    manifest = json.loads((bundle / "run.json").read_text())
+    assert (entry["id"], entry["protocol"], entry["profile"]) == (
+        bundle.name,
+        runner.PROTOCOL,
+        "full",
+    )
+    assert entry["suite"] == manifest["suite"] and entry["references"] == manifest["references"]
+    assert entry["count"] == 18
+    assert entry["encoders"] == {"libx264-medium": {"codec": "h264", "device": "Unit CPU"}}
+    assert (entry["cpu"], entry["graphics"], entry["os"], entry["arch"]) == (
+        "Unit CPU",
+        "Unit GPU",
+        "",
+        "",
+    )
     assert (output / "controls.json").is_file()
     for scene in sources.SEEDS:
         assert (output / "previews" / f"{scene}.webp").read_bytes()[8:12] == b"WEBP"
     assert (output / "runs" / bundle.name / "comparisons.json").is_file()
+
+
+def test_contributed_gpu_and_host_identity_in_catalog(bundle):
+    manifest = json.loads((bundle / "run.json").read_text())
+    manifest["host"].update(os="Linux", arch="x86_64", nvidia="0, RTX A, driver\n1, RTX B, driver")
+    recipe = next(r for r in encoders.recipes(nvenc_gpu="1") if r.name == "hevc_nvenc")
+    manifest["encoders"][recipe.id] = asdict(recipe)
+    entry = site.catalog_entry(manifest)
+    assert (entry["os"], entry["arch"]) == ("Linux", "x86_64")
+    assert entry["graphics"] == manifest["host"]["nvidia"]
+    assert entry["encoders"][recipe.id] == {"codec": "hevc", "device": "RTX B"}
+    manifest["host"] = {"cpu": "CPU only"}
+    assert site.catalog_entry(manifest)["graphics"] == ""
 
 
 def test_pilot_requires_complete_curves_and_cannot_be_submitted(bundle):
@@ -187,6 +308,17 @@ def test_numeric_scores_and_roundoff():
     assert not results.metric_value("vmaf_v1", None)
 
 
+@pytest.mark.parametrize(
+    ("metric", "lower", "upper"),
+    [("ssim_u", -1, 1), ("ms_ssim", -1, 1 + 1e-6), ("vmaf_neg", 0, 100)],
+)
+def test_metric_domains_include_their_boundaries(metric, lower, upper):
+    assert results.metric_value(metric, lower)
+    assert results.metric_value(metric, upper)
+    assert not results.metric_value(metric, lower - 1e-5)
+    assert not results.metric_value(metric, upper + 1e-5)
+
+
 def test_pooled_decibels_and_exact_frames():
     scores = [20.0, 40.0, float("inf")]
     assert results.agrees_with_pool("psnr_y", scores, 24.727998809)
@@ -195,6 +327,49 @@ def test_pooled_decibels_and_exact_frames():
     assert not results.agrees_with_pool("xpsnr_y", scores, 24.727998809)
     assert results.agrees_with_pool("psnr_y", [float("inf")] * 30, None)
     assert not results.agrees_with_pool("psnr_y", scores, None)
+
+
+def test_near_perfect_xpsnr_uses_the_resolution_of_each_plane():
+    # At 1080p the mean root weighted SSE for these scores is 1.286 on
+    # luma and 0.643 on 4:2:0 chroma. FFmpeg switches pooling at one.
+    samples = [106.0, 114.0]
+    for channel, expected, wrong in (
+        ("y", 109.1098, 110.0),
+        ("u", 110.0, 109.1098),
+        ("v", 110.0, 109.1098),
+    ):
+        assert results.agrees_with_pool("xpsnr_" + channel, samples, expected)
+        assert not results.agrees_with_pool("xpsnr_" + channel, samples, wrong)
+
+
+def test_frame_evidence_for_banding_quality_and_perfect_reconstruction(bundle):
+    run = json.loads((bundle / "run.json").read_text())
+    point = run["points"][0]
+    trace = results.read_detail(bundle / "traces" / (point["id"] + ".json.gz"))
+    for key, start, mean in (("cambi", 30, 70), ("vmaf_v1", 0, 10)):
+        trace["frames"][key] = [10] * 30 + [70] * 30 + [40] * 180
+        trace["worst"][key] = {"start": start, "frames": 30, "mean": mean}
+        point["metrics"][key] = 40
+    trace["frames"]["psnr_y"] = [None] * 240
+    trace["worst"]["psnr_y"] = {"start": 0, "frames": 30, "mean": None}
+    point["metrics"]["psnr_y"] = None
+    results.check_detail(trace, 240, point["metrics"])
+    for metric, field, wrong in (
+        ("cambi", "start", 0),
+        ("vmaf_v1", "frames", 29),
+        ("vmaf_v1", "mean", 10.5),
+        ("vmaf_v1", "mean", None),
+        ("psnr_y", "mean", 100.0),
+    ):
+        window = trace["worst"][metric]
+        correct = window[field]
+        window[field] = wrong
+        with pytest.raises(ValueError, match="worst window"):
+            results.check_detail(trace, 240, point["metrics"])
+        window[field] = correct
+    trace["frames"]["psnr_y"].pop()
+    with pytest.raises(ValueError, match="frame trace"):
+        results.check_detail(trace, 240, point["metrics"])
 
 
 def test_detect_edited_summary_and_trace(bundle):
