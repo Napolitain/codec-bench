@@ -12,11 +12,11 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from .encoders import Tools, execute, host, inspect_stream, recipes
+from .encoders import BT709, Tools, execute, host, inspect_stream, recipes
 from .metrics import MODEL0, MODEL1, MODELS, score, ten_bit
 from .sources import FULL, GOLDEN, RATES, SEEDS, SMOKE, reference
 
-PROTOCOL = "sdr1080-v1"
+PROTOCOL = "sdr1080-v2"
 
 
 def digest(path: Path):
@@ -152,6 +152,33 @@ def matrix(tools, sources, suite, available, rates, directory, run, scratch):
     save(directory / "run.json", run)
 
 
+def verify_alignment(tools, sample, scratch):
+    wrapped = scratch / "lossless.mkv"
+    execute(
+        [
+            tools.ffmpeg,
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            str(sample),
+            "-vf",
+            BT709,
+            "-c:v",
+            "ffv1",
+            str(wrapped),
+        ]
+    )
+    ref10 = scratch / "sample10.y4m"
+    ten_bit(tools.ffmpeg, sample, ref10)
+    _, _, traces = score(tools, sample, ref10, wrapped, scratch, SMOKE)
+    for name, series in traces.items():
+        if "psnr" in name and any(value is not None for value in series):
+            raise ValueError(f"Lossless alignment check failed for {name}")
+        if name.startswith("ssim_") and any(value != 1 for value in series):
+            raise ValueError(f"Lossless alignment check failed for {name}")
+
+
 def benchmark(cache: Path, smoke=False, fresh=False):
     suite = SMOKE if smoke else FULL
     profile = "smoke" if smoke else "full"
@@ -187,9 +214,7 @@ def benchmark(cache: Path, smoke=False, fresh=False):
         directory, run = begin(cache, meta, fresh)
         if not smoke and not run["complete"]:
             sample = reference(cache / "references", "mandelbrot", SMOKE)
-            sample10 = scratch / "sample10.y4m"
-            ten_bit(tools.ffmpeg, sample, sample10)
-            score(tools, sample, sample10, sample, scratch, SMOKE)
+            verify_alignment(tools, sample, scratch)
         matrix(tools, sources, suite, available, rates, directory, run, scratch)
         if not run["complete"]:
             raise ValueError(f"Run has failures. See {directory / 'run.json'}")

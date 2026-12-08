@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .encoders import Tools, execute
+from .encoders import BT709, Tools, execute
 from .metrics import score, ten_bit
 from .runner import provenance, save
 from .sources import Suite, frames
@@ -68,7 +68,7 @@ def color_video(tools, executable, paths, directory):
                 "-i",
                 str(paths[name]),
                 "-vf",
-                "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+                BT709,
                 "-c:v",
                 "ffv1",
                 str(target),

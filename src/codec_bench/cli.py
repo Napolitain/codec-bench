@@ -10,7 +10,8 @@ from pathlib import Path
 from filelock import Timeout
 
 from .diagnostics import diagnostics
-from .encoders import Tools, execute, recipes
+from .encoders import Tools, execute, inspect_stream, recipes
+from .metrics import frame_clock
 from .results import submit, validate
 from .runner import benchmark
 from .site import build
@@ -37,10 +38,11 @@ def replay(cache, manifest, point_id, anchor):
                 raise ValueError(f"Encoder unavailable on this host: {label}")
             path = Path(work) / (label + ".mkv")
             execute(matched.command(tools.ffmpeg, source, FULL, point["target_mbps"], path))
+            inspect_stream(tools.ffprobe, path, FULL, matched.codec)
             args.extend(["-i", str(path)])
-        execute(
-            [*args, "-filter_complex", "[0:v][1:v][2:v]hstack=inputs=3", "-c:v", "ffv1", str(dest)]
-        )
+        graph = ";".join(f"[{i}:v]{frame_clock(FULL.fps)}[v{i}]" for i in range(3))
+        graph += ";[v0][v1][v2]hstack=inputs=3"
+        execute([*args, "-filter_complex", graph, "-c:v", "ffv1", str(dest)])
     print(f"{dest} (left to right: reference, {anchor}, {point['encoder']})")
 
 

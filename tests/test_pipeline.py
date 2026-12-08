@@ -1,6 +1,7 @@
 import json
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from codec_bench import cli, diagnostics, encoders, metrics, runner, sources
@@ -42,6 +43,48 @@ def test_native_controls(tmp_path, native, monkeypatch):
     assert v["chroma flicker"]["psnr_u"] == v["chroma shift"]["psnr_u"]
     assert v["chroma shift"]["vmaf_neg"] == v["identity"]["vmaf_neg"]
     assert v["chroma shift"]["ssim_all"] < v["identity"]["ssim_all"]
+
+
+def test_lossless_container_round_trip(tmp_path, native):
+    sample = sources.reference(tmp_path, "mandelbrot", sources.SMOKE)
+    runner.verify_alignment(native, sample, tmp_path)
+    traces, pooled = metrics.fidelity(native, sample, tmp_path / "lossless.mkv", tmp_path, 30)
+    for name, series in traces.items():
+        expected = 1 if name.startswith("ssim_") else float("inf")
+        assert series == [expected] * sources.SMOKE.frames
+        assert pooled[name] == expected
+
+
+def test_matroska_psnr_against_decoded_samples(tmp_path, native):
+    suite = sources.SMOKE
+    source = sources.reference(tmp_path, "mandelbrot", suite)
+    movie = tmp_path / "test.mkv"
+    recipe = next(encoders.recipes())
+    encoders.execute(recipe.command(native.ffmpeg, source, suite, 1, movie))
+    encoders.inspect_stream(native.ffprobe, movie, suite, recipe.codec)
+    raw = tmp_path / "decoded.yuv"
+    encoders.execute(
+        [native.ffmpeg, "-i", str(movie), "-fps_mode", "passthrough", "-f", "rawvideo", str(raw)]
+    )
+    decoded = np.fromfile(raw, dtype="u1").reshape(suite.frames, -1)
+    reference = np.frombuffer(b"".join(sources.frames("mandelbrot", suite)), dtype="u1")
+    errors = decoded.astype(float) - reference.reshape(suite.frames, -1)
+    luma = errors[:, : suite.width * suite.height]
+    traces, pooled = metrics.fidelity(native, source, movie, tmp_path, suite.fps)
+    expected = 10 * np.log10(255**2 / np.mean(luma**2, axis=1))
+    assert traces["psnr_y"] == pytest.approx(expected.tolist(), abs=0.0051)
+    assert pooled["psnr_y"] == pytest.approx(10 * np.log10(255**2 / np.mean(luma**2)), abs=1e-6)
+    # Check the separate VMAF input path against all original decoded Y, Cb and Cr samples.
+    for picture, samples in ((movie, decoded), (source, reference.reshape(suite.frames, -1))):
+        expanded = tmp_path / "expanded.y4m"
+        metrics.ten_bit(native.ffmpeg, picture, expanded)
+        with expanded.open("rb") as stream:
+            assert b"C420p10" in stream.readline()
+            for frame in samples:
+                assert stream.readline().strip() == b"FRAME"
+                actual = np.frombuffer(stream.read(frame.size * 2), dtype="<u2")
+                np.testing.assert_array_equal(actual, frame.astype(np.uint16) * 4)
+            assert not stream.read(1)
 
 
 def test_failed_point_retries(tmp_path, monkeypatch):

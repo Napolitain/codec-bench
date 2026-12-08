@@ -26,7 +26,9 @@ Use the global `--cache DIRECTORY` option before the subcommand or set `CODEC_BE
 
 ## Benchmark protocol
 
-`sdr1080-v1` uses single-pass offline encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
+`sdr1080-v2` uses single-pass offline encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
+
+Before timing a full run, the harness wraps a moving reference losslessly in Matroska and requires perfect PSNR, SSIM and XPSNR on every decoded frame. It verifies presentation timestamps, pairs frames by index on a common clock, and labels both inputs BT.709 so that the scorer reads their original YUV samples. Tests independently compute luma PSNR from decoded bytes and check the 10-bit expansion used by VMAF. The first pilot was withdrawn after identifying frame mismatches from millisecond timestamp rounding and an implicit color-matrix conversion on the untagged Y4M reference.
 
 | Scene | Seed | What to inspect |
 | --- | ---: | --- |

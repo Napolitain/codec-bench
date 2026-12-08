@@ -11,6 +11,8 @@ from pathlib import Path
 
 from .sources import Suite
 
+BT709 = "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709"
+
 
 def execute(args, *, cwd=None):
     result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, errors="replace")
@@ -96,9 +98,7 @@ class Encoder:
         return f"{self.name}-{self.preset}"
 
     def command(self, exe: str, source: Path, suite: Suite, rate: int, output: Path, probe=False):
-        conversion = (
-            "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709"
-        )
+        conversion = BT709
         if self.name.endswith("_vaapi"):
             conversion += ",format=nv12,hwupload"
         return [
@@ -152,7 +152,6 @@ def recipes():
     ):
         for preset in presets:
             yield Encoder(codec, name, preset, ("-preset", preset))
-    for codec in ("h264", "hevc", "av1"):
         yield Encoder(
             codec,
             codec + "_nvenc",

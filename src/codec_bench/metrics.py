@@ -6,7 +6,7 @@ import re
 import shutil
 from pathlib import Path
 
-from .encoders import Tools, execute
+from .encoders import BT709, Tools, execute
 
 MODELS = Path(__file__).with_name("models")
 MODEL0 = "vmaf_v0.6.1neg.json"
@@ -42,6 +42,10 @@ def ten_bit(exe, source, dest):
             "-i",
             str(source),
             "-an",
+            "-vf",
+            BT709,
+            "-fps_mode",
+            "passthrough",
             "-pix_fmt",
             "yuv420p10le",
             "-strict",
@@ -87,9 +91,16 @@ def perceptual(tools, ref10, distorted, directory):
     )
 
 
-def fidelity(tools, source, distorted, directory):
+def frame_clock(fps):
+    # Matroska rounds 30 fps timestamps to milliseconds. Framesync selects the
+    # preceding reference on a rounded-down timestamp unless both clocks agree.
+    return f"{BT709},settb=1/{fps},setpts=N"
+
+
+def fidelity(tools, source, distorted, directory, fps):
+    align = frame_clock(fps)
     graph = (
-        "[0:v]split=3[a][b][c];[1:v]split=3[d][e][f];"
+        f"[0:v]{align},split=3[a][b][c];[1:v]{align},split=3[d][e][f];"
         "[a][d]psnr=f=p.log[p];[b][e]ssim=f=s.log[s];[c][f]xpsnr=f=x.log[x]"
     )
     output = execute(
@@ -98,6 +109,7 @@ def fidelity(tools, source, distorted, directory):
             "-nostdin",
             "-hide_banner",
             "-nostats",
+            "-noauto_conversion_filters",
             "-i",
             str(distorted),
             "-i",
@@ -154,7 +166,7 @@ def worst_window(series, fps, higher_is_worse):
 
 def score(tools: Tools, source, ref10, distorted, directory, suite):
     traces, pooled = perceptual(tools, ref10, distorted, directory)
-    other, means = fidelity(tools, source, distorted, directory)
+    other, means = fidelity(tools, source, distorted, directory, suite.fps)
     traces.update(other)
     pooled.update(means)
     if any(len(v) != suite.frames for v in traces.values()):
