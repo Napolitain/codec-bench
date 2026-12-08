@@ -10,7 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
 
-from .encoders import execute
+from .encoders import Encoder, execute, recipes
 from .metrics import MODEL0, MODEL1, MODELS, NAMES, worst_window
 from .runner import LEGACY_PROTOCOL, PROTOCOL, digest
 from .sources import FULL, GOLDEN, RATES, SEEDS
@@ -117,6 +117,7 @@ def check_point(p, directory):
     keys = p["keyframes"]
     require(
         keys
+        and all(type(index) is int for index in keys)
         and keys[0] == 0
         and keys[-1] < FULL.frames
         and all(0 < b - a <= 60 for a, b in zip(keys, [*keys[1:], FULL.frames], strict=True)),
@@ -128,6 +129,47 @@ def check_point(p, directory):
         not trace.is_symlink() and digest(trace) == p["trace_sha256"], "Frame trace hash differs"
     )
     check_detail(read_detail(trace), FULL.frames, p["metrics"])
+
+
+def check_encoder(label, record):
+    require(isinstance(record, dict), "Invalid encoder record")
+    options = record.get("options")
+    device = record.get("device")
+    require(
+        isinstance(options, list)
+        and isinstance(device, list)
+        and all(isinstance(x, str) for x in [*options, *device]),
+        "Invalid encoder arguments",
+    )
+    gpu = options[1] if options[:1] == ["-gpu"] and len(options) > 1 else "0"
+    nodes = device[1:] if device[:1] == ["-vaapi_device"] else []
+    require(all(re.fullmatch(r"/dev/dri/renderD[0-9]+", n) for n in nodes), "Invalid VAAPI node")
+    actual = Encoder(
+        record.get("codec"), record.get("name"), record.get("preset"), tuple(options), tuple(device)
+    )
+    require(
+        label == actual.id and actual in recipes(amd_nodes=nodes, nvenc_gpu=gpu),
+        "Encoder settings differ from the protocol",
+    )
+
+
+def check_toolchain(tools):
+    for name in ("ffmpeg", "ffprobe", "vmaf"):
+        record = tools.get(name)
+        require(isinstance(record, dict), f"Missing {name} provenance")
+        version = record.get("version")
+        binary_hash = record.get("binary_sha256")
+        require(
+            isinstance(version, str)
+            and version.strip()
+            and isinstance(binary_hash, str)
+            and re.fullmatch(r"[a-f0-9]{64}", binary_hash),
+            f"Invalid {name} provenance",
+        )
+    require(
+        tools["models"] == {m: digest(MODELS / m) for m in (MODEL0, MODEL1)},
+        "Scoring models differ",
+    )
 
 
 def validate(directory: Path, *, pilot=False):
@@ -151,14 +193,13 @@ def validate(directory: Path, *, pilot=False):
     scenes = set(run["references"])
     require(scenes and scenes <= set(SEEDS) if pilot else scenes == set(SEEDS), "Unexpected scenes")
     require(all(run["references"][s] == golden[s] for s in scenes), "Reference hashes differ")
-    require(
-        run["tools"]["models"] == {m: digest(MODELS / m) for m in (MODEL0, MODEL1)},
-        "Scoring models differ",
-    )
+    check_toolchain(run["tools"])
     encoders = run["encoders"]
     require(
         0 < len(encoders) <= 64 and all(SAFE.fullmatch(e) for e in encoders), "Invalid encoder IDs"
     )
+    for label, record in encoders.items():
+        check_encoder(label, record)
     expected = {f"{s}_{e}_{r}M" for s in scenes for e in encoders for r in RATES}
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
     for p in run["points"]:

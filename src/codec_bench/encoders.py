@@ -144,7 +144,11 @@ def amd_devices():
     return nodes
 
 
-def recipes():
+def recipes(*, amd_nodes=None, nvenc_gpu=None):
+    if amd_nodes is None:
+        amd_nodes = amd_devices()
+    if nvenc_gpu is None:
+        nvenc_gpu = os.environ.get("CODEC_BENCH_NVENC_GPU", "0")
     for codec, name, presets in (
         ("h264", "libx264", ("medium", "slow")),
         ("hevc", "libx265", ("medium", "slow")),
@@ -158,7 +162,7 @@ def recipes():
             "p6",
             (
                 "-gpu",
-                os.environ.get("CODEC_BENCH_NVENC_GPU", "0"),
+                nvenc_gpu,
                 "-preset",
                 "p6",
                 "-tune",
@@ -180,7 +184,7 @@ def recipes():
             "quality",
             ("-quality", "quality", "-rc", "vbr_peak", "-pix_fmt", "nv12"),
         )
-        for node in amd_devices():
+        for node in amd_nodes:
             yield Encoder(
                 codec,
                 codec + "_vaapi",

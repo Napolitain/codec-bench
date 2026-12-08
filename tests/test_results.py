@@ -23,9 +23,13 @@ def bundle(tmp_path):
         "unavailable": {},
         "encoders": {recipe.id: asdict(recipe)},
         "tools": {
+            **{
+                key: {"version": "unit test tool 1.0", "binary_sha256": "c" * 64}
+                for key in ("ffmpeg", "ffprobe", "vmaf")
+            },
             "models": {
                 m: runner.digest(metrics.MODELS / m) for m in (metrics.MODEL0, metrics.MODEL1)
-            }
+            },
         },
     }
     directory, run = runner.begin(tmp_path, run, False)
@@ -83,6 +87,12 @@ def test_public_bundle_and_edits(bundle):
         (lambda r: r["points"][0].update(seconds=[0, 2, 3]), "timings"),
         (lambda r: r["points"][0]["metrics"].update(vmaf_v1=101), "metrics"),
         (lambda r: r["points"][0].update(id="../run"), "point"),
+        (lambda r: r["points"][0].update(keyframes=[False, 60, 120, 180]), "keyframes"),
+        (lambda r: r["points"][0].update(keyframes=[0, 60, 120.25, 180.25]), "keyframes"),
+        (lambda r: r["tools"]["vmaf"].update(binary_sha256="unspecified"), "vmaf provenance"),
+        (lambda r: r["tools"]["ffprobe"].update(version=" "), "ffprobe provenance"),
+        (lambda r: r["encoders"]["libx264-medium"].update(codec="av1"), "Encoder settings"),
+        (lambda r: r["encoders"]["libx264-medium"].update(options=["-preset", "slow"]), "settings"),
     ],
 )
 def test_reject_invalid_run(bundle, change, reason):
@@ -200,3 +210,18 @@ def test_detect_edited_summary_and_trace(bundle):
     runner.checkpoint(bundle, point, trace)
     with pytest.raises(ValueError, match="Invalid worst window"):
         results.check_point(point, bundle)
+
+
+def test_portable_gpu_recipe_evidence():
+    # A contribution may come from a render node or GPU index absent on the publishing host.
+    for recipe in encoders.recipes(amd_nodes=["/dev/dri/renderD134"], nvenc_gpu="2"):
+        record = json.loads(json.dumps(asdict(recipe)))
+        results.check_encoder(recipe.id, record)
+        if recipe.name.endswith("_videotoolbox"):
+            record["options"][1] = "1"
+            with pytest.raises(ValueError, match="settings"):
+                results.check_encoder(recipe.id, record)
+        if recipe.name.endswith("_vaapi"):
+            record["device"][1] = "/dev/null"
+            with pytest.raises(ValueError, match="VAAPI node"):
+                results.check_encoder(recipe.id, record)

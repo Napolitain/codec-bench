@@ -1,5 +1,7 @@
 import json
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY, Mock, call
 
 import numpy as np
 import pytest
@@ -153,6 +155,41 @@ def test_failed_point_retries(tmp_path, monkeypatch):
     assert (tmp_path / "traces" / (name + ".json.gz")).is_file()
 
 
+def test_full_run_selects_all_sources_rates_and_repetitions(tmp_path, monkeypatch):
+    # Exercise the full orchestration independently of the time spent by native encoders.
+    recipe = next(encoders.recipes())
+    tools = encoders.Tools("ffmpeg", "ffprobe", "vmaf")
+    monkeypatch.setattr(runner.Tools, "discover", lambda: tools)
+    monkeypatch.setattr(runner, "host", lambda: {"cpu": "test"})
+    monkeypatch.setattr(runner, "provenance", lambda _: {})
+    generate = Mock(side_effect=lambda folder, scene, suite: folder / f"{scene}-{suite.width}.y4m")
+    monkeypatch.setattr(runner, "reference", generate)
+    monkeypatch.setattr(runner, "probe", lambda *_: ([recipe], {}))
+    alignment = Mock()
+    monkeypatch.setattr(runner, "verify_alignment", alignment)
+    monkeypatch.setattr(runner, "ten_bit", lambda *_: None)
+    measured = []
+
+    def measure(_tools, encoder, scene, rate, source, ref10, scratch, suite, repetitions):
+        assert suite == sources.FULL and repetitions == 3
+        assert source == tmp_path / "references" / f"{scene}-1920.y4m"
+        measured.append((scene, rate))
+        return {"id": runner.identifier(scene, encoder, rate)}, {}
+
+    monkeypatch.setattr(runner, "measure", measure)
+    directory = runner.benchmark(tmp_path)
+    run = json.loads((directory / "run.json").read_text())
+    assert run["profile"] == "full" and run["complete"]
+    assert run["rates"] == [1, 2, 3, 5, 8, 12] and run["repetitions"] == 3
+    expected = {(s, r) for s in ("mandelbrot", "terrain", "gradients") for r in run["rates"]}
+    assert len(measured) == 18 and set(measured) == expected
+    assert len(list((directory / "traces").glob("*.json.gz"))) == 18
+    assert json.loads((tmp_path / "latest.json").read_text())["id"] == run["id"]
+    alignment.assert_called_once_with(tools, tmp_path / "references/mandelbrot-320.y4m", ANY)
+    assert runner.benchmark(tmp_path) == directory
+    assert len(measured) == 18
+
+
 def test_reference_mismatch(tmp_path, monkeypatch):
     wrong = tmp_path / "wrong.json"
     runner.save(wrong, {"smoke": {"mandelbrot": "f" * 64}})
@@ -210,14 +247,21 @@ def test_probe_outcomes(monkeypatch, tmp_path):
 
 
 def test_cli_entry_points(tmp_path, monkeypatch):
-    calls = []
-    for handler in ("benchmark", "submit", "validate", "build", "diagnostics", "replay"):
-        monkeypatch.setattr(cli, handler, lambda *args: calls.append(args) or "ok")
-    monkeypatch.setattr(cli, "reference", lambda *args: tmp_path / "ref")
+    handlers = Mock()
+    for handler in (
+        "reference",
+        "benchmark",
+        "submit",
+        "validate",
+        "build",
+        "diagnostics",
+        "replay",
+    ):
+        monkeypatch.setattr(cli, handler, getattr(handlers, handler))
     runner.save(tmp_path / "latest.json", {"id": "latest"})
     for tail in (
         ["generate", "--smoke"],
-        ["run", "--fresh"],
+        ["run", "--fresh", "--keep-streams"],
         ["submit"],
         ["validate", str(tmp_path)],
         ["site"],
@@ -225,7 +269,16 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         ["replay", "run.json", "point", "anchor"],
     ):
         assert cli.main(["--cache", str(tmp_path), *tail]) == 0
-    assert len(calls) == 6
+    cache = tmp_path.resolve()
+    assert handlers.mock_calls == [
+        *(call.reference(cache / "references", scene, sources.SMOKE) for scene in sources.SEEDS),
+        call.benchmark(cache, False, True, True),
+        call.submit(cache / "runs" / "latest"),
+        call.validate(tmp_path),
+        call.build(Path("results"), Path("_site"), cache),
+        call.diagnostics(cache, str(Path("tool").resolve())),
+        call.replay(cache, Path("run.json"), "point", "anchor"),
+    ]
 
     def broken(*a):
         raise ValueError("Invalid run")

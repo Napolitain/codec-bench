@@ -150,3 +150,33 @@ def test_touching_quality_intervals_have_no_area():
     a = [(1, 10), (2, 20), (3, 30), (4, 40)]
     b = [(1, 40), (2, 50), (3, 60), (4, 70)]
     assert analysis.bd_rate(a, b) == {"reason": "No shared quality interval"}
+
+
+@pytest.mark.parametrize(
+    ("candidate", "reason"),
+    [
+        ([(1, 10), (2, 20), (2, 30), (4, 40)], "tie or reversal"),
+        ([(1, 10), (2, 20), (3, 20), (4, 40)], "tie or reversal"),
+        ([(0, 10), (2, 20), (3, 30), (4, 40)], "Outside metric domain"),
+        ([(1, 10), (2, 100), (3, 30), (4, 40)], "Outside metric domain"),
+        ([(1, 10), (2, 20), (3, 30), (4, 100)], "Fewer than four"),
+        ([(1, 10), (2, 20), (3, None), (4, 40)], "missing value"),
+    ],
+)
+def test_bd_rate_explains_unusable_measurements(candidate, reason):
+    expected = [(1, 10), (2, 20), (3, 30), (4, 40)]
+    result = analysis.bd_rate(expected, candidate, 100)
+    assert "percent" not in result
+    assert reason in result["reason"]
+
+
+def test_executable_override_selects_the_requested_tool(monkeypatch):
+    available = {"custom-scorer": "/tools/vendor/vmaf", "vmaf": "/tools/system/vmaf"}
+    monkeypatch.setattr(encoders.shutil, "which", available.get)
+    monkeypatch.setenv("CODEC_BENCH_VMAF", "custom-scorer")
+    assert encoders.binary("vmaf") == "/tools/vendor/vmaf"
+    monkeypatch.setenv("CODEC_BENCH_VMAF", "missing-scorer")
+    with pytest.raises(ValueError, match="Missing vmaf"):
+        encoders.binary("vmaf")
+    monkeypatch.delenv("CODEC_BENCH_VMAF")
+    assert encoders.binary("vmaf") == "/tools/system/vmaf"
