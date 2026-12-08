@@ -8,9 +8,10 @@ import shutil
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
+from statistics import fmean
 
 from .encoders import execute
-from .metrics import MODEL0, MODEL1, MODELS, NAMES
+from .metrics import MODEL0, MODEL1, MODELS, NAMES, worst_window
 from .runner import LEGACY_PROTOCOL, PROTOCOL, digest
 from .sources import FULL, GOLDEN, RATES, SEEDS
 
@@ -33,6 +34,9 @@ def metric_value(name, value):
         return "psnr" in name
     if not is_number(value):
         return False
+    if name == "ms_ssim":
+        # libvmaf's floating-point MS-SSIM can overshoot unity on near-perfect frames.
+        return -1 <= value <= 1 + 1e-6
     if "ssim" in name:
         return -1 <= value <= 1
     if "vmaf" in name:
@@ -48,20 +52,55 @@ def read_detail(path):
     return json.loads(raw)
 
 
-def check_detail(trace, frames):
+def agrees_with_pool(key, samples, reported):
+    value = math.inf if reported is None else reported
+    if "psnr" not in key:
+        return math.isclose(value, fmean(samples), rel_tol=0, abs_tol=1.1e-6)
+    weighted = key.startswith("xpsnr_")
+    factor = 20 if weighted else 10
+    error = fmean(10 ** (-score / factor) for score in samples)
+    pooled = -factor * math.log10(error) if error else math.inf
+    # FFmpeg prints 2 decimals per PSNR frame and 4 per XPSNR frame and summary.
+    tolerance = 0.00011 if weighted else 0.00501
+    if weighted:
+        pixels = FULL.width * FULL.height // (1 if key.endswith("_y") else 4)
+        # FFmpeg falls back to mean dB for sub-unit mean root-weighted SSE.
+        # Near that threshold, either formula is consistent with rounded frame logs.
+        root_sse = error * 255 * math.sqrt(pixels)
+        if root_sse <= 1.00001 and math.isclose(
+            value, fmean(samples), rel_tol=0, abs_tol=tolerance
+        ):
+            return True
+        if root_sse < 0.99999:
+            return False
+    return math.isclose(value, pooled, rel_tol=0, abs_tol=tolerance)
+
+
+def check_detail(trace, frames, pooled):
     require(set(trace["frames"]) == set(NAMES) == set(trace["worst"]), "Trace metrics differ")
     for key, series in trace["frames"].items():
         require(
             len(series) == frames and all(metric_value(key, x) for x in series),
             "Invalid frame trace",
         )
-        worst = trace["worst"][key]
-        require(
-            worst["frames"] == FULL.fps
-            and 0 <= worst["start"] <= frames - FULL.fps
-            and metric_value(key, worst["mean"]),
-            "Invalid worst window",
+        samples = [math.inf if x is None else x for x in series]
+        expected = worst_window(samples, FULL.fps, key == "cambi")
+        window = trace["worst"][key]
+        avg = window["mean"]
+        same_mean = (avg is None and expected["mean"] is None) or (
+            is_number(avg)
+            and expected["mean"] is not None
+            and math.isclose(avg, expected["mean"], rel_tol=0, abs_tol=1e-10)
         )
+        require(
+            type(window["start"]) is int
+            and window["start"] == expected["start"]
+            and type(window["frames"]) is int
+            and window["frames"] == expected["frames"]
+            and same_mean,
+            f"Invalid worst window for {key}",
+        )
+        require(agrees_with_pool(key, samples, pooled[key]), f"Pooled {key} differs from frames")
 
 
 def check_point(p, directory):
@@ -88,7 +127,7 @@ def check_point(p, directory):
     require(
         not trace.is_symlink() and digest(trace) == p["trace_sha256"], "Frame trace hash differs"
     )
-    check_detail(read_detail(trace), FULL.frames)
+    check_detail(read_detail(trace), FULL.frames, p["metrics"])
 
 
 def validate(directory: Path, *, pilot=False):

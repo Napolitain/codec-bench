@@ -58,7 +58,6 @@ def comparisons(run):
     for point in run["points"]:
         groups.setdefault((point["scene"], point["encoder"]), []).append(point)
     results = {}
-    seconds = run["suite"]["frames"] / run["suite"]["fps"]
     for (scene, encoder), points in groups.items():
         for anchor in ANCHORS[run["encoders"][encoder]["codec"]]:
             baseline = groups.get((scene, anchor))
@@ -70,7 +69,9 @@ def comparisons(run):
                     continue
 
                 def rd(series, metric):
-                    return [(p["bytes"] * 8 / seconds / 1e6, p["metrics"][metric]) for p in series]
+                    # All points span the same scene duration. The constant from payload
+                    # bytes to Mbps cancels in the difference of the two log-rate curves.
+                    return [(p["bytes"], p["metrics"][metric]) for p in series]
 
                 cap = 100 if key.startswith("vmaf") else (1 if "ssim" in key else None)
                 pair[key] = bd_rate(rd(baseline, key), rd(points, key), cap)

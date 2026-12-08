@@ -164,3 +164,39 @@ def test_pilot_requires_complete_curves_and_cannot_be_submitted(bundle):
     runner.save(manifest, run)
     with pytest.raises(ValueError, match="matrix"):
         results.validate(bundle, pilot=True)
+
+
+def test_numeric_scores_and_roundoff():
+    for invalid in (False, True, "0.9", float("nan"), float("inf"), float("-inf")):
+        assert not results.is_number(invalid)
+        assert not results.metric_value("ssim_y", invalid)
+    assert results.metric_value("ms_ssim", 1.0000000018715753)
+    assert not results.metric_value("ssim_y", 1.0001)
+    assert not results.metric_value("ms_ssim", 1.001)
+    assert results.metric_value("psnr_y", None)
+    assert not results.metric_value("vmaf_v1", None)
+
+
+def test_pooled_decibels_and_exact_frames():
+    scores = [20.0, 40.0, float("inf")]
+    assert results.agrees_with_pool("psnr_y", scores, 24.727998809)
+    assert results.agrees_with_pool("xpsnr_y", scores, 28.714571391)
+    assert not results.agrees_with_pool("psnr_y", scores, 30.0)
+    assert not results.agrees_with_pool("xpsnr_y", scores, 24.727998809)
+    assert results.agrees_with_pool("psnr_y", [float("inf")] * 30, None)
+    assert not results.agrees_with_pool("psnr_y", scores, None)
+
+
+def test_detect_edited_summary_and_trace(bundle):
+    file = bundle / "run.json"
+    run = json.loads(file.read_text())
+    point = run["points"][0]
+    trace = results.read_detail(bundle / "traces" / (point["id"] + ".json.gz"))
+    point["metrics"]["vmaf_v1"] = 70.0
+    with pytest.raises(ValueError, match="Pooled vmaf_v1 differs"):
+        results.check_point(point, bundle)
+    point["metrics"]["vmaf_v1"] = trace["frames"]["vmaf_v1"][0]
+    trace["worst"]["vmaf_v1"]["start"] = 1
+    runner.checkpoint(bundle, point, trace)
+    with pytest.raises(ValueError, match="Invalid worst window"):
+        results.check_point(point, bundle)

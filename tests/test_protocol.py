@@ -117,3 +117,36 @@ def test_adapter_arguments(monkeypatch):
 )
 def test_quality_axis_units(score, ceiling, expected):
     assert analysis.quality(score, ceiling) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("metric", "ceiling"), [("ssim_all", 1), ("vmaf_v1", 100), ("psnr_y", None)]
+)
+def test_bd_rate_against_analytic_partial_overlap(metric, ceiling):
+    base, candidate = "libx264-medium", "h264_nvenc-p6"
+    run = {"points": [], "encoders": {name: {"codec": "h264"} for name in (base, candidate)}}
+    # log(payload) is affine on the intended quality axis. The exact integral of
+    # the log-rate difference is its midpoint value over the common range [4, 10].
+    for name, coords, slope, scale in (
+        (base, [1, 4, 7, 10], 0.16, 1),
+        (candidate, [4, 6, 10, 13], 0.25, 0.8),
+    ):
+        for x in reversed(coords):
+            score = ceiling * (1 - 10 ** (-x / 10)) if ceiling else x
+            run["points"].append(
+                {
+                    "scene": "terrain",
+                    "encoder": name,
+                    "bytes": round(1_000_000 * scale * math.exp(slope * x)),
+                    "metrics": {metric: score},
+                }
+            )
+    bd = analysis.comparisons(run)[f"terrain/{candidate}/{base}"][metric]
+    assert bd["coverage"] == pytest.approx(0.5)
+    assert bd["percent"] == pytest.approx(100 * (0.8 * math.exp(0.09 * 7) - 1), abs=0.0002)
+
+
+def test_touching_quality_intervals_have_no_area():
+    a = [(1, 10), (2, 20), (3, 30), (4, 40)]
+    b = [(1, 40), (2, 50), (3, 60), (4, 70)]
+    assert analysis.bd_rate(a, b) == {"reason": "No shared quality interval"}
