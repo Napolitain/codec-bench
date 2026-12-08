@@ -116,6 +116,19 @@ class Encoder:
     def id(self):
         return f"{self.name}-{self.preset}"
 
+    def verify_probe(self, stderr: str):
+        if self.name != "libsvtav1" or self.preset not in ("10", "rtc-10", "rtc-12"):
+            return
+        rtc = self.preset.startswith("rtc-")
+        preset = self.preset.removeprefix("rtc-")
+        structure = "low delay" if rtc else "random access"
+        control = "CBR" if rtc else "VBR"
+        if not (
+            re.search(rf"pred struct\s*:\s*{preset} / [^/\n]+ / {structure}\b", stderr)
+            and re.search(rf"target bitrate \(kbps\)\s*:\s*{control} / 2000\b", stderr)
+        ):
+            raise RuntimeError(f"SVT probe did not confirm preset {preset}, {structure}, {control}")
+
     def command(self, exe: str, source: Path, suite: Suite, rate: int, output: Path, probe=False):
         conversion = BT709
         if self.name.endswith("_vaapi"):
@@ -135,7 +148,7 @@ class Encoder:
             conversion,
             "-c:v",
             self.name,
-            *self.options,
+            *(opt.replace("{rate}M", f"{rate}M") for opt in self.options),
             "-b:v",
             f"{rate}M",
             "-g",
@@ -172,10 +185,41 @@ def recipes(*, amd_nodes=None, nvenc_gpu=None, preset_set="all"):
     if preset_set != "supplemental":
         yield from baseline_recipes(amd_nodes, nvenc_gpu)
     if preset_set != "baseline":
+        for preset in ("10", "12"):
+            yield Encoder(
+                "av1",
+                "libsvtav1",
+                f"rtc-{preset}",
+                (
+                    "-preset",
+                    preset,
+                    "-svtav1-params",
+                    "rtc=1:pred-struct=1:rc=2:buf-sz=1000:buf-initial-sz=600:buf-optimal-sz=600",
+                ),
+            )
+        yield Encoder(
+            "av1",
+            "libaom-av1",
+            "realtime-8",
+            (
+                "-usage",
+                "realtime",
+                "-cpu-used",
+                "8",
+                "-lag-in-frames",
+                "0",
+                "-minrate",
+                "{rate}M",
+                "-maxrate",
+                "{rate}M",
+                "-bufsize",
+                "{rate}M",
+            ),
+        )
         for codec, name, presets in (
             ("h264", "libx264", ("fast", "veryslow")),
             ("hevc", "libx265", ("fast", "veryslow")),
-            ("av1", "libsvtav1", ("8", "2")),
+            ("av1", "libsvtav1", ("10", "8", "2")),
         ):
             for preset in presets:
                 yield Encoder(codec, name, preset, ("-preset", preset))

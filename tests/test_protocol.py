@@ -107,6 +107,10 @@ def test_adapter_arguments(monkeypatch):
         "libx265-fast",
         "libx265-veryslow",
         "libsvtav1-8",
+        "libsvtav1-10",
+        "libsvtav1-rtc-10",
+        "libsvtav1-rtc-12",
+        "libaom-av1-realtime-8",
         "libsvtav1-2",
     }
     assert {e.id for e in baseline if e.name.startswith("lib")} == {
@@ -198,3 +202,29 @@ def test_executable_override_selects_the_requested_tool(monkeypatch):
         encoders.binary("vmaf")
     monkeypatch.delenv("CODEC_BENCH_VMAF")
     assert encoders.binary("vmaf") == "/tools/system/vmaf"
+
+
+def test_realtime_av1_recipe_settings():
+    supplemental = {r.id: r for r in encoders.recipes(preset_set="supplemental")}
+    aom = supplemental["libaom-av1-realtime-8"]
+    for rate in sources.RATES:
+        cmd = aom.command("ffmpeg", Path("source"), sources.FULL, rate, Path("output"))
+        for option in ("-minrate", "-maxrate", "-bufsize", "-b:v"):
+            assert cmd[cmd.index(option) + 1] == f"{rate}M"
+        assert cmd[cmd.index("-lag-in-frames") + 1] == "0"
+        assert cmd[cmd.index("-usage") + 1] == "realtime"
+        assert cmd[cmd.index("-cpu-used") + 1] == "8"
+    for preset in ("10", "12"):
+        recipe = supplemental[f"libsvtav1-rtc-{preset}"]
+        log = (
+            f"preset / tune / pred struct : {preset} / PSNR / low delay\n"
+            "BRC mode / target bitrate (kbps) : CBR / 2000"
+        )
+        recipe.verify_probe(log)
+        for wrong in (
+            log.replace("low delay", "random access"),
+            log.replace("CBR", "VBR"),
+            log.replace(f": {preset} /", ": 9 /"),
+        ):
+            with pytest.raises(RuntimeError, match="SVT probe"):
+                recipe.verify_probe(wrong)

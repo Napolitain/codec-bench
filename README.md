@@ -42,9 +42,11 @@ The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordere
 | --- | --- | --- | --- |
 | H.264 | x264 medium, slow | x264 fast, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
 | HEVC | x265 medium, slow | x265 fast, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
-| AV1 | SVT-AV1 6, 4 | SVT-AV1 8, 2 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
+| AV1 | SVT-AV1 6, 4 | SVT-AV1 10, 8, 2 · SVT-AV1 RTC 10, 12 · libaom realtime cpu-used 8 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
 
-The default `run` measures both software columns and the available hardware adapters. On a machine with an existing baseline, `uv run codec-bench run --preset-set supplemental --keep-streams` measures just the six additional recipes in a separate session. With all six available, that adds 108 points and 324 timed encodes. Use `--preset-set baseline` to reproduce or resume the original matrix. Each set supports smoke tests and checkpoint resume. Submit a completed supplemental session using the ordinary `submit` command.
+The default `run` measures both software columns and the available hardware adapters. On a machine with an existing baseline, `uv run codec-bench run --preset-set supplemental --keep-streams` measures just the ten additional recipes in a separate session. With all ten available, that adds 180 points and 540 timed encodes. Use `--preset-set baseline` to reproduce or resume the original matrix. Each set supports smoke tests and checkpoint resume. Submit a completed supplemental session using the ordinary `submit` command.
+
+The SVT-AV1 4.1.0 build maps random-access preset 12 to 11 at 1080p. The RTC recipes exercise the effective presets 10 and 12 with low-delay prediction and CBR. The untimed probe checks the effective SVT configuration. libaom uses FFmpeg realtime mode, cpu-used 8, zero lookahead and CBR. Both RTC implementations use a one-second rate-control buffer. The suite measures file-encoding throughput and quality. Live capture, transport and frame-delivery latency require separate measurements. [SVT parameters](https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/v4.1.0/Docs/Parameters.md) · [FFmpeg libaom options](https://ffmpeg.org/ffmpeg-codecs.html#libaom_002dav1)
 
 Compare presets on the same machine and scene using achieved bitrate, quality and median encoding FPS. For a bitrate cap and minimum acceptable quality, compare the FPS of the measured points that meet both. Preset labels are specific to an implementation. Higher numbered SVT-AV1 presets are faster. [SVT-AV1 options](https://ffmpeg.org/ffmpeg-codecs.html#libsvtav1) · [x265 presets](https://x265.readthedocs.io/en/stable/presets.html)
 

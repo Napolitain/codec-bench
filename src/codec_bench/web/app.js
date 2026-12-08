@@ -37,6 +37,8 @@ function encoderName(id) {
     if (!id) return "";
     return id
         .replace(/^libx(264|265)-/, "x$1 · ")
+        .replace(/^libaom-av1-realtime-/, "libaom · realtime · cpu-used ")
+        .replace(/^libsvtav1-rtc-/, "SVT-AV1 · RTC · preset ")
         .replace(/^libsvtav1-/, "SVT-AV1 · preset ")
         .replace(/^(h264|hevc|av1)_nvenc-/, "NVENC · ")
         .replace(/^(h264|hevc|av1)_qsv-/, "Quick Sync · ")

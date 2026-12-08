@@ -52,9 +52,10 @@ def probe(tools, source, suite, directory, preset_set="all"):
             unavailable[recipe.id] = "Encoder absent from FFmpeg build"
             continue
         try:
-            execute(
+            result = execute(
                 recipe.command(tools.ffmpeg, source, suite, 2, directory / "probe.mkv", probe=True)
             )
+            recipe.verify_probe(result.stderr)
             available.append(recipe)
         except RuntimeError as error:
             unavailable[recipe.id] = str(error).replace(str(directory), "<workspace>")[-700:]
