@@ -18,6 +18,11 @@ def native():
 
 
 def test_native_encoder_checkpoint(tmp_path, native, monkeypatch):
+    def smoke_reference(folder, scene, suite):
+        assert (scene, suite) == ("mandelbrot", sources.SMOKE)
+        return sources.reference(folder, scene, suite)
+
+    monkeypatch.setattr(runner, "reference", smoke_reference)
     software = next(encoders.recipes())
     missing = encoders.Encoder("av1", "unavailable_test", "test", ())
     monkeypatch.setattr(runner, "recipes", lambda: [software, missing])
