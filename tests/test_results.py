@@ -465,3 +465,48 @@ def test_supplemental_bundle_declares_its_preset_set(bundle):
         run["preset_set"] = preset_set
         runner.save(manifest, run)
         assert len(results.validate(bundle)["points"]) == 18
+
+
+def test_validate_paced_trace_and_profile_provenance(bundle):
+    from codec_bench import latency, rtc_probe
+
+    manifest = bundle / "run.json"
+    run = json.loads(manifest.read_bytes())
+    run.update(runner.profile_metadata("realtime"), rates=[2])
+    recipe = next(encoders.recipes(preset_set="realtime"))
+    run["encoders"] = {
+        recipe.id: {**asdict(recipe), "probe_2mbps": rtc_probe.expected_settings(recipe)}
+    }
+    points = []
+    for point in run["points"]:
+        old = bundle / "traces" / (point["id"] + ".json.gz")
+        detail = results.read_detail(old)
+        old.unlink()
+        if point["target_mbps"] != 2:
+            continue
+        offsets = [i * latency.NS // sources.FULL.fps for i in range(sources.FULL.frames)]
+        detail["paced"] = {
+            "submitted_ns": offsets,
+            "packet_ns": [n + 1000 for n in offsets],
+            "packet_bytes": [123] * len(offsets),
+            "child_cpu_seconds": None,
+        }
+        point.update(
+            id=runner.identifier(point["scene"], recipe, 2),
+            encoder=recipe.id,
+            paced=latency.summary(detail["paced"], sources.FULL, 2),
+        )
+        runner.checkpoint(bundle, point, detail)
+        points.append(point)
+    run["points"] = points
+    runner.save(manifest, run)
+    assert results.validate(bundle)["rates"] == [2]
+    assert site.catalog_entry(run)["comparison_profile"] == "realtime"
+    points[0]["paced"]["deadline_misses"] = 7
+    runner.save(manifest, run)
+    with pytest.raises(ValueError, match="Paced summary"):
+        results.validate(bundle)
+    run["protocol"] = runner.PROTOCOL
+    runner.save(manifest, run)
+    with pytest.raises(ValueError, match="legacy comparison"):
+        results.validate(bundle)

@@ -129,7 +129,17 @@ class Encoder:
         ):
             raise RuntimeError(f"SVT probe did not confirm preset {preset}, {structure}, {control}")
 
-    def command(self, exe: str, source: Path, suite: Suite, rate: int, output: Path, probe=False):
+    def command(
+        self,
+        exe: str,
+        source: Path,
+        suite: Suite,
+        rate: int,
+        output: Path,
+        probe=False,
+        *,
+        loglevel="error",
+    ):
         conversion = BT709
         if self.name.endswith("_vaapi"):
             conversion += ",format=nv12,hwupload"
@@ -138,7 +148,7 @@ class Encoder:
             "-nostdin",
             "-hide_banner",
             "-loglevel",
-            "error",
+            loglevel,
             "-y",
             *self.device,
             "-i",
@@ -148,7 +158,10 @@ class Encoder:
             conversion,
             "-c:v",
             self.name,
-            *(opt.replace("{rate}M", f"{rate}M") for opt in self.options),
+            *(
+                opt.replace("{rate}M", f"{rate}M").replace("{initial_bits}", str(rate * 600_000))
+                for opt in self.options
+            ),
             "-b:v",
             f"{rate}M",
             "-g",
@@ -177,9 +190,77 @@ def amd_devices():
 
 
 PRESET_SETS = ("all", "baseline", "supplemental")
+COMPARISON_PROFILES = ("offline", "realtime")
+PROFILE_PROTOCOL = "sdr1080-v4"
+RTC_RATES = (2, 5, 8)
+
+
+def realtime_recipes():
+    vbv = ("-minrate", "{rate}M", "-maxrate", "{rate}M", "-bufsize", "{rate}M")
+    common = ("-bf", "0", "-keyint_min", "60")
+    for preset in ("fast", "medium"):
+        yield Encoder(
+            "h264",
+            "libx264",
+            "zerolatency-" + preset,
+            (
+                "-preset",
+                preset,
+                "-tune",
+                "zerolatency",
+                "-x264-params",
+                "scenecut=0:nal-hrd=cbr:vbv-init=0.60:rc-lookahead=0:sync-lookahead=0",
+                *common,
+                *vbv,
+            ),
+        )
+    for preset in ("10", "12"):
+        yield Encoder(
+            "av1",
+            "libsvtav1",
+            "rtc-" + preset,
+            (
+                "-preset",
+                preset,
+                "-svtav1-params",
+                "rtc=1:pred-struct=1:lookahead=0:enable-tf=0:scd=0:rc=2:"
+                "buf-sz=1000:buf-initial-sz=600:buf-optimal-sz=600",
+                *common,
+            ),
+        )
+    yield Encoder(
+        "av1",
+        "libaom-av1",
+        "realtime-8",
+        (
+            "-usage",
+            "realtime",
+            "-cpu-used",
+            "8",
+            "-lag-in-frames",
+            "0",
+            "-auto-alt-ref",
+            "0",
+            "-rc_init_occupancy",
+            "{initial_bits}",
+            *common,
+            *vbv,
+        ),
+    )
 
 
 def recipes(*, amd_nodes=None, nvenc_gpu=None, preset_set="all"):
+    if preset_set == "realtime":
+        yield from realtime_recipes()
+        return
+    if preset_set == "offline":
+        yield from (
+            e
+            for e in recipes(amd_nodes=amd_nodes, nvenc_gpu=nvenc_gpu)
+            if not e.preset.startswith(("rtc-", "realtime-"))
+        )
+        yield Encoder("av1", "libaom-av1", "good-6", ("-usage", "good", "-cpu-used", "6"))
+        return
     if preset_set not in PRESET_SETS:
         raise ValueError(f"Unknown preset set: {preset_set}")
     if preset_set != "supplemental":

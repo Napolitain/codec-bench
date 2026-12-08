@@ -83,3 +83,11 @@ const [terrain, gradients] = sourceCatalog([{
 }]);
 assert.deepEqual(encoderCatalog(terrain, "all").map((g) => g.encoder), ["videotoolbox"]);
 assert.equal(encoderCatalog(gradients, "hevc").length, 0);
+
+const matched = { ...mac, protocol: "sdr1080-v4", comparison_profile: "realtime", rates: [2, 5, 8] };
+const profiles = sourceCatalog([
+    mac, matched, { ...matched, comparison_profile: "offline" }, { ...matched, rates: [3] },
+]);
+assert.equal(profiles.length, 4);
+assert.deepEqual(profiles.map(g => g.profile), ["legacy", "realtime", "offline", "realtime"]);
+assert.ok(profiles.every(g => g.entries.length === 1));

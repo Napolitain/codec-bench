@@ -11,10 +11,12 @@ from itertools import pairwise
 from pathlib import Path
 from statistics import fmean
 
-from .encoders import PRESET_SETS, Encoder, execute, recipes
+from .encoders import COMPARISON_PROFILES, PRESET_SETS, PROFILE_PROTOCOL, Encoder, execute, recipes
+from .latency import CONTRACT, summary
 from .metrics import MODEL0, MODEL1, MODELS, NAMES, worst_window
-from .runner import LEGACY_PROTOCOL, PROTOCOL, digest
-from .sources import FULL, GOLDEN, RATES, SEEDS
+from .rtc_probe import validate_settings
+from .runner import LEGACY_PROTOCOL, PROTOCOL, digest, select_rates
+from .sources import FULL, GOLDEN, SEEDS
 
 REPO = "Napolitain/codec-bench"
 RUN_ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")
@@ -104,7 +106,7 @@ def check_detail(trace, frames, pooled):
         require(agrees_with_pool(key, samples, pooled[key]), f"Pooled {key} differs from frames")
 
 
-def check_point(p, directory):
+def check_point(p, directory, realtime=False):
     require(
         set(p["metrics"]) == set(NAMES)
         and all(metric_value(k, v) for k, v in p["metrics"].items()),
@@ -128,7 +130,16 @@ def check_point(p, directory):
     require(
         not trace.is_symlink() and digest(trace) == p["trace_sha256"], "Frame trace hash differs"
     )
-    check_detail(read_detail(trace), FULL.frames, p["metrics"])
+    detail = read_detail(trace)
+    check_detail(detail, FULL.frames, p["metrics"])
+    require(
+        ("paced" in p) == realtime and ("paced" in detail) == realtime, "Unexpected paced evidence"
+    )
+    if realtime:
+        require(keys == list(range(0, FULL.frames, FULL.fps * 2)), "Unexpected real-time GOP")
+        require(
+            p["paced"] == summary(detail["paced"], FULL, p["target_mbps"]), "Paced summary differs"
+        )
 
 
 def check_encoder(label, record, preset_set="all"):
@@ -152,6 +163,8 @@ def check_encoder(label, record, preset_set="all"):
         and actual in recipes(amd_nodes=nodes, nvenc_gpu=gpu, preset_set=preset_set),
         "Encoder settings differ from the protocol",
     )
+    if preset_set == "realtime":
+        validate_settings(actual, record.get("probe_2mbps"))
 
 
 def check_toolchain(tools):
@@ -212,6 +225,27 @@ def measurement_curves(run, pilot):
     return curves
 
 
+def run_method(run):
+    if run["protocol"] == PROFILE_PROTOCOL:
+        method = run.get("comparison_profile")
+        require(
+            method in COMPARISON_PROFILES and "preset_set" not in run, "Invalid comparison profile"
+        )
+        require(
+            run.get("latency_contract") == (CONTRACT if method == "realtime" else None),
+            "Unexpected latency contract",
+        )
+        return method
+    require(
+        "comparison_profile" not in run and "latency_contract" not in run,
+        "Unexpected legacy comparison profile",
+    )
+    method = run.get("preset_set", "baseline")
+    require(method in PRESET_SETS, "Unknown preset set")
+    require(run["protocol"] == PROTOCOL or method == "baseline", "Unexpected legacy preset set")
+    return method
+
+
 def validate(directory: Path, *, pilot=False):
     file = directory / "run.json"
     require(file.stat().st_size < 2_000_000 and not file.is_symlink(), "Invalid run manifest")
@@ -226,11 +260,13 @@ def validate(directory: Path, *, pilot=False):
     require(
         (run["schema"], run["suite"]) == (1, asdict(FULL))
         and is_number(run["schema"])
-        and run["protocol"] in (PROTOCOL, LEGACY_PROTOCOL),
+        and run["protocol"] in (PROFILE_PROTOCOL, PROTOCOL, LEGACY_PROTOCOL),
         "Protocol differs",
     )
+    method = run_method(run)
+    rates = select_rates(method, run["rates"] if method == "realtime" else None)
     require(
-        run["rates"] == list(RATES)
+        run["rates"] == list(rates)
         and all(is_number(rate) for rate in run["rates"])
         and run["repetitions"] == 3,
         "Run settings differ",
@@ -245,13 +281,10 @@ def validate(directory: Path, *, pilot=False):
     require(
         0 < len(encoders) <= 64 and all(SAFE.fullmatch(e) for e in encoders), "Invalid encoder IDs"
     )
-    preset_set = run.get("preset_set", "baseline")
-    require(preset_set in PRESET_SETS, "Unknown preset set")
-    require(run["protocol"] == PROTOCOL or preset_set == "baseline", "Unexpected legacy preset set")
     for label, record in encoders.items():
-        check_encoder(label, record, preset_set)
+        check_encoder(label, record, method)
     expected = {
-        f"{s}_{e}_{r}M": (s, e, r) for s, e in measurement_curves(run, pilot) for r in RATES
+        f"{s}_{e}_{r}M": (s, e, r) for s, e in measurement_curves(run, pilot) for r in rates
     }
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
     for p in run["points"]:
@@ -261,7 +294,7 @@ def validate(directory: Path, *, pilot=False):
             and expected.pop(p["id"], None) == (p["scene"], p["encoder"], p["target_mbps"]),
             "Duplicate or unexpected point",
         )
-        check_point(p, directory)
+        check_point(p, directory, method == "realtime")
     allowed = {
         file,
         directory / "traces",
@@ -309,8 +342,9 @@ def submit(directory):
         ):
             return pr["url"]
     title = f"feat(results): add {run['host']['cpu']} benchmark {run['id']}"
+    method = run.get("comparison_profile", "legacy throughput")
     body = (
-        f"What: Add offline 1080p30 run {run['id']}.\n\n"
+        f"What: Add {method} 1080p30 run {run['id']}.\n\n"
         "Why: Compare measured hardware and software curves.\n\n"
         f"How: Run {run['protocol']} with three timed encodes and reference-based scoring.\n\n"
         f"Result: Validated {len(run['points'])} points and their frame traces. "

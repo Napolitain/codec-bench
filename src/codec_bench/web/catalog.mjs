@@ -8,6 +8,7 @@ export function sourceCatalog(entries) {
         const protocol = ["sdr1080-v2", "sdr1080-v3"].includes(entry.protocol)
             ? "sdr1080"
             : entry.protocol;
+        const profile = entry.comparison_profile || "legacy";
         for (const [scene, hash] of Object.entries(entry.references)) {
             const key = [
                 scene,
@@ -17,9 +18,10 @@ export function sourceCatalog(entries) {
                 frames,
                 fps,
                 protocol,
+                ...(profile === "legacy" ? [] : [profile, entry.rates.join(",")]),
             ].join("/");
             if (!groups.has(key))
-                groups.set(key, { key, scene, hash, entries: [] });
+                groups.set(key, { key, scene, hash, profile, entries: [] });
             const measured = entry.scene_encoders?.[scene];
             const scoped = measured
                 ? { ...entry, encoders: Object.fromEntries(measured.map((e) => [e, entry.encoders[e]])) }

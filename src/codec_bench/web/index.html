@@ -65,6 +65,7 @@
                         <details id="filters" open>
                             <summary>Comparison settings</summary>
                             <div class="filter-fields">
+                                <label>Comparison profile<select id="method"></select></label>
                                 <label
                                     >Source scene<select id="scene"></select
                                 ></label>
@@ -141,14 +142,29 @@
                         <div class="analysis-grid">
                             <section class="card speed-card">
                                 <div class="card-head">
-                                    <h2>Encoding speed</h2>
+                                    <h2>Unpaced encoding speed</h2>
                                     <span class="unit">FPS</span>
                                 </div>
                                 <p class="sub" id="speed-rate"></p>
                                 <div id="speed-bars"></div>
-                                <p class="fine">
-                                    Median of three timed encodes.
-                                </p>
+                                <p class="fine">Median of three timed encodes.</p>
+                                <section id="paced-panel" hidden>
+                                    <h3>Paced frame delivery</h3>
+                                    <p class="sub">
+                                        Frame submission to flushed packet receipt.
+                                        Each packet is due one frame interval after scheduled input.
+                                    </p>
+                                    <div class="scroll">
+                                        <table>
+                                            <thead><tr>
+                                                <th>Measurement</th>
+                                                <th id="paced-a"></th>
+                                                <th id="paced-b"></th>
+                                            </tr></thead>
+                                            <tbody id="paced-rows"></tbody>
+                                        </table>
+                                    </div>
+                                </section>
                             </section>
                             <section id="detail" class="card">
                                 <div class="card-head">
