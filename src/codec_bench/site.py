@@ -99,6 +99,7 @@ def catalog_entry(run):
         "suite": run["suite"],
         "references": run["references"],
         "count": len(run["points"]),
+        **({"scene_encoders": run["scene_encoders"]} if "scene_encoders" in run else {}),
         "encoders": {
             name: {"codec": recipe["codec"], "device": device_label(host, recipe)}
             for name, recipe in run["encoders"].items()

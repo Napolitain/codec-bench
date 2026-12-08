@@ -187,6 +187,30 @@ def check_host(host):
     )
 
 
+def measurement_curves(run, pilot):
+    scenes = run["references"]
+    encoders = run["encoders"]
+    if "scene_encoders" not in run:
+        return [(scene, encoder) for scene in scenes for encoder in encoders]
+    layout = run["scene_encoders"]
+    require(
+        pilot and isinstance(layout, dict) and layout.keys() == scenes.keys(),
+        "Invalid pilot scenes",
+    )
+    curves = []
+    for scene, names in layout.items():
+        require(
+            isinstance(names, list)
+            and names
+            and all(isinstance(e, str) and e in encoders for e in names),
+            "Invalid pilot encoders",
+        )
+        require(len(names) == len(set(names)), "Duplicate pilot encoder")
+        curves.extend((scene, e) for e in names)
+    require({e for _, e in curves} == set(encoders), "Missing pilot encoder")
+    return curves
+
+
 def validate(directory: Path, *, pilot=False):
     file = directory / "run.json"
     require(file.stat().st_size < 2_000_000 and not file.is_symlink(), "Invalid run manifest")
@@ -222,7 +246,9 @@ def validate(directory: Path, *, pilot=False):
     )
     for label, record in encoders.items():
         check_encoder(label, record)
-    expected = {f"{s}_{e}_{r}M": (s, e, r) for s in scenes for e in encoders for r in RATES}
+    expected = {
+        f"{s}_{e}_{r}M": (s, e, r) for s, e in measurement_curves(run, pilot) for r in RATES
+    }
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
     for p in run["points"]:
         require(

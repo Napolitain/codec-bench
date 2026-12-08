@@ -75,3 +75,11 @@ assert.equal(
     "Apple M4 Pro",
 );
 assert.equal(encoderCatalog(groups[0], "h264").length, 2);
+
+const [terrain, gradients] = sourceCatalog([{
+    ...mac,
+    references: { terrain: "hash-a", gradients: "hash-c" },
+    scene_encoders: { terrain: ["videotoolbox"], gradients: ["x264-medium"] },
+}]);
+assert.deepEqual(encoderCatalog(terrain, "all").map((g) => g.encoder), ["videotoolbox"]);
+assert.equal(encoderCatalog(gradients, "hevc").length, 0);

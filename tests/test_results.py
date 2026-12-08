@@ -419,3 +419,37 @@ def test_portable_gpu_recipe_evidence():
             record["device"][1] = "/dev/null"
             with pytest.raises(ValueError, match="VAAPI node"):
                 results.check_encoder(recipe.id, record)
+
+
+def test_incremental_pilot_exports_only_completed_scene_curves(bundle, tmp_path):
+    import runpy
+
+    extract = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pilot.py"))["extract"]
+    run = json.loads((bundle / "run.json").read_text())
+    recipe = next(r for r in encoders.recipes() if r.id == "h264_videotoolbox-offline")
+    run["encoders"][recipe.id] = asdict(recipe)
+    for point in run["points"].copy():
+        if point["scene"] == "terrain" or point["target_mbps"] == 1:
+            point_id = runner.identifier(point["scene"], recipe, point["target_mbps"])
+            shutil.copyfile(
+                bundle / "traces" / (point["id"] + ".json.gz"),
+                bundle / "traces" / (point_id + ".json.gz"),
+            )
+            run["points"].append({**point, "id": point_id, "encoder": recipe.id})
+    run["complete"] = False
+    runner.save(bundle / "run.json", run)
+    dest = extract(bundle, tmp_path / "export")
+    pilot = results.validate(dest, pilot=True)
+    assert len(pilot["points"]) == 24
+    assert site.catalog_entry(pilot)["scene_encoders"] == {
+        s: ["libx264-medium", recipe.id] if s == "terrain" else ["libx264-medium"]
+        for s in sources.SEEDS
+    }
+    pilot["scene_encoders"]["gradients"].append(recipe.id)
+    runner.save(dest / "run.json", pilot)
+    with pytest.raises(ValueError, match="matrix"):
+        results.validate(dest, pilot=True)
+    pilot["profile"] = "full"
+    runner.save(dest / "run.json", pilot)
+    with pytest.raises(ValueError, match="pilot scenes"):
+        results.validate(dest)

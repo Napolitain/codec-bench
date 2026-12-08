@@ -20,7 +20,11 @@ export function sourceCatalog(entries) {
             ].join("/");
             if (!groups.has(key))
                 groups.set(key, { key, scene, hash, entries: [] });
-            groups.get(key).entries.push(entry);
+            const measured = entry.scene_encoders?.[scene];
+            const scoped = measured
+                ? { ...entry, encoders: Object.fromEntries(measured.map((e) => [e, entry.encoders[e]])) }
+                : entry;
+            groups.get(key).entries.push(scoped);
         }
     }
     return [...groups.values()];
