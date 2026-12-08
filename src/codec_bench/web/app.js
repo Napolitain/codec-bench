@@ -277,6 +277,14 @@ function drawTimeline() {
         options: opts("Presentation time (s)"),
     });
 }
+function gpuName(host) {
+    if (!host.nvidia) return "";
+    return host.nvidia
+        .split("\n")
+        .map((line) => line.split(",")[1]?.trim())
+        .filter(Boolean)
+        .join(", ");
+}
 async function loadRun() {
     const id = el("run").value,
         base = "./runs/" + id + "/";
@@ -304,7 +312,8 @@ async function loadRun() {
         2,
     );
     el("status").textContent =
-        (run.profile === "pilot" ? "Pilot · " : "") + run.suite.width +
+        (run.profile === "pilot" ? "Pilot · " : "") +
+        run.suite.width +
         " × " +
         run.suite.height +
         " · " +
@@ -312,7 +321,7 @@ async function loadRun() {
         " fps · " +
         run.points.length +
         " measured points · " +
-        run.host.cpu;
+        [run.host.cpu, gpuName(run.host)].filter(Boolean).join(" · ");
     el("bench").hidden = false;
     render();
 }
@@ -324,7 +333,13 @@ async function main() {
     if (catalog.length) {
         choices(
             el("run"),
-            catalog.map((r) => [r.id, (r.profile === "pilot" ? "Pilot · " : "") + r.cpu + " · " + r.id.slice(0, 8)]),
+            catalog.map((r) => [
+                r.id,
+                (r.profile === "pilot" ? "Pilot · " : "") +
+                    r.cpu +
+                    " · " +
+                    r.id.slice(0, 8),
+            ]),
             params.get("run"),
         );
         await loadRun();

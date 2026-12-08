@@ -19,7 +19,8 @@ from .sources import FULL, SEEDS, SMOKE, reference
 
 def replay(cache, manifest, point_id, anchor):
     """Regenerate a synchronized local three-way comparison using recorded settings."""
-    run = validate(manifest.parent)
+    profile = json.loads(manifest.read_text(encoding="utf-8"))["profile"]
+    run = validate(manifest.parent, pilot=profile == "pilot")
     point = next((p for p in run["points"] if p["id"] == point_id), None)
     if not point or anchor not in run["encoders"]:
         raise ValueError("Select a measured point and software baseline from run.json")
