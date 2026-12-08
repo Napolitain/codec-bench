@@ -46,6 +46,8 @@ The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordere
 
 NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak-constrained VBR, and VideoToolbox uses offline hardware encoding. AMD VAAPI uses a detected AMD render node and requests VBR. Each available recipe gets a real untimed probe. Each point then gets three sequential timed FFmpeg processes. Reported FPS is frame count divided by the median wall time, including startup, input reads, upload and muxing. The first timed output supplies the quality scores and packet-byte measurement. Source generation, decoding for scoring, and metric computation occur outside the timer.
 
+Quality and achieved bitrate can vary between runs. At the 1 Mbps Mandelbrot target, two independent SVT-AV1 preset 6 encodes on the same host produced 1,511,117 and 1,432,025 video payload bytes. Their VMAF v1 scores were 83.11 and 82.50. Each plotted point describes its scored output. [Repeatability measurements](https://github.com/Napolitain/codec-bench/issues/8)
+
 ### Reading the metrics
 
 | Metric | What is reported |
