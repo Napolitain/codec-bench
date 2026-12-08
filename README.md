@@ -14,7 +14,7 @@ uv run codec-bench run
 uv run codec-bench submit
 ```
 
-`run` generates missing references and automatically resumes its last matching run. `run --smoke` exercises the available encoders and all metrics on 12 frames. `run --fresh` starts an independent timing run. During a full run, leave the machine idle and keep its power settings consistent. The three sources occupy approximately 2.1 GiB. Allow 8 GiB of working space and substantially more time for the slow CPU presets.
+`run` generates missing references and automatically resumes its last matching run. `run --smoke` exercises the available encoders and all metrics on 12 frames. `run --fresh` starts an independent timing run. Use `run --keep-streams` to retain each first timed Matroska file locally under `.codec-bench/streams/RUN_ID/` for subsequent scoring. The submitted result contains only measurements and hashes. During a full run, leave the machine idle and keep its power settings consistent. The three sources occupy approximately 2.1 GiB. Allow 8 GiB of working space and substantially more time for the slow CPU presets.
 
 `submit` uses your authenticated GitHub CLI and Git commit identity to open a pull request containing the latest completed full run. Sign in with `gh auth login` first. An existing contributor fork works, or the command creates one. Merging the result rebuilds Pages. By submitting a measurement bundle you dedicate that data under CC0.
 
@@ -26,7 +26,7 @@ Use the global `--cache DIRECTORY` option before the subcommand or set `CODEC_BE
 
 ## Benchmark protocol
 
-`sdr1080-v2` uses single-pass offline encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
+`sdr1080-v3` uses single-pass offline encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
 
 Before timing a full run, the harness wraps a moving reference losslessly in Matroska and requires perfect PSNR, SSIM and XPSNR on every decoded frame. It verifies presentation timestamps, pairs frames by index on a common clock, and labels both inputs BT.709 so that the scorer reads their original YUV samples. Tests independently compute luma PSNR from decoded bytes and check the 10-bit expansion used by VMAF. The first pilot was withdrawn after identifying frame mismatches from millisecond timestamp rounding and an implicit color-matrix conversion on the untagged Y4M reference.
 
@@ -53,11 +53,13 @@ NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak
 | PSNR | Y, Cb, Cr and sample-weighted YUV. Clip PSNR uses pooled squared error before conversion to dB. |
 | SSIM | FFmpeg per-plane and all-plane means. Inspect chroma separately on colored detail. |
 | MS-SSIM | libvmaf multiscale structural similarity on luma. |
-| XPSNR | FFmpeg perceptually weighted PSNR, separately for Y, Cb and Cr. |
+| XPSNR | FFmpeg perceptually weighted PSNR for Y, Cb and Cr. Protocol v3 puts the lossless source first to derive masking weights. |
 | VMAF | Netflix v0.6.1 NEG and v1.0.16 1080p/3H, reported separately with arithmetic frame means. |
 | Full-reference CAMBI | Additional banding relative to the measured source. Higher values indicate more banding. |
 
 The scorer checks decoded frame count, presentation order and timestamps, format, color tags and geometry. VMAF inputs use matching 10-bit expansions and the v1 CAMBI feature receives the original 8-bit encode depth. Fidelity metrics operate at the original precision. The worst one-second window uses the mean of 30 consecutive frame scores, choosing the earliest tie. FFmpeg's frame log precision applies to its traces. JSON `null` represents positive infinity for a perfect dB score. The manifest's `stream_sha256` identifies the scored Matroska file, and `bytes` sums video packet payloads, excluding container overhead.
+
+Historical `sdr1080-v2` runs used the encoded candidate to derive XPSNR masking weights. Their raw `xpsnr_y`, `xpsnr_u` and `xpsnr_v` fields are labeled **Encode-weighted XPSNR** in the explorer. Standard reference-weighted XPSNR starts with v3. PSNR, SSIM, MS-SSIM, both VMAF scores, CAMBI and timing follow the same definitions in v2 and v3. [FFmpeg XPSNR input order](https://ffmpeg.org/ffmpeg-filters.html#xpsnr)
 
 **BD-rate** is available for individual metrics against the same scene and codec's software anchor. A negative result indicates fewer bits at equal measured quality. The implementation integrates PCHIP-interpolated log bitrate over the shared quality range. PSNR and XPSNR use their dB scales. SSIM and VMAF use `−10 log10(1 − quality/ceiling)` with ceilings 1 and 100. Trailing ceiling scores are omitted from the integral and retained in the plots. At least four strictly increasing finite usable points per curve are required. The display flags overlap below 75% of the combined transformed span. A tie, reversal, or missing interval produces an explanation.
 

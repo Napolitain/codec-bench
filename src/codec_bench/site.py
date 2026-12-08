@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .analysis import comparisons
 from .results import validate
-from .runner import save
+from .runner import PROTOCOL, save
 
 ASSETS = Path(__file__).with_name("web")
 CHART_URL = "https://registry.npmjs.org/chart.js/-/chart.js-4.6.3.tgz"
@@ -58,11 +58,16 @@ def build(results, dest, cache):
         catalog.append(
             {
                 "id": run["id"],
+                "protocol": run["protocol"],
                 "cpu": run["host"]["cpu"],
                 "profile": run["profile"],
                 "graphics": run["host"]["nvidia"] or run["host"]["graphics"],
             }
         )
+    catalog.sort(
+        key=lambda row: (row["protocol"] == PROTOCOL, row["profile"] == "full", row["id"]),
+        reverse=True,
+    )
     save(dest / "catalog.json", catalog)
     diagnostics = results.parent / "diagnostics" / "controls.json"
     if diagnostics.is_file():

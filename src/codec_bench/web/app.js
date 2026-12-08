@@ -153,8 +153,18 @@ function opts(title) {
         },
     };
 }
+function metricLabel(key) {
+    if (run?.protocol === "sdr1080-v2" && key.startsWith("xpsnr_")) {
+        return metricNames[key].replace("XPSNR", "Encode-weighted XPSNR");
+    }
+    return metricNames[key];
+}
 function metricSelector(node, current, change) {
-    choices(node, Object.entries(metricNames), current);
+    choices(
+        node,
+        Object.keys(metricNames).map((key) => [key, metricLabel(key)]),
+        current,
+    );
     node.onchange = change;
 }
 function curvePanel(metric, index, series) {
@@ -194,7 +204,7 @@ function curvePanel(metric, index, series) {
     canvas.setAttribute("role", "img");
     canvas.setAttribute(
         "aria-label",
-        metricNames[metric] + " against achieved bitrate",
+        metricLabel(metric) + " against achieved bitrate",
     );
     box.append(canvas);
     panel.append(select, readings, box, caption);
@@ -246,6 +256,9 @@ function curvePanel(metric, index, series) {
     const b = bd[key]?.[metric];
     if (b?.percent !== undefined) {
         caption.textContent =
+            (run.protocol === "sdr1080-v2" && metric.startsWith("xpsnr_")
+                ? "Legacy encode-side weighting · "
+                : "") +
             (b.coverage < 0.75 ? "Limited overlap · " : "") +
             "BD-rate " +
             (b.percent > 0 ? "+" : "") +
@@ -337,7 +350,7 @@ function render() {
     const switcher = el("chart-switch");
     switcher.replaceChildren(
         ...selectedMetrics.map((m, i) => {
-            const button = node("button", metricNames[m].split(" · ")[0]);
+            const button = node("button", metricLabel(m).split(" · ")[0]);
             button.type = "button";
             button.setAttribute("aria-pressed", i === mobileChart);
             button.onclick = () => {
@@ -440,6 +453,11 @@ async function showDetail(p) {
     el("trace").href = url;
     el("settings").textContent = JSON.stringify(
         {
+            protocol: run.protocol,
+            xpsnr_weight_source:
+                run.protocol === "sdr1080-v2"
+                    ? "encoded candidate (legacy)"
+                    : "lossless reference",
             recipe: run.encoders[p.encoder],
             timings_s: p.seconds,
             keyframes: p.keyframes,
@@ -471,7 +489,7 @@ function drawTimeline() {
         data: {
             datasets: [
                 {
-                    label: metricNames[k],
+                    label: metricLabel(k),
                     data: detail.frames[k].map((v, i) => ({
                         x: i / run.suite.fps,
                         y: v,
@@ -555,7 +573,9 @@ async function loadRun() {
         " measured points · " +
         [run.host.cpu, gpuName(run.host)].filter(Boolean).join(" · ");
     el("profile").textContent =
-        run.profile === "pilot" ? "Pilot run" : "Full run";
+        (run.profile === "pilot" ? "Pilot run" : "Full run") +
+        " · " +
+        run.protocol.split("-").at(-1);
     el("specs").replaceChildren(
         ...[
             run.suite.width + " × " + run.suite.height,
@@ -587,7 +607,9 @@ async function main() {
             el("run"),
             catalog.map((r) => [
                 r.id,
-                (r.profile === "pilot" ? "Pilot · " : "") +
+                (r.profile === "pilot" ? "Pilot · " : "Full · ") +
+                    (r.protocol?.split("-").at(-1) || "") +
+                    " · " +
                     r.id.slice(0, 4) +
                     "-" +
                     r.id.slice(4, 6) +

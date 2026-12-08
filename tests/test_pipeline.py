@@ -19,11 +19,15 @@ def test_native_encoder_checkpoint(tmp_path, native, monkeypatch):
     software = next(encoders.recipes())
     missing = encoders.Encoder("av1", "unavailable_test", "test", ())
     monkeypatch.setattr(runner, "recipes", lambda: [software, missing])
-    directory = runner.benchmark(tmp_path, smoke=True)
+    directory = runner.benchmark(tmp_path, smoke=True, keep_streams=True)
     run = json.loads((directory / "run.json").read_text())
     assert run["complete"] and len(run["points"]) == 1
     assert missing.id in run["unavailable"]
     point = run["points"][0]
+    assert (
+        runner.digest(tmp_path / "streams" / run["id"] / (point["id"] + ".mkv"))
+        == point["stream_sha256"]
+    )
     assert point["bytes"] > 0 and point["keyframes"] == [0]
     assert set(point["metrics"]) == set(metrics.NAMES)
     assert 0 < point["metrics"]["vmaf_v1"] <= 100
@@ -53,6 +57,39 @@ def test_lossless_container_round_trip(tmp_path, native):
         expected = 1 if name.startswith("ssim_") else float("inf")
         assert series == [expected] * sources.SMOKE.frames
         assert pooled[name] == expected
+
+
+def test_xpsnr_source_weights(tmp_path, native):
+    suite = sources.SMOKE
+    source = sources.reference(tmp_path, "mandelbrot", suite)
+    blurred = tmp_path / "blurred.y4m"
+    with blurred.open("wb") as stream:
+        stream.write(suite.header)
+        for index, frame in enumerate(sources.frames("mandelbrot", suite)):
+            stream.write(b"FRAME\n" + diagnostics.variants(frame, suite, index)[1])
+
+    def standalone(first, second):
+        output = encoders.execute(
+            [
+                native.ffmpeg,
+                "-i",
+                str(first),
+                "-i",
+                str(second),
+                "-lavfi",
+                "xpsnr",
+                "-f",
+                "null",
+                "-",
+            ]
+        )
+        return metrics.values(next(s for s in output.stderr.splitlines() if " XPSNR  y:" in s))
+
+    reference_first = standalone(source, blurred)
+    assert abs(reference_first["y"] - standalone(blurred, source)["y"]) > 0.01
+    _, measured = metrics.fidelity(native, source, blurred, tmp_path, suite.fps)
+    for plane in metrics.PLANES:
+        assert measured["xpsnr_" + plane] == reference_first[plane]
 
 
 def test_matroska_psnr_against_decoded_samples(tmp_path, native):

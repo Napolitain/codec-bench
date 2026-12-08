@@ -56,6 +56,11 @@ def parser():
     gen.add_argument("--smoke", action="store_true")
     run = sub.add_parser("run", help="Probe encoders, measure and checkpoint each completed point")
     run.add_argument("--smoke", action="store_true")
+    run.add_argument(
+        "--keep-streams",
+        action="store_true",
+        help="Keep scored video files locally for repeatable analysis",
+    )
     run.add_argument("--fresh", action="store_true", help="Start a new independent run")
     pub = sub.add_parser("submit", help="Open a GitHub results pull request")
     pub.add_argument("directory", nargs="?", type=Path)
@@ -92,7 +97,7 @@ def dispatch(args, cache):
             for scene in SEEDS:
                 print(reference(cache / "references", scene, SMOKE if args.smoke else FULL))
         case "run":
-            benchmark(cache, args.smoke, args.fresh)
+            benchmark(cache, args.smoke, args.fresh, args.keep_streams)
         case "submit":
             directory = (
                 args.directory

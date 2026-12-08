@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .encoders import execute
 from .metrics import MODEL0, MODEL1, MODELS, NAMES
-from .runner import PROTOCOL, digest
+from .runner import LEGACY_PROTOCOL, PROTOCOL, digest
 from .sources import FULL, GOLDEN, RATES, SEEDS
 
 REPO = "Napolitain/codec-bench"
@@ -103,7 +103,8 @@ def validate(directory: Path, *, pilot=False):
         "Incomplete or smoke run",
     )
     require(
-        (run["schema"], run["protocol"], run["suite"]) == (1, PROTOCOL, asdict(FULL)),
+        (run["schema"], run["suite"]) == (1, asdict(FULL))
+        and run["protocol"] in (PROTOCOL, LEGACY_PROTOCOL),
         "Protocol differs",
     )
     require(run["rates"] == list(RATES) and run["repetitions"] == 3, "Run settings differ")
@@ -176,7 +177,7 @@ def submit(directory):
     body = (
         f"What: Add offline 1080p30 run {run['id']}.\n\n"
         "Why: Compare measured hardware and software curves.\n\n"
-        f"How: Run {PROTOCOL} with three timed encodes and reference-based scoring.\n\n"
+        f"How: Run {run['protocol']} with three timed encodes and reference-based scoring.\n\n"
         f"Result: Validated {len(run['points'])} points and their frame traces. "
         "Device probe outcomes are in run.json."
     )

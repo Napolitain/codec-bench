@@ -62,7 +62,7 @@
             "ssim_u": 1.0,
             "ssim_v": 1.0,
             "ssim_all": 0.998716,
-            "xpsnr_y": 40.712,
+            "xpsnr_y": 41.6323,
             "xpsnr_u": null,
             "xpsnr_v": null
         },
@@ -113,7 +113,7 @@
             "ssim_u": 1.0,
             "ssim_v": 1.0,
             "ssim_all": 0.999053,
-            "xpsnr_y": 40.418,
+            "xpsnr_y": 40.4195,
             "xpsnr_u": null,
             "xpsnr_v": null
         }
@@ -126,5 +126,6 @@
             "chroma shift": 8.6086,
             "chroma flicker": 9.4144
         }
-    }
+    },
+    "xpsnr_weight_source": "lossless reference"
 }

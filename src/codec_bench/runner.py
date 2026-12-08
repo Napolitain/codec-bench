@@ -16,7 +16,8 @@ from .encoders import BT709, Tools, execute, host, inspect_stream, recipes
 from .metrics import MODEL0, MODEL1, MODELS, score, ten_bit
 from .sources import FULL, GOLDEN, RATES, SEEDS, SMOKE, reference
 
-PROTOCOL = "sdr1080-v2"
+PROTOCOL = "sdr1080-v3"
+LEGACY_PROTOCOL = "sdr1080-v2"
 
 
 def digest(path: Path):
@@ -120,7 +121,7 @@ def begin(cache, meta, fresh):
     return directory, run
 
 
-def matrix(tools, sources, suite, available, rates, directory, run, scratch):
+def matrix(tools, sources, suite, available, rates, directory, run, scratch, streams=None):
     done = {p["id"] for p in run["points"]}
     total = len(sources) * len(available) * len(rates)
     for scene, source in sources.items():
@@ -142,6 +143,8 @@ def matrix(tools, sources, suite, available, rates, directory, run, scratch):
                     tools, recipe, scene, rate, source, ref10, scratch, suite, run["repetitions"]
                 )
                 checkpoint(directory, point, detail)
+                if streams is not None:
+                    (scratch / "scored.mkv").replace(streams / (point_id + ".mkv"))
                 run["points"].append(point)
                 run["errors"].pop(point_id, None)
             except (RuntimeError, ValueError) as error:
@@ -179,7 +182,7 @@ def verify_alignment(tools, sample, scratch):
             raise ValueError(f"Lossless alignment check failed for {name}")
 
 
-def benchmark(cache: Path, smoke=False, fresh=False):
+def benchmark(cache: Path, smoke=False, fresh=False, keep_streams=False):
     suite = SMOKE if smoke else FULL
     profile = "smoke" if smoke else "full"
     cache = cache.resolve()
@@ -215,7 +218,10 @@ def benchmark(cache: Path, smoke=False, fresh=False):
         if not smoke and not run["complete"]:
             sample = reference(cache / "references", "mandelbrot", SMOKE)
             verify_alignment(tools, sample, scratch)
-        matrix(tools, sources, suite, available, rates, directory, run, scratch)
+        streams = cache / "streams" / run["id"] if keep_streams else None
+        if streams is not None:
+            streams.mkdir(parents=True, exist_ok=True)
+        matrix(tools, sources, suite, available, rates, directory, run, scratch, streams)
         if not run["complete"]:
             raise ValueError(f"Run has failures. See {directory / 'run.json'}")
         if not smoke:

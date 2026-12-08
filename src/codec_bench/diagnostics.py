@@ -109,6 +109,7 @@ def diagnostics(cache: Path, cvvdp=None):
         measurements[name] = score(tools, ref, ref10, source, directory, CONTROL)[0]
     report = {
         "source": "gradients / first 30 frames at 1080p30",
+        "xpsnr_weight_source": "lossless reference",
         "tools": provenance(tools),
         "measurements": measurements,
     }

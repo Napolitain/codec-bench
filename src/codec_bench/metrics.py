@@ -99,9 +99,10 @@ def frame_clock(fps):
 
 def fidelity(tools, source, distorted, directory, fps):
     align = frame_clock(fps)
+    # XPSNR derives perceptual weights from its first input (the source).
     graph = (
         f"[0:v]{align},split=3[a][b][c];[1:v]{align},split=3[d][e][f];"
-        "[a][d]psnr=f=p.log[p];[b][e]ssim=f=s.log[s];[c][f]xpsnr=f=x.log[x]"
+        "[a][d]psnr=f=p.log[p];[b][e]ssim=f=s.log[s];[f][c]xpsnr=f=x.log[x]"
     )
     output = execute(
         [
