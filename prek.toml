@@ -9,7 +9,7 @@ hooks = [
     { id = "end-of-file-fixer" },
     { id = "mixed-line-ending", args = ["--fix=lf"] },
     { id = "fix-byte-order-marker" },
-    { id = "pretty-format-json", args = ["--autofix", "--no-sort-keys", "--indent", "4"] },
+    { id = "pretty-format-json", exclude = '^(results|pilots)/[^/]+/run\.json$|^diagnostics/controls\.json$', args = ["--autofix", "--no-sort-keys", "--indent", "4"] },
     { id = "check-toml" },
     { id = "check-yaml" },
     { id = "check-merge-conflict" },
