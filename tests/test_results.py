@@ -143,7 +143,8 @@ def test_build_static_release(bundle, tmp_path, monkeypatch):
     site.build(root / "results", output, tmp_path)
     assert json.loads((output / "catalog.json").read_text())[0]["id"] == bundle.name
     assert (output / "controls.json").is_file()
-    assert (output / "mandelbrot.png").read_bytes().startswith(b"\x89PNG")
+    for scene in sources.SEEDS:
+        assert (output / "previews" / f"{scene}.webp").read_bytes()[8:12] == b"WEBP"
     assert (output / "runs" / bundle.name / "comparisons.json").is_file()
 
 

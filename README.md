@@ -69,7 +69,7 @@ Run `uv run codec-bench diagnose` to score a source against itself, a luma blur,
 
 A pilot publishes complete six-rate curves for the named scene and encoders while the remaining combinations are being measured. The full run replaces its matching pilot after validation.
 
-Each run directory contains one summary and individually compressed frame traces. The site loads a trace when you select **Inspect**. Use `uv run codec-bench replay PATH/TO/run.json POINT_ID BASELINE_ID` on a machine with the selected encoders to regenerate a synchronized lossless comparison. The three panels show the reference, baseline and candidate in that order. A replay uses the current machine and toolchain.
+Select a target bitrate to highlight each encoder’s achieved rate on the quality curves, compare median encoding FPS and inspect per-frame quality. The shaded timeline interval marks the worst one-second window for the chosen metric. On a phone, switch plots using the metric tabs. Expand **Exact measurements** for the numerical rows. Each run directory contains one summary and individually compressed frame traces. Use `uv run codec-bench replay PATH/TO/run.json POINT_ID BASELINE_ID` on a machine with the selected encoders to regenerate a synchronized lossless comparison. The three panels show the reference, baseline and candidate in that order. A replay uses the current machine and toolchain.
 
 ## Development
 
@@ -89,4 +89,8 @@ Mutation testing runs once at final release acceptance with the **Final mutation
 
 The site build verifies its pinned Chart.js download and serves the bundle locally. CI checks the source hashes on Linux, macOS and Windows. GPU support is established by the recorded device probes and successful full runs.
 
-Code and site sources use [MIT](LICENSE). The generated synthetic sources, diagnostic measurements and public runs use [CC0](LICENSE-DATA). The two unmodified Netflix scoring models retain their [upstream license](src/codec_bench/models/LICENSE). Chart.js carries its own MIT notice in the site artifact.
+Code and site sources use [MIT](LICENSE). The generated synthetic sources, diagnostic measurements and public runs use [CC0](LICENSE-DATA). The two unmodified Netflix scoring models retain their [upstream license](src/codec_bench/models/LICENSE). Chart.js carries its own MIT notice in the site artifact. The locally served Geist font is licensed under the [SIL Open Font License](src/codec_bench/web/fonts/OFL.txt). The three 800 × 450 WebP previews show frame 120 of the generated references. To reproduce one, use the following command with the generated Y4M path.
+
+```sh
+ffmpeg -i SOURCE.y4m -vf "select=eq(n\\,119),setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709,scale=800:450:in_color_matrix=bt709" -frames:v 1 -c:v libwebp -quality 90 scene.webp
+```

@@ -22,9 +22,56 @@ const anchors = {
     hevc: ["libx265-medium", "libx265-slow"],
     av1: ["libsvtav1-6", "libsvtav1-4"],
 };
-const colors = ["#00675f", "#a04416"];
+const colors = ["#71edc6", "#c2a3ff"];
+const scenes = {
+    mandelbrot: [
+        "Mandelbrot zoom",
+        "Fine fractal boundaries move across the pixel grid.",
+    ],
+    terrain: [
+        "Panning terrain",
+        "A textured field moves across four spatial scales.",
+    ],
+    gradients: [
+        "Gradients and shapes",
+        "Moving edges and thin lines cross a smooth color ramp.",
+    ],
+};
+const codecNames = { h264: "H.264 / AVC", hevc: "H.265 / HEVC", av1: "AV1" };
+function encoderName(id) {
+    if (!id) return "";
+    return id
+        .replace(/^libx(264|265)-/, "x$1 · ")
+        .replace(/^libsvtav1-/, "SVT-AV1 · preset ")
+        .replace(/^(h264|hevc|av1)_nvenc-/, "NVENC · ")
+        .replace(/^(h264|hevc|av1)_qsv-/, "Quick Sync · ")
+        .replace(/^(h264|hevc)_videotoolbox-/, "VideoToolbox · ")
+        .replace(/^(h264|hevc|av1)_amf-/, "AMD AMF · ")
+        .replace(/^(h264|hevc|av1)_vaapi-/, "AMD VAAPI · ");
+}
+function node(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+}
 const selectedMetrics = ["psnr_y", "ssim_all", "vmaf_v1"];
 const params = new URLSearchParams(location.search);
+for (let i = 0; i < selectedMetrics.length; i++) {
+    const metric = params.get("m" + i);
+    if (Object.hasOwn(metricNames, metric)) selectedMetrics[i] = metric;
+}
+let selectedRate = Number(params.get("rate")) || 3;
+let mobileChart = 0;
+let traceEncoder = params.get("trace") || "";
+let traceMetric = Object.hasOwn(metricNames, params.get("timeline"))
+    ? params.get("timeline")
+    : "vmaf_v1";
+const traceCache = new Map();
+Chart.defaults.color = "#aeb9c7";
+Chart.defaults.font.family = "Geist, system-ui, sans-serif";
+Chart.defaults.font.size = 10;
+Chart.defaults.borderColor = "#303842";
 let run,
     bd,
     plots = [],
@@ -46,7 +93,6 @@ function choices(node, list, current) {
     node.replaceChildren(...list.map(([k, v]) => new Option(v, k)));
     if (list.some(([k]) => k === current)) node.value = current;
 }
-const pairs = (values) => values.map((x) => [x, x]);
 function settings() {
     const codec = el("codec").value,
         all = Object.keys(run.encoders).filter(
@@ -55,31 +101,55 @@ function settings() {
     const base = anchors[codec].filter((k) => all.includes(k));
     choices(
         el("anchor"),
-        pairs(base.length ? base : all),
+        (base.length ? base : all).map((k) => [k, encoderName(k)]),
         params.get("anchor"),
     );
     const candidates = all.filter((k) => k !== el("anchor").value);
     choices(
         el("candidate"),
-        pairs(candidates),
+        candidates.map((k) => [k, encoderName(k)]),
         params.get("candidate") ||
             candidates.find((k) => k.includes("nvenc")) ||
             candidates.at(-1),
     );
 }
 function opts(title) {
+    const axis = {
+        border: { display: false },
+        ticks: { maxTicksLimit: 5, padding: 4 },
+    };
     return {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
-        plugins: { legend: { display: false } },
+        interaction: { mode: "nearest", intersect: false },
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: "#0c1016",
+                borderColor: "#47525e",
+                borderWidth: 1,
+                cornerRadius: 6,
+                padding: 9,
+                callbacks: {
+                    label(context) {
+                        return (
+                            context.dataset.label +
+                            " · " +
+                            fmt(context.parsed.y, 3)
+                        );
+                    },
+                },
+            },
+        },
         scales: {
             x: {
+                ...axis,
                 type: "linear",
-                title: { display: true, text: title },
-                grid: { color: "#e3eae5" },
+                title: { display: true, text: title, color: "#9aa7b6" },
+                grid: { display: false },
             },
-            y: { grid: { color: "#e3eae5" } },
+            y: { ...axis, grid: { color: "#2c333c", drawTicks: false } },
         },
     };
 }
@@ -95,33 +165,74 @@ function curvePanel(metric, index, series) {
         canvas = document.createElement("canvas"),
         caption = document.createElement("p");
     panel.className = "panel";
+    panel.classList.toggle("active", index === mobileChart);
     box.className = "plot";
     caption.className = "bd";
     metricSelector(select, metric, () => {
         selectedMetrics[index] = select.value;
+        params.set("m" + index, select.value);
         render();
+        el("charts")
+            .querySelectorAll("select")
+            [index].focus({ preventScroll: true });
     });
+    const readings = node("div", undefined, "readings");
+    for (const rows of series) {
+        const p = rows.find((p) => p.target_mbps === selectedRate);
+        if (!p) continue;
+        const value = node("div", undefined, "score-reading");
+        value.append(
+            node("span", encoderName(p.encoder), "score-label"),
+            node(
+                "strong",
+                fmt(p.metrics[metric], metric.includes("ssim") ? 4 : 2),
+            ),
+            node("span", fmt(rate(p)) + " Mbps", "score-rate"),
+        );
+        readings.append(value);
+    }
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute(
+        "aria-label",
+        metricNames[metric] + " against achieved bitrate",
+    );
     box.append(canvas);
-    panel.append(select, box, caption);
+    panel.append(select, readings, box, caption);
     el("charts").append(panel);
     const datasets = series.map((rows, i) => ({
-        label: i ? el("candidate").value : el("anchor").value,
+        label: encoderName(i ? el("candidate").value : el("anchor").value),
         data: rows.map((p) => ({ x: rate(p), y: p.metrics[metric], point: p })),
         showLine: true,
-        borderWidth: 2,
-        pointRadius: 4,
+        borderWidth: 2.25,
+        pointRadius: rows.map((p) =>
+            p.target_mbps === selectedRate ? 5.5 : 2.75,
+        ),
+        pointHoverRadius: 6,
+        pointBorderWidth: rows.map((p) =>
+            p.target_mbps === selectedRate ? 2 : 1,
+        ),
+        pointBorderColor: rows.map((p) =>
+            p.target_mbps === selectedRate ? "#ffffff" : colors[i],
+        ),
         pointStyle: i ? "rectRot" : "circle",
         borderDash: i ? [5, 4] : [],
         backgroundColor: colors[i],
         borderColor: colors[i],
     }));
     const options = opts("Achieved bitrate (Mbps)");
+    options.plugins.tooltip.callbacks.title = (hits) => {
+        const point = hits[0].raw.point;
+        return (
+            fmt(rate(point)) +
+            " Mbps achieved · " +
+            point.target_mbps +
+            " Mbps target"
+        );
+    };
     options.onClick = (_event, hits) => {
         if (hits.length) {
             const h = hits[0];
-            showDetail(datasets[h.datasetIndex].data[h.index].point).catch(
-                report,
-            );
+            selectPoint(datasets[h.datasetIndex].data[h.index].point);
         }
     };
     plots.push(
@@ -140,7 +251,7 @@ function curvePanel(metric, index, series) {
             (b.percent > 0 ? "+" : "") +
             fmt(b.percent, 1) +
             "% vs " +
-            el("anchor").value +
+            encoderName(el("anchor").value) +
             " · shared " +
             b.range.map((n) => fmt(n, 3)).join("–");
     } else {
@@ -160,15 +271,39 @@ function row(cells) {
     }
     return tr;
 }
+function bar(label, value, fraction) {
+    const box = node("div", undefined, "bar"),
+        header = node("div", undefined, "bar-label");
+    header.append(node("span", label), node("span", value, "bar-value"));
+    const track = node("div", undefined, "bar-track"),
+        fill = node("div", undefined, "bar-fill");
+    fill.style.width = Math.max(0, Math.min(100, 100 * fraction)) + "%";
+    track.append(fill);
+    box.append(header, track);
+    return box;
+}
+function selectPoint(point) {
+    selectedRate = point.target_mbps;
+    traceEncoder = point.encoder;
+    render();
+    el("detail").scrollIntoView({ block: "center" });
+}
+function syncUrl() {
+    for (const k of ["run", "scene", "codec", "anchor", "candidate"])
+        params.set(k, el(k).value);
+    params.set("rate", selectedRate);
+    params.set("trace", traceEncoder);
+    params.set("timeline", traceMetric);
+    history.replaceState(null, "", "?" + params + location.hash);
+}
 function render() {
     selectionVersion++;
-    el("detail").hidden = true;
     timeline?.destroy();
     timeline = null;
     plots.forEach((c) => c.destroy());
     plots = [];
-    el("charts").replaceChildren();
-    el("points").replaceChildren();
+    for (const id of ["charts", "points", "rates", "speed-bars"])
+        el(id).replaceChildren();
     const scene = el("scene").value,
         names = [el("anchor").value, el("candidate").value];
     const series = names.map((n) =>
@@ -176,11 +311,72 @@ function render() {
             .filter((p) => p.scene === scene && p.encoder === n)
             .sort((a, b) => rate(a) - rate(b)),
     );
-    el("still").src = "./" + scene + ".png";
-    el("still").alt = scene + " reference frame";
-    el("legend-a").textContent = names[0];
-    el("legend-b").textContent = names[1];
+    const [title, description] = scenes[scene] || [scene, ""];
+    el("scene-title").textContent = title;
+    el("scene-description").textContent = description;
+    el("still").src = "./previews/" + scene + ".webp";
+    el("still").alt = title + " lossless source, frame 120";
+    el("preview-link").href = el("still").src;
+    el("legend-a").textContent = encoderName(names[0]);
+    el("legend-b").textContent = encoderName(names[1]);
+    if (!run.rates.includes(selectedRate)) selectedRate = run.rates[0];
+    for (const r of run.rates) {
+        const btn = node("button", r);
+        btn.type = "button";
+        btn.setAttribute("aria-label", r + " Mbps target");
+        btn.setAttribute("aria-pressed", r === selectedRate);
+        btn.onclick = () => {
+            selectedRate = r;
+            render();
+            el("rates")
+                .querySelector('[aria-pressed="true"]')
+                .focus({ preventScroll: true });
+        };
+        el("rates").append(btn);
+    }
+    const switcher = el("chart-switch");
+    switcher.replaceChildren(
+        ...selectedMetrics.map((m, i) => {
+            const button = node("button", metricNames[m].split(" · ")[0]);
+            button.type = "button";
+            button.setAttribute("aria-pressed", i === mobileChart);
+            button.onclick = () => {
+                mobileChart = i;
+                [...el("charts").children].forEach((panel, j) =>
+                    panel.classList.toggle("active", i === j),
+                );
+                [...switcher.children].forEach((item, j) =>
+                    item.setAttribute("aria-pressed", i === j),
+                );
+            };
+            return button;
+        }),
+    );
     selectedMetrics.forEach((m, i) => curvePanel(m, i, series));
+    const selected = series.flatMap((rows) =>
+        rows.filter((p) => p.target_mbps === selectedRate),
+    );
+    const fastest = Math.max(...selected.map(fps));
+    el("speed-rate").textContent =
+        selectedRate + " Mbps target · frames per second";
+    for (const p of selected)
+        el("speed-bars").append(
+            bar(encoderName(p.encoder), fmt(fps(p), 1), fps(p) / fastest),
+        );
+    choices(
+        el("trace-series"),
+        selected.map((p) => [p.encoder, encoderName(p.encoder)]),
+        names.includes(traceEncoder) ? traceEncoder : names[1] || names[0],
+    );
+    traceEncoder = el("trace-series").value;
+    const tracePoint = selected.find((p) => p.encoder === traceEncoder);
+    el("trace-series").onchange = () => {
+        traceEncoder = el("trace-series").value;
+        syncUrl();
+        showDetail(selected.find((p) => p.encoder === traceEncoder)).catch(
+            report,
+        );
+    };
     for (const p of series
         .flat()
         .sort(
@@ -188,47 +384,59 @@ function render() {
                 a.target_mbps - b.target_mbps ||
                 a.encoder.localeCompare(b.encoder),
         )) {
-        const button = document.createElement("button");
-        button.textContent = "Inspect";
-        button.setAttribute("aria-label", "Inspect " + p.id);
-        button.onclick = () => showDetail(p).catch(report);
+        const btn = node("button", "Inspect");
+        btn.setAttribute("aria-label", "Inspect " + p.id);
+        btn.onclick = () => selectPoint(p);
         el("points").append(
             row([
-                p.encoder,
+                encoderName(p.encoder),
                 String(p.target_mbps),
                 fmt(rate(p)),
                 fmt(fps(p), 1),
                 fmt(p.metrics.psnr_y),
                 fmt(p.metrics.ssim_all, 4),
                 fmt(p.metrics.vmaf_v1),
-                button,
+                btn,
             ]),
         );
     }
-    for (const k of ["run", "scene", "codec", "anchor", "candidate"])
-        params.set(k, el(k).value);
-    history.replaceState(null, "", "?" + params);
+    el("row-count").textContent = series.flat().length + " points";
+    if (tracePoint) showDetail(tracePoint).catch(report);
+    syncUrl();
 }
-async function showDetail(p) {
-    const token = ++selectionVersion,
-        url = "./runs/" + run.id + "/traces/" + p.id + ".json.gz";
+async function loadTrace(url) {
     const res = await fetch(url);
     if (!res.ok) throw Error("Could not load frame trace");
-    const data = new Uint8Array(await res.arrayBuffer());
-    const blob = new Blob([data]);
-    const decoded =
+    const data = new Uint8Array(await res.arrayBuffer()),
+        blob = new Blob([data]);
+    const response =
         data[0] === 31
             ? new Response(
                   blob.stream().pipeThrough(new DecompressionStream("gzip")),
               )
             : new Response(blob);
-    const trace = await decoded.json();
+    return response.json();
+}
+async function showDetail(p) {
+    const token = ++selectionVersion,
+        url = "./runs/" + run.id + "/traces/" + p.id + ".json.gz";
+    el("window").textContent = "Loading frame scores…";
+    el("trace").removeAttribute("href");
+    if (!traceCache.has(url))
+        traceCache.set(
+            url,
+            loadTrace(url).catch((error) => {
+                traceCache.delete(url);
+                throw error;
+            }),
+        );
+    const trace = await traceCache.get(url);
     if (token !== selectionVersion) return;
     detail = trace;
     activePoint = p;
     el("detail").hidden = false;
     el("point-title").textContent =
-        p.encoder + " · " + p.target_mbps + " Mbps target";
+        "Point details · " + fmt(rate(p)) + " Mbps achieved";
     el("trace").href = url;
     el("settings").textContent = JSON.stringify(
         {
@@ -240,9 +448,12 @@ async function showDetail(p) {
         null,
         2,
     );
-    metricSelector(el("timeline-metric"), "vmaf_v1", drawTimeline);
+    metricSelector(el("timeline-metric"), traceMetric, () => {
+        traceMetric = el("timeline-metric").value;
+        syncUrl();
+        drawTimeline();
+    });
     drawTimeline();
-    el("detail").scrollIntoView({ block: "nearest" });
 }
 function drawTimeline() {
     timeline?.destroy();
@@ -274,7 +485,26 @@ function drawTimeline() {
                 },
             ],
         },
-        options: opts("Presentation time (s)"),
+        options: opts("Playback time (s)"),
+        plugins: [
+            {
+                id: "worstWindow",
+                beforeDatasetsDraw(chart) {
+                    const { ctx, chartArea, scales } = chart;
+                    const x = scales.x.getPixelForValue(
+                        w.start / run.suite.fps,
+                    );
+                    const end = scales.x.getPixelForValue(
+                        Math.min(run.suite.frames - 1, w.start + w.frames) /
+                            run.suite.fps,
+                    );
+                    ctx.save();
+                    ctx.fillStyle = "rgba(229,180,103,0.13)";
+                    ctx.fillRect(x, chartArea.top, end - x, chartArea.height);
+                    ctx.restore();
+                },
+            },
+        ],
     });
 }
 function gpuName(host) {
@@ -296,12 +526,14 @@ async function loadRun() {
     [run, bd] = loaded;
     choices(
         el("scene"),
-        pairs(Object.keys(run.references)),
+        Object.keys(run.references).map((k) => [k, scenes[k]?.[0] || k]),
         params.get("scene") || "mandelbrot",
     );
     choices(
         el("codec"),
-        pairs([...new Set(Object.values(run.encoders).map((r) => r.codec))]),
+        [...new Set(Object.values(run.encoders).map((r) => r.codec))].map(
+            (k) => [k, codecNames[k] || k],
+        ),
         params.get("codec") || "h264",
     );
     settings();
@@ -322,13 +554,33 @@ async function loadRun() {
         run.points.length +
         " measured points · " +
         [run.host.cpu, gpuName(run.host)].filter(Boolean).join(" · ");
+    el("profile").textContent =
+        run.profile === "pilot" ? "Pilot run" : "Full run";
+    el("specs").replaceChildren(
+        ...[
+            run.suite.width + " × " + run.suite.height,
+            run.suite.fps + " FPS",
+            run.suite.frames + " frames",
+        ].map((t) => node("span", t)),
+    );
+    el("machine-cpu").textContent = run.host.cpu;
+    el("machine-gpu").textContent =
+        gpuName(run.host) || run.host.graphics || "Device unspecified";
+    el("loading").hidden = true;
     el("bench").hidden = false;
     render();
 }
 function report(e) {
+    el("loading").hidden = false;
+    el("loading").textContent = e.message;
     el("status").textContent = e.message;
 }
 async function main() {
+    const compact = matchMedia("(max-width:850px)");
+    el("filters").open = !compact.matches;
+    compact.addEventListener("change", (e) => {
+        el("filters").open = !e.matches;
+    });
     const catalog = await get("./catalog.json");
     if (catalog.length) {
         choices(
@@ -336,14 +588,18 @@ async function main() {
             catalog.map((r) => [
                 r.id,
                 (r.profile === "pilot" ? "Pilot · " : "") +
-                    r.cpu +
+                    r.id.slice(0, 4) +
+                    "-" +
+                    r.id.slice(4, 6) +
+                    "-" +
+                    r.id.slice(6, 8) +
                     " · " +
-                    r.id.slice(0, 8),
+                    r.cpu,
             ]),
             params.get("run"),
         );
         await loadRun();
-    } else el("status").textContent = "The first measured run is pending.";
+    } else el("loading").textContent = "The first measured run is pending.";
     el("run").onchange = () => loadRun().catch(report);
     el("codec").onchange = () => {
         params.delete("anchor");
@@ -361,6 +617,45 @@ async function main() {
     if (res.ok) {
         const d = await res.json();
         el("controls").hidden = false;
+        const controlKeys = {
+            vmaf_v1: "VMAF v1",
+            ssim_all: "SSIM · all",
+            psnr_u: "PSNR · Cb",
+            cambi: "Added banding",
+            vmaf_neg: "VMAF NEG",
+            jod: "ColorVideoVDP · JOD",
+        };
+        choices(el("control-metric"), Object.entries(controlKeys), "vmaf_v1");
+        function drawControls() {
+            const key = el("control-metric").value;
+            const vals = Object.entries(d.measurements).map(
+                ([name, scores]) => [
+                    name,
+                    key === "jod"
+                        ? d.colorvideovdp?.scores?.[name]
+                        : scores[key],
+                ],
+            );
+            const upper =
+                { ssim_all: 1, vmaf_neg: 100, vmaf_v1: 100, jod: 10 }[key] ||
+                Math.max(
+                    1,
+                    ...vals.map(([, v]) => (Number.isFinite(v) ? v : 0)),
+                );
+            el("control-plot").replaceChildren(
+                ...vals.map(([name, v]) =>
+                    bar(
+                        name,
+                        v === undefined
+                            ? "—"
+                            : fmt(v, key === "ssim_all" ? 4 : 2),
+                        Number.isFinite(v) ? v / upper : 0,
+                    ),
+                ),
+            );
+        }
+        el("control-metric").onchange = drawControls;
+        drawControls();
         for (const [name, c] of Object.entries(d.measurements))
             el("control-rows").append(
                 row([

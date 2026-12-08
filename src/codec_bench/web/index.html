@@ -3,125 +3,241 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Codec Bench · Encoder comparisons</title>
+        <meta name="theme-color" content="#0e1115" />
+        <title>Codec Bench · Encoder explorer</title>
+        <link
+            rel="preload"
+            href="./fonts/geist-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
         <link rel="stylesheet" href="./style.css" />
         <script defer src="./chart.js"></script>
         <script defer src="./app.js"></script>
     </head>
     <body>
-        <header>
-            <div class="wrap mast">
+        <a class="skip" href="#quality">Skip to quality curves</a>
+        <header class="mast">
+            <div class="wrap mast-inner">
                 <a class="brand" href="./"
-                    ><span aria-hidden="true">▥</span> Codec Bench</a
+                    ><span class="mark" aria-hidden="true"
+                        ><i></i><i></i><i></i></span
+                    >Codec Bench</a
                 >
-                <nav>
-                    <a
-                        href="https://github.com/Napolitain/codec-bench#benchmark-protocol"
-                        >Methodology</a
-                    ><a href="https://github.com/Napolitain/codec-bench"
+                <nav aria-label="Primary">
+                    <a class="current" href="#quality">Explorer</a
+                    ><a href="#controls">Distortion controls</a
+                    ><a
+                        class="external"
+                        href="https://github.com/Napolitain/codec-bench"
                         >GitHub ↗</a
                     >
                 </nav>
             </div>
         </header>
         <main class="wrap">
-            <h1>Encoder comparisons</h1>
-            <p id="status" role="status">Loading measurements…</p>
+            <p id="loading" role="status">Loading measurements…</p>
             <div id="bench" hidden>
-                <section class="setup" aria-label="Comparison settings">
-                    <img id="still" alt="" />
-                    <div class="fields">
-                        <label>Measured run<select id="run"></select></label
-                        ><label>Scene<select id="scene"></select></label>
-                        <label>Codec<select id="codec"></select></label
-                        ><label
-                            >Software baseline<select id="anchor"></select
-                        ></label>
-                        <label
-                            >Compare with<select id="candidate"></select
-                        ></label>
+                <section class="hero" aria-labelledby="scene-title">
+                    <a
+                        id="preview-link"
+                        class="hero-art"
+                        target="_blank"
+                        rel="noopener"
+                        ><img id="still" alt="" /><span
+                            >Reference frame 120 ↗</span
+                        ></a
+                    >
+                    <div class="hero-text">
+                        <div class="eyebrow">
+                            <span class="live-dot"></span
+                            ><span id="profile"></span
+                            ><span class="slash">/</span> Reference scene
+                        </div>
+                        <h1 id="scene-title">Encoder explorer</h1>
+                        <p id="scene-description"></p>
+                        <div class="specs" id="specs"></div>
                     </div>
                 </section>
-                <div class="section-head">
-                    <h2>Quality at achieved bitrate</h2>
-                    <div class="legend">
-                        <span id="legend-a"></span><span id="legend-b"></span>
+                <div class="workspace">
+                    <aside>
+                        <details id="filters" open>
+                            <summary>Comparison settings</summary>
+                            <div class="filter-fields">
+                                <label
+                                    >Measured run<select id="run"></select
+                                ></label>
+                                <label
+                                    >Source scene<select id="scene"></select
+                                ></label>
+                                <label
+                                    >Video codec<select id="codec"></select
+                                ></label>
+                                <div class="filter-rule"></div>
+                                <label class="series-label a"
+                                    >Baseline<select id="anchor"></select
+                                ></label>
+                                <label class="series-label b"
+                                    >Compare with<select id="candidate"></select
+                                ></label>
+                            </div>
+                        </details>
+                        <section class="machine">
+                            <h2>Test machine</h2>
+                            <dl>
+                                <dt>CPU</dt>
+                                <dd id="machine-cpu"></dd>
+                                <dt>GPU</dt>
+                                <dd id="machine-gpu"></dd>
+                            </dl>
+                            <a
+                                href="https://github.com/Napolitain/codec-bench#benchmark-protocol"
+                                >Read methodology ↗</a
+                            >
+                        </section>
+                    </aside>
+                    <div class="content" id="quality">
+                        <div class="section-head">
+                            <h2>Quality curves</h2>
+                            <div class="legend">
+                                <span id="legend-a"></span
+                                ><span id="legend-b"></span>
+                            </div>
+                        </div>
+                        <div class="target">
+                            <span>Target bitrate</span>
+                            <div
+                                id="rates"
+                                role="group"
+                                aria-label="Target bitrate in Mbps"
+                            ></div>
+                            <span>Mbps</span>
+                        </div>
+                        <div
+                            id="chart-switch"
+                            aria-label="Visible quality plot"
+                            role="group"
+                        ></div>
+                        <div id="charts" class="charts"></div>
+                        <div class="analysis-grid">
+                            <section class="card speed-card">
+                                <div class="card-head">
+                                    <h2>Encoding speed</h2>
+                                    <span class="unit">FPS</span>
+                                </div>
+                                <p class="sub" id="speed-rate"></p>
+                                <div id="speed-bars"></div>
+                                <p class="fine">
+                                    Median of three timed encodes.
+                                </p>
+                            </section>
+                            <section id="detail" class="card">
+                                <div class="card-head">
+                                    <h2>Frame inspector</h2>
+                                    <a id="trace">Trace ↓</a>
+                                </div>
+                                <div class="trace-options">
+                                    <label
+                                        >Encoder<select
+                                            id="trace-series"
+                                        ></select></label
+                                    ><label
+                                        >Metric<select
+                                            id="timeline-metric"
+                                        ></select
+                                    ></label>
+                                </div>
+                                <div class="timeline">
+                                    <canvas
+                                        id="timeline"
+                                        role="img"
+                                        aria-label="Per-frame quality over playback time"
+                                    ></canvas>
+                                </div>
+                                <p id="window" class="fine" role="status"></p>
+                                <details class="minor">
+                                    <summary id="point-title">
+                                        Point details
+                                    </summary>
+                                    <pre id="settings"></pre>
+                                </details>
+                            </section>
+                        </div>
+                        <section class="data-block">
+                            <details id="measurements">
+                                <summary>
+                                    Exact measurements
+                                    <span id="row-count"></span>
+                                </summary>
+                                <div class="scroll">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Encoder</th>
+                                                <th>Target Mbps</th>
+                                                <th>Achieved Mbps</th>
+                                                <th>Median FPS</th>
+                                                <th>PSNR Y · dB</th>
+                                                <th>SSIM · all</th>
+                                                <th>VMAF v1</th>
+                                                <th>Frames</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="points"></tbody>
+                                    </table>
+                                </div>
+                            </details>
+                            <a id="raw">Run JSON ↓</a>
+                        </section>
+                        <details class="data-block hardware">
+                            <summary>
+                                Hardware, tools and encoder probes
+                            </summary>
+                            <pre id="host"></pre>
+                        </details>
                     </div>
                 </div>
-                <div id="charts" class="charts"></div>
-                <div class="section-head">
-                    <h2>Measured points</h2>
-                    <a id="raw">Run JSON ↓</a>
-                </div>
-                <div class="scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Encoder</th>
-                                <th>Target Mbps</th>
-                                <th>Achieved Mbps</th>
-                                <th>Median FPS</th>
-                                <th>PSNR Y · dB</th>
-                                <th>SSIM · all</th>
-                                <th>VMAF v1</th>
-                                <th>Frames</th>
-                            </tr>
-                        </thead>
-                        <tbody id="points"></tbody>
-                    </table>
-                </div>
-                <section id="detail" hidden>
-                    <div class="section-head">
-                        <h2 id="point-title">Frame scores</h2>
-                        <a id="trace">Trace JSON.gz ↓</a>
-                    </div>
-                    <div class="tools">
-                        <label
-                            >Timeline metric<select
-                                id="timeline-metric"
-                            ></select
-                        ></label>
-                        <p id="window"></p>
-                    </div>
-                    <div class="timeline">
-                        <canvas
-                            id="timeline"
-                            aria-label="Frame score timeline"
-                        ></canvas>
-                    </div>
-                    <details>
-                        <summary>Settings and all metrics</summary>
-                        <pre id="settings"></pre>
-                    </details>
-                </section>
-                <details>
-                    <summary>Hardware, tools and encoder probes</summary>
-                    <pre id="host"></pre>
-                </details>
             </div>
-            <section id="controls" hidden>
-                <h2>Known distortions</h2>
-                <p>
-                    Measured on aligned source frames. The steady and
-                    alternating chroma shifts have the same squared error.
-                </p>
-                <div class="scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Control</th>
-                                <th>PSNR Cb · dB</th>
-                                <th>SSIM · all</th>
-                                <th>VMAF NEG</th>
-                                <th>VMAF v1</th>
-                                <th>Added banding</th>
-                                <th>ColorVideoVDP · JOD</th>
-                            </tr>
-                        </thead>
-                        <tbody id="control-rows"></tbody>
-                    </table>
+            <section id="controls" class="controls" hidden>
+                <div class="section-head">
+                    <h2>Distortion controls</h2>
+                    <label
+                        >Control metric<select id="control-metric"></select
+                    ></label>
                 </div>
+                <p class="sub">
+                    Five known distortions on the same lossless source. Steady
+                    and alternating chroma shifts have equal squared error.
+                </p>
+                <div id="control-plot" class="control-plot"></div>
+                <details class="minor">
+                    <summary>Exact control measurements</summary>
+                    <div class="scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Control</th>
+                                    <th>PSNR Cb · dB</th>
+                                    <th>SSIM · all</th>
+                                    <th>VMAF NEG</th>
+                                    <th>VMAF v1</th>
+                                    <th>Added banding</th>
+                                    <th>ColorVideoVDP · JOD</th>
+                                </tr>
+                            </thead>
+                            <tbody id="control-rows"></tbody>
+                        </table>
+                    </div>
+                </details>
             </section>
+            <footer>
+                <span id="status" role="status"></span
+                ><a
+                    href="https://github.com/Napolitain/codec-bench#reading-the-metrics"
+                    >Metric definitions ↗</a
+                >
+            </footer>
         </main>
     </body>
 </html>
