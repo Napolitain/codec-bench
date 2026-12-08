@@ -34,8 +34,7 @@ invariants or expose weak assertions.
 Run focused checks while iterating. Before committing code, run the affected
 template's pre-commit and pre-push gates and the relevant build, including the
 release build when compilation, packaging or performance is affected. Review
-autofixes and rerun affected checks after the final edit. Run configured manual
-mutation checks when changing critical logic or assessing test quality.
+autofixes and rerun affected checks after the final edit. Reserve the manual mutation gate for final release acceptance.
 
 For documentation-only changes, verify commands and paths against the actual
 configuration, check formatting and links, and run hooks on the changed files.
@@ -134,8 +133,7 @@ in `.python-version`, `requires-python`, Ruff and the optional Nix shell. Retain
 `PTH`, `C4` and stable `FURB` lint families for pathlib, comprehension and idiomatic
 standard-library suggestions; preview rules are not enabled.
 
-Run `prek run --hook-stage manual mutmut --all-files` for mutation testing when
-applicable. Use `tools/mutation.py` through the hook so survivors fail the check;
+Run `prek run --hook-stage manual mutmut --all-files` once at final release acceptance. Use `tools/mutation.py` through the hook so survivors fail the check;
 account for mutmut's decorated-function limitation when interpreting results.
 
 ## Template Performance Guidance
