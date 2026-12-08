@@ -46,7 +46,13 @@ The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordere
 
 NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak-constrained VBR, and VideoToolbox uses offline hardware encoding. AMD VAAPI uses a detected AMD render node and requests VBR. Each available recipe gets a real untimed probe. Each point then gets three sequential timed FFmpeg processes. Reported FPS is frame count divided by the median wall time, including startup, input reads, upload and muxing. The first timed output supplies the quality scores and packet-byte measurement. Source generation, decoding for scoring, and metric computation occur outside the timer.
 
-Quality and achieved bitrate can vary between runs. At the 1 Mbps Mandelbrot target, two independent SVT-AV1 preset 6 encodes on the same host produced 1,511,117 and 1,432,025 video payload bytes. Their VMAF v1 scores were 83.11 and 82.50. Each plotted point describes its scored output. [Repeatability measurements](https://github.com/Napolitain/codec-bench/issues/8)
+### SVT-AV1 repeatability
+
+Each point in the explorer describes the first scored output. At the 1 Mbps Mandelbrot target, two independent SVT-AV1 preset 6 encodes on the same host produced 1,511,117 and 1,432,025 video payload bytes. Their VMAF v1 scores were 83.11 and 82.50. [Original paired measurements](https://github.com/Napolitain/codec-bench/issues/8#issuecomment-7508042919)
+
+In a follow-up on the same Core i7-14700K, five fresh encodes at the 8 Mbps target achieved **9.28–10.00 Mbps**. VMAF v1 ranged from **95.92 to 97.09**, luma PSNR from **39.00 to 41.14 dB**, and all-plane SSIM from **0.992707 to 0.993643**. Across all 15 outputs, scoring one more encode took a median of 15.85 seconds and its compressed trace occupied 11.5 KiB. The figure pairs each quality score with its own achieved bitrate. [Scatterplots](diagnostics/svt-av1-repeatability/quality.svg) · [Raw observations and toolchain](diagnostics/svt-av1-repeatability/study.json) · [Frame traces](diagnostics/svt-av1-repeatability/traces)
+
+To reproduce the follow-up study, run `uv run --locked python tools/repeatability.py .codec-bench/repeatability` in the benchmark environment. It starts five independent encodes at each of the 1, 3 and 8 Mbps targets, rotating target order between rounds. Each encode gets its own payload measurement, all 15 pooled metrics and a compressed 240-frame trace. Encoding and scoring are timed separately. Supply a new output directory for each study.
 
 ### Reading the metrics
 

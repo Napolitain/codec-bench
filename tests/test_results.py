@@ -10,6 +10,25 @@ import pytest
 from codec_bench import analysis, cli, encoders, metrics, results, runner, site, sources
 
 
+def test_published_svt_repetitions_match_their_frame_evidence():
+    folder = Path(__file__).resolve().parents[1] / "diagnostics/svt-av1-repeatability"
+    study = json.loads((folder / "study.json").read_text(encoding="utf-8"))
+    observations = study["observations"]
+    assert study["complete"] and study["suite"] == asdict(sources.FULL)
+    assert study["reference_sha256"] == json.loads(sources.GOLDEN.read_text())["full"]["mandelbrot"]
+    assert len(observations) == 15
+    assert {(p["target_mbps"], p["repetition"]) for p in observations} == {
+        (rate, repeat) for rate in (1, 3, 8) for repeat in range(1, 6)
+    }
+    duration = study["suite"]["frames"] / study["suite"]["fps"]
+    for point in observations:
+        trace = folder / "traces" / f"{point['target_mbps']}M-repeat-{point['repetition']}.json.gz"
+        assert point["trace_bytes"] == trace.stat().st_size
+        assert point["trace_sha256"] == runner.digest(trace)
+        assert point["achieved_mbps"] == pytest.approx(point["bytes"] * 8 / duration / 1e6)
+        results.check_detail(results.read_detail(trace), study["suite"]["frames"], point["metrics"])
+
+
 @pytest.fixture
 def bundle(tmp_path, request):
     encoder = getattr(request, "param", "libx264-medium")

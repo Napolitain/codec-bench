@@ -1,0 +1,581 @@
+{
+    "protocol": "sdr1080-v3",
+    "started_utc": "2026-12-08T07:21:36.915090+00:00",
+    "suite": {
+        "width": 1920,
+        "height": 1080,
+        "frames": 240,
+        "fps": 30
+    },
+    "scene": "mandelbrot",
+    "seed": 701,
+    "reference_sha256": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234",
+    "host": {
+        "os": "Linux",
+        "release": "7.3.7",
+        "arch": "x86_64",
+        "cpu": "Intel(R) Core(TM) i7-14700K",
+        "graphics": "01:00.0 VGA compatible controller [0300]: NVIDIA Corporation AD104 [GeForce RTX 4070 SUPER] [10de:2783] (rev a1)",
+        "nvidia": "0, NVIDIA GeForce RTX 4070 SUPER, 620.73.04"
+    },
+    "tools": {
+        "ffmpeg": {
+            "version": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+            "binary_sha256": "50bb8df13fbf141351dc7a72942c4cfc8f8c735f0f24daaf2db5089099391511",
+            "build": [
+                "built with gcc 16.2.0 (GCC)",
+                "configuration: --disable-static --prefix=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2 --target_os=linux --arch=x86_64 --pkg-config=pkg-config --enable-gpl --enable-version3 --disable-nonfree --disable-static --enable-shared --enable-pic --disable-thumb --disable-small --enable-runtime-cpudetect --enable-gray --enable-swscale-alpha --enable-hardcoded-tables --enable-safe-bitstream-reader --enable-pthreads --disable-w32threads --disable-os2threads --enable-network --enable-pixelutils --datadir=/nix/store/2bqm0dakz5qn2dsrysvhqsf237lql9l8-ffmpeg-full-9.0.2-data/share/ffmpeg --enable-ffmpeg --enable-ffplay --enable-ffprobe --bindir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-bin/bin --enable-avcodec --enable-avdevice --enable-avfilter --enable-avformat --enable-avutil --enable-swresample --enable-swscale --libdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-lib/lib --incdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-dev/include --enable-doc --enable-htmlpages --enable-manpages --mandir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-man/share/man --enable-podpages --enable-txtpages --docdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-doc/share/doc/ffmpeg --enable-alsa --enable-amf --enable-libaom --enable-libaribb24 --enable-libaribcaption --enable-libass --enable-avisynth --enable-libbluray --enable-libbs2b --enable-bzlib --enable-libcaca --enable-cairo --enable-libcdio --enable-chromaprint --enable-libcodec2 --enable-cuda --enable-cuda-llvm --disable-cuda-nvcc --enable-cuvid --enable-libdav1d --enable-libdavs2 --enable-libdc1394 --enable-libdrm --enable-libdvdnav --enable-libdvdread --disable-libfdk-aac --enable-ffnvcodec --enable-libflite --enable-fontconfig --enable-libfontconfig --enable-libfreetype --enable-frei0r --enable-libfribidi --enable-libgme --enable-gmp --enable-gnutls --enable-libgsm --enable-libharfbuzz --enable-iconv --enable-libilbc --enable-libjack --enable-libjxl --enable-libkvazaar --enable-ladspa --enable-liblc3 --enable-liblcevc-dec --enable-lcms2 --enable-lzma --disable-metal --disable-libmfx --enable-libmodplug --enable-libmp3lame --disable-libmpeghdec --enable-libmysofa --disable-libnpp --enable-nvdec --enable-nvenc --enable-openal --enable-liboapv --enable-opencl --enable-libopencolorio --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-opengl --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-libplacebo --enable-libpulse --enable-libqrencode --enable-libquirc --enable-librav1e --enable-librist --disable-librtmp --enable-librubberband --enable-libsmbclient --enable-sdl2 --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libssh --enable-librsvg --enable-libsvtav1 --disable-libtensorflow --enable-libtheora --enable-libtwolame --enable-libuavs3d --enable-libv4l2 --enable-v4l2-m2m --enable-vaapi --enable-vdpau --enable-libvpl --enable-libvidstab --enable-libvmaf --enable-libvo-amrwbenc --enable-libvorbis --enable-libvpx --enable-vulkan --enable-libvvenc --enable-libwebp --enable-whisper --enable-libx264 --enable-libx265 --enable-libxavs --enable-libxavs2 --enable-libxcb --enable-libxcb-shape --enable-libxcb-shm --enable-libxcb-xfixes --enable-libxevd --enable-libxeve --enable-xlib --enable-libxml2 --enable-libxvid --enable-libzimg --enable-zlib --enable-libzmq --enable-libzvbi --disable-debug --enable-optimizations --disable-extra-warnings --disable-stripping --nvcc=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-clang-21.1.8/bin/clang",
+                "libavutil      61.  1.102 / 61.  1.102",
+                "libavcodec     63.  1.102 / 63.  1.102",
+                "libavformat    63.  1.102 / 63.  1.102",
+                "libavdevice    63.  1.102 / 63.  1.102",
+                "libavfilter    12.  1.102 / 12.  1.102",
+                "libswscale     10.  1.102 / 10.  1.102",
+                "libswresample   7.  1.102 /  7.  1.102",
+                "",
+                "Exiting with exit code 0"
+            ]
+        },
+        "ffprobe": {
+            "version": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers",
+            "binary_sha256": "38d74b7463ab7abfe466dc8de2918abf88a7f5ed58c8d4552b53d806454ea570"
+        },
+        "vmaf": {
+            "version": "3.2.0",
+            "binary_sha256": "96dfec255abcd5c2d10fd29adae43541a3fdadac1f3147f4260947366225e15c"
+        },
+        "models": {
+            "vmaf_v0.6.1neg.json": "1fcda193aaa2a3136471b7516b3c5dc344546c05fcde2d58609f8c60a2387392",
+            "vmaf_v1.0.16_3d0h.json": "e4cf8c147e1368b35497d772920bc92f98c1ad7853c1033d8a836947f427140e"
+        }
+    },
+    "encoder": {
+        "codec": "av1",
+        "name": "libsvtav1",
+        "preset": "6",
+        "options": [
+            "-preset",
+            "6"
+        ],
+        "device": []
+    },
+    "targets_mbps": [
+        1,
+        3,
+        8
+    ],
+    "repetitions_per_target": 5,
+    "complete": true,
+    "observations": [
+        {
+            "id": "1M-repeat-1",
+            "repetition": 1,
+            "target_mbps": 1,
+            "bytes": 1476194,
+            "achieved_mbps": 1.476194,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 10.108949932000542,
+            "score_seconds": 15.623364447999847,
+            "metrics": {
+                "vmaf_neg": 73.72981,
+                "vmaf_v1": 83.053994,
+                "ms_ssim": 0.994571,
+                "cambi": 0.080131,
+                "psnr_y": 31.230738,
+                "psnr_u": 36.069871,
+                "psnr_v": 37.222794,
+                "psnr_all": 32.403776,
+                "ssim_y": 0.981152,
+                "ssim_u": 0.975573,
+                "ssim_v": 0.978415,
+                "ssim_all": 0.979766,
+                "xpsnr_y": 34.2555,
+                "xpsnr_u": 38.0129,
+                "xpsnr_v": 40.1327
+            },
+            "trace_sha256": "b88d2fd636a1b024d384671b5dd8a5f6dbf6a3fad3a3f3e1ac6e9b98d4adab1f",
+            "trace_bytes": 11863
+        },
+        {
+            "id": "3M-repeat-1",
+            "repetition": 1,
+            "target_mbps": 3,
+            "bytes": 3828674,
+            "achieved_mbps": 3.828674,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 6.019008324999959,
+            "score_seconds": 15.923388818000603,
+            "metrics": {
+                "vmaf_neg": 84.383086,
+                "vmaf_v1": 90.336804,
+                "ms_ssim": 0.997011,
+                "cambi": 0.04593,
+                "psnr_y": 34.424083,
+                "psnr_u": 37.115906,
+                "psnr_v": 38.216323,
+                "psnr_all": 35.254581,
+                "ssim_y": 0.988655,
+                "ssim_u": 0.980716,
+                "ssim_v": 0.982845,
+                "ssim_all": 0.986364,
+                "xpsnr_y": 37.3354,
+                "xpsnr_u": 39.3546,
+                "xpsnr_v": 41.2924
+            },
+            "trace_sha256": "a1fbb138bec209388a119264c7b7ccf70418e4de725b7010a959288a51847a37",
+            "trace_bytes": 11844
+        },
+        {
+            "id": "8M-repeat-1",
+            "repetition": 1,
+            "target_mbps": 8,
+            "bytes": 9409759,
+            "achieved_mbps": 9.409759,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.869264674000078,
+            "score_seconds": 16.14947448699968,
+            "metrics": {
+                "vmaf_neg": 92.862937,
+                "vmaf_v1": 96.212065,
+                "ms_ssim": 0.998733,
+                "cambi": 0.0178,
+                "psnr_y": 39.480567,
+                "psnr_u": 39.955828,
+                "psnr_v": 41.072515,
+                "psnr_all": 39.788383,
+                "ssim_y": 0.994321,
+                "ssim_u": 0.989532,
+                "ssim_v": 0.990758,
+                "ssim_all": 0.992929,
+                "xpsnr_y": 41.3405,
+                "xpsnr_u": 41.916,
+                "xpsnr_v": 44.0821
+            },
+            "trace_sha256": "5dfce0ac0bb794b28fc6f31d9076e93b9587388b2295e0614b48bb6df48e0ff3",
+            "trace_bytes": 11462
+        },
+        {
+            "id": "3M-repeat-2",
+            "repetition": 2,
+            "target_mbps": 3,
+            "bytes": 3892480,
+            "achieved_mbps": 3.89248,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 6.005491996998899,
+            "score_seconds": 15.932121458001347,
+            "metrics": {
+                "vmaf_neg": 83.50349,
+                "vmaf_v1": 89.768621,
+                "ms_ssim": 0.996868,
+                "cambi": 0.039797,
+                "psnr_y": 34.092033,
+                "psnr_u": 37.162689,
+                "psnr_v": 38.25172,
+                "psnr_all": 34.992166,
+                "ssim_y": 0.98836,
+                "ssim_u": 0.981038,
+                "ssim_v": 0.983146,
+                "ssim_all": 0.986271,
+                "xpsnr_y": 37.1022,
+                "xpsnr_u": 39.378,
+                "xpsnr_v": 41.3856
+            },
+            "trace_sha256": "cb0d9ade70977915ad79f9d105c0f2f07cfc12213ef5293a671013a4252ab805",
+            "trace_bytes": 11771
+        },
+        {
+            "id": "8M-repeat-2",
+            "repetition": 2,
+            "target_mbps": 8,
+            "bytes": 9999258,
+            "achieved_mbps": 9.999258,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.825662870000087,
+            "score_seconds": 16.08072807999997,
+            "metrics": {
+                "vmaf_neg": 94.180822,
+                "vmaf_v1": 97.089838,
+                "ms_ssim": 0.998968,
+                "cambi": 0.018404,
+                "psnr_y": 41.144981,
+                "psnr_u": 40.39849,
+                "psnr_v": 41.558492,
+                "psnr_all": 41.075531,
+                "ssim_y": 0.995015,
+                "ssim_u": 0.990281,
+                "ssim_v": 0.991448,
+                "ssim_all": 0.993631,
+                "xpsnr_y": 42.2169,
+                "xpsnr_u": 42.2273,
+                "xpsnr_v": 44.415
+            },
+            "trace_sha256": "1076baa1d2c5ab4945189b68cd6669e1fb81901f2eba3aae2d84d6a928f6b106",
+            "trace_bytes": 11300
+        },
+        {
+            "id": "1M-repeat-2",
+            "repetition": 2,
+            "target_mbps": 1,
+            "bytes": 1416955,
+            "achieved_mbps": 1.416955,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 8.171888502998627,
+            "score_seconds": 15.708501356999477,
+            "metrics": {
+                "vmaf_neg": 72.896223,
+                "vmaf_v1": 82.465101,
+                "ms_ssim": 0.994365,
+                "cambi": 0.07142,
+                "psnr_y": 31.04771,
+                "psnr_u": 35.999943,
+                "psnr_v": 37.182306,
+                "psnr_all": 32.236482,
+                "ssim_y": 0.980565,
+                "ssim_u": 0.975344,
+                "ssim_v": 0.978302,
+                "ssim_all": 0.979317,
+                "xpsnr_y": 34.1066,
+                "xpsnr_u": 37.8709,
+                "xpsnr_v": 40.1972
+            },
+            "trace_sha256": "7c6ed70d53d7e8d9225553d38e9751fd9bc7698c29069695a48265c4bb455b6f",
+            "trace_bytes": 11870
+        },
+        {
+            "id": "8M-repeat-3",
+            "repetition": 3,
+            "target_mbps": 8,
+            "bytes": 9499839,
+            "achieved_mbps": 9.499839,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.981645966001452,
+            "score_seconds": 15.974049033000483,
+            "metrics": {
+                "vmaf_neg": 93.628326,
+                "vmaf_v1": 96.706452,
+                "ms_ssim": 0.998882,
+                "cambi": 0.019595,
+                "psnr_y": 40.54414,
+                "psnr_u": 40.166562,
+                "psnr_v": 41.300382,
+                "psnr_all": 40.59436,
+                "ssim_y": 0.994711,
+                "ssim_u": 0.989858,
+                "ssim_v": 0.991049,
+                "ssim_all": 0.993292,
+                "xpsnr_y": 41.8199,
+                "xpsnr_u": 42.0334,
+                "xpsnr_v": 44.2088
+            },
+            "trace_sha256": "cfd12960682076b3ed143a762cdfdf272697c792ed3ccbc65e49e21fd897f202",
+            "trace_bytes": 11356
+        },
+        {
+            "id": "1M-repeat-3",
+            "repetition": 3,
+            "target_mbps": 1,
+            "bytes": 1527139,
+            "achieved_mbps": 1.527139,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 6.520201177998388,
+            "score_seconds": 15.672645369999373,
+            "metrics": {
+                "vmaf_neg": 74.156499,
+                "vmaf_v1": 83.329918,
+                "ms_ssim": 0.994636,
+                "cambi": 0.067779,
+                "psnr_y": 31.303472,
+                "psnr_u": 36.048052,
+                "psnr_v": 37.215574,
+                "psnr_all": 32.465242,
+                "ssim_y": 0.98125,
+                "ssim_u": 0.975569,
+                "ssim_v": 0.978442,
+                "ssim_all": 0.979835,
+                "xpsnr_y": 34.351,
+                "xpsnr_u": 38.1343,
+                "xpsnr_v": 40.2426
+            },
+            "trace_sha256": "896f43e3d96aac97120ad137d8fdc5b64b01fd5672a06a149beb1a6fedbf3642",
+            "trace_bytes": 11851
+        },
+        {
+            "id": "3M-repeat-3",
+            "repetition": 3,
+            "target_mbps": 3,
+            "bytes": 4026727,
+            "achieved_mbps": 4.026727,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.985516127000665,
+            "score_seconds": 15.85016628899939,
+            "metrics": {
+                "vmaf_neg": 84.747187,
+                "vmaf_v1": 90.625438,
+                "ms_ssim": 0.997132,
+                "cambi": 0.041276,
+                "psnr_y": 34.646583,
+                "psnr_u": 37.218727,
+                "psnr_v": 38.311976,
+                "psnr_all": 35.453127,
+                "ssim_y": 0.98907,
+                "ssim_u": 0.981284,
+                "ssim_v": 0.983361,
+                "ssim_all": 0.986821,
+                "xpsnr_y": 37.459,
+                "xpsnr_u": 39.4308,
+                "xpsnr_v": 41.4275
+            },
+            "trace_sha256": "cb5e27b7e34d5294be8c9ddb18bbf5ecd01c8582393e810d0d98045479d9a807",
+            "trace_bytes": 11748
+        },
+        {
+            "id": "1M-repeat-4",
+            "repetition": 4,
+            "target_mbps": 1,
+            "bytes": 1422184,
+            "achieved_mbps": 1.422184,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 9.809613987001285,
+            "score_seconds": 15.651677338000809,
+            "metrics": {
+                "vmaf_neg": 72.919664,
+                "vmaf_v1": 82.448084,
+                "ms_ssim": 0.994382,
+                "cambi": 0.142613,
+                "psnr_y": 31.057813,
+                "psnr_u": 36.028589,
+                "psnr_v": 37.194381,
+                "psnr_all": 32.247987,
+                "ssim_y": 0.98064,
+                "ssim_u": 0.975359,
+                "ssim_v": 0.978303,
+                "ssim_all": 0.97937,
+                "xpsnr_y": 34.1162,
+                "xpsnr_u": 37.9838,
+                "xpsnr_v": 40.2485
+            },
+            "trace_sha256": "522a511ba071f9cfa8b39273f35e98f2385a504a230bad40d6b07dd9c38012f6",
+            "trace_bytes": 11858
+        },
+        {
+            "id": "3M-repeat-4",
+            "repetition": 4,
+            "target_mbps": 3,
+            "bytes": 3919115,
+            "achieved_mbps": 3.919115,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.987579179998647,
+            "score_seconds": 15.810719225000867,
+            "metrics": {
+                "vmaf_neg": 84.569626,
+                "vmaf_v1": 90.479512,
+                "ms_ssim": 0.997065,
+                "cambi": 0.039201,
+                "psnr_y": 34.513149,
+                "psnr_u": 37.180232,
+                "psnr_v": 38.282983,
+                "psnr_all": 35.339063,
+                "ssim_y": 0.988836,
+                "ssim_u": 0.980993,
+                "ssim_v": 0.983095,
+                "ssim_all": 0.986572,
+                "xpsnr_y": 37.4078,
+                "xpsnr_u": 39.3986,
+                "xpsnr_v": 41.3994
+            },
+            "trace_sha256": "d1bd158f3c711383f95734e683f6939cc7007693ca4f2c8a1b9c6f20cb17e916",
+            "trace_bytes": 11741
+        },
+        {
+            "id": "8M-repeat-4",
+            "repetition": 4,
+            "target_mbps": 8,
+            "bytes": 9283536,
+            "achieved_mbps": 9.283536,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.841969827000867,
+            "score_seconds": 16.145465577999857,
+            "metrics": {
+                "vmaf_neg": 92.410631,
+                "vmaf_v1": 95.920084,
+                "ms_ssim": 0.998649,
+                "cambi": 0.018567,
+                "psnr_y": 38.995308,
+                "psnr_u": 39.846156,
+                "psnr_v": 40.955495,
+                "psnr_all": 39.405809,
+                "ssim_y": 0.994087,
+                "ssim_u": 0.989327,
+                "ssim_v": 0.990566,
+                "ssim_all": 0.992707,
+                "xpsnr_y": 41.0937,
+                "xpsnr_u": 41.833,
+                "xpsnr_v": 43.987
+            },
+            "trace_sha256": "24835f701d0d8bb016ee6e0395752ec241c6305e588f62a328d677e83953744e",
+            "trace_bytes": 11510
+        },
+        {
+            "id": "3M-repeat-5",
+            "repetition": 5,
+            "target_mbps": 3,
+            "bytes": 3773860,
+            "achieved_mbps": 3.77386,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 6.060361037001712,
+            "score_seconds": 15.80582236599912,
+            "metrics": {
+                "vmaf_neg": 84.145373,
+                "vmaf_v1": 90.175162,
+                "ms_ssim": 0.996951,
+                "cambi": 0.047351,
+                "psnr_y": 34.309318,
+                "psnr_u": 37.073586,
+                "psnr_v": 38.188351,
+                "psnr_all": 35.154884,
+                "ssim_y": 0.988474,
+                "ssim_u": 0.980508,
+                "ssim_v": 0.982694,
+                "ssim_all": 0.986183,
+                "xpsnr_y": 37.2408,
+                "xpsnr_u": 39.3299,
+                "xpsnr_v": 41.3305
+            },
+            "trace_sha256": "2bea42aa0e1d739eafa407428215f1ba01d9a95c4c015b181d6d563d3141cc0e",
+            "trace_bytes": 11812
+        },
+        {
+            "id": "8M-repeat-5",
+            "repetition": 5,
+            "target_mbps": 8,
+            "bytes": 9932230,
+            "achieved_mbps": 9.93223,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 5.820785998999781,
+            "score_seconds": 16.05009740099922,
+            "metrics": {
+                "vmaf_neg": 94.17626,
+                "vmaf_v1": 97.083555,
+                "ms_ssim": 0.998964,
+                "cambi": 0.01803,
+                "psnr_y": 41.10381,
+                "psnr_u": 40.437281,
+                "psnr_v": 41.602399,
+                "psnr_all": 41.062447,
+                "ssim_y": 0.995009,
+                "ssim_u": 0.990325,
+                "ssim_v": 0.991501,
+                "ssim_all": 0.993643,
+                "xpsnr_y": 42.2268,
+                "xpsnr_u": 42.2368,
+                "xpsnr_v": 44.4462
+            },
+            "trace_sha256": "3a238f970c657f08e41bef7303009cf0d940b2d92f1bc9adb64b620d9f9c4e08",
+            "trace_bytes": 11325
+        },
+        {
+            "id": "1M-repeat-5",
+            "repetition": 5,
+            "target_mbps": 1,
+            "bytes": 1434573,
+            "achieved_mbps": 1.434573,
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "encode_seconds": 10.044430648000343,
+            "score_seconds": 15.681545012001152,
+            "metrics": {
+                "vmaf_neg": 73.09556,
+                "vmaf_v1": 82.542791,
+                "ms_ssim": 0.994429,
+                "cambi": 0.068817,
+                "psnr_y": 31.095157,
+                "psnr_u": 36.06736,
+                "psnr_v": 37.218377,
+                "psnr_all": 32.284717,
+                "ssim_y": 0.980803,
+                "ssim_u": 0.975569,
+                "ssim_v": 0.9784,
+                "ssim_all": 0.97953,
+                "xpsnr_y": 34.1462,
+                "xpsnr_u": 38.0128,
+                "xpsnr_v": 40.1066
+            },
+            "trace_sha256": "7d85e501c381a544ef95ff8e6ae240f6fdbcc28b1e1e7204dbc0957c5f2fedb5",
+            "trace_bytes": 11821
+        }
+    ]
+}
