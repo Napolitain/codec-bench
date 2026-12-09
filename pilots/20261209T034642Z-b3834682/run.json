@@ -11003,6 +11003,270 @@
             },
             "trace_sha256": "43340474b2d784926ae9ba66e670f3338b233a159b5e32b0a3e6e94a62f982cf",
             "measurement_source_run": "20261208T211850Z-572f1b86"
+        },
+        {
+            "id": "gradients_libsvtav1-2_1M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-2",
+            "target_mbps": 1,
+            "bytes": 244539,
+            "seconds": [
+                20.29222895798739,
+                20.478538291004952,
+                20.214788791985484
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.24792,
+                "vmaf_v1": 89.683482,
+                "ms_ssim": 0.99982,
+                "cambi": 0.005069,
+                "psnr_y": 61.112177,
+                "psnr_u": 62.201021,
+                "psnr_v": 61.460082,
+                "psnr_all": 61.333981,
+                "ssim_y": 0.999314,
+                "ssim_u": 0.99976,
+                "ssim_v": 0.999735,
+                "ssim_all": 0.999458,
+                "xpsnr_y": 50.7597,
+                "xpsnr_u": 54.6507,
+                "xpsnr_v": 54.1085
+            },
+            "stream_sha256": "8aff517a5c9eb41249296fb30a7e73bb15e60395c1b68c5fccaf1928d5e50930",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:41:23.250298-08:00",
+                "finished_local": "2026-12-08T20:42:50.082606-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "699ca14235c828a66fb21ca1dcd21f17230ae85c6bb3e71e9adc4fadbd763d03",
+            "measurement_source_run": "20261208T211850Z-572f1b86"
+        },
+        {
+            "id": "gradients_libsvtav1-2_2M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-2",
+            "target_mbps": 2,
+            "bytes": 398387,
+            "seconds": [
+                23.471709708013805,
+                23.690588709025178,
+                23.469103832991095
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.42613,
+                "vmaf_v1": 89.933286,
+                "ms_ssim": 0.999888,
+                "cambi": 0.004544,
+                "psnr_y": 62.8737,
+                "psnr_u": 64.590015,
+                "psnr_v": 63.857018,
+                "psnr_all": 63.274599,
+                "ssim_y": 0.999497,
+                "ssim_u": 0.999827,
+                "ssim_v": 0.999808,
+                "ssim_all": 0.999604,
+                "xpsnr_y": 52.1219,
+                "xpsnr_u": 56.4316,
+                "xpsnr_v": 55.9406
+            },
+            "stream_sha256": "7d656c8e0a6c5540fd651b8a15debc4fc75209f54437fd3abc8ca6d4c8747841",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:42:50.144091-08:00",
+                "finished_local": "2026-12-08T20:44:26.535045-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "cf14030cec8d57a6a067ad365207e4a5e4a658b7afe0df777f67f694e8a3b21b",
+            "measurement_source_run": "20261208T211850Z-572f1b86"
+        },
+        {
+            "id": "gradients_libsvtav1-2_3M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-2",
+            "target_mbps": 3,
+            "bytes": 635565,
+            "seconds": [
+                24.908255499991355,
+                25.228579208021984,
+                25.091180916992016
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.542732,
+                "vmaf_v1": 90.085412,
+                "ms_ssim": 0.999926,
+                "cambi": 0.007027,
+                "psnr_y": 64.356936,
+                "psnr_u": 65.910457,
+                "psnr_v": 65.225622,
+                "psnr_all": 64.720642,
+                "ssim_y": 0.999635,
+                "ssim_u": 0.999852,
+                "ssim_v": 0.999835,
+                "ssim_all": 0.999704,
+                "xpsnr_y": 53.3908,
+                "xpsnr_u": 57.2487,
+                "xpsnr_v": 56.8041
+            },
+            "stream_sha256": "a05e97b8aa33865876f580dde19759635f50c93221c9ac6eb70dbd8cd9da0e25",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:44:26.595848-08:00",
+                "finished_local": "2026-12-08T20:46:32.469152-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "add6fcd912d28c32cdaba248ac4d063d301833ae0fcaeead1974335311fad94d",
+            "measurement_source_run": "20261208T211850Z-572f1b86"
+        },
+        {
+            "id": "gradients_libsvtav1-2_5M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-2",
+            "target_mbps": 5,
+            "bytes": 764905,
+            "seconds": [
+                24.33450087500387,
+                25.25161120799021,
+                25.894559417007258
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.611284,
+                "vmaf_v1": 90.136627,
+                "ms_ssim": 0.999913,
+                "cambi": 0.008917,
+                "psnr_y": 64.034205,
+                "psnr_u": 66.773669,
+                "psnr_v": 66.133337,
+                "psnr_all": 64.698579,
+                "ssim_y": 0.999592,
+                "ssim_u": 0.999864,
+                "ssim_v": 0.999849,
+                "ssim_all": 0.99968,
+                "xpsnr_y": 52.5586,
+                "xpsnr_u": 57.6598,
+                "xpsnr_v": 57.2124
+            },
+            "stream_sha256": "49a443683dad541ac440cb91f4466a36a65c691ff60abfd510f36e69e3897306",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:46:32.523826-08:00",
+                "finished_local": "2026-12-08T20:48:13.706265-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d6759d93a223e932cf2b169a3fa4fe5524d4d9000d5f60f765ae9cfbf37c8102",
+            "measurement_source_run": "20261208T211850Z-572f1b86"
+        },
+        {
+            "id": "gradients_libsvtav1-2_8M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-2",
+            "target_mbps": 8,
+            "bytes": 810995,
+            "seconds": [
+                25.469370707985945,
+                25.6802265419974,
+                25.48501387500437
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.625975,
+                "vmaf_v1": 90.135284,
+                "ms_ssim": 0.99991,
+                "cambi": 0.005466,
+                "psnr_y": 63.961452,
+                "psnr_u": 67.09909,
+                "psnr_v": 66.416656,
+                "psnr_all": 64.706849,
+                "ssim_y": 0.999581,
+                "ssim_u": 0.99987,
+                "ssim_v": 0.999852,
+                "ssim_all": 0.999674,
+                "xpsnr_y": 52.4049,
+                "xpsnr_u": 57.8873,
+                "xpsnr_v": 57.2677
+            },
+            "stream_sha256": "da3b74686277dd5f38fd608bdd01b717fc9adcce7748d5e833eb9142d3c59e71",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:48:13.762390-08:00",
+                "finished_local": "2026-12-08T20:49:56.146386-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d1e557961786d8408859c9a18cfc32b23360f81d3a5d47b764bbe2ea7b9ec948",
+            "measurement_source_run": "20261208T211850Z-572f1b86"
+        },
+        {
+            "id": "gradients_libsvtav1-2_12M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-2",
+            "target_mbps": 12,
+            "bytes": 816303,
+            "seconds": [
+                25.518802292004693,
+                25.656161499995505,
+                25.64843808300793
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.632251,
+                "vmaf_v1": 90.131487,
+                "ms_ssim": 0.9999,
+                "cambi": 0.011775,
+                "psnr_y": 63.632195,
+                "psnr_u": 67.177765,
+                "psnr_v": 66.4767,
+                "psnr_all": 64.457597,
+                "ssim_y": 0.999545,
+                "ssim_u": 0.999868,
+                "ssim_v": 0.999847,
+                "ssim_all": 0.999649,
+                "xpsnr_y": 52.033,
+                "xpsnr_u": 57.7793,
+                "xpsnr_v": 57.0876
+            },
+            "stream_sha256": "381d56e6fb2cbb57ae8f9c31f2c4fa16787f4675946cd157e8aeafa20eed0b0f",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:49:56.206637-08:00",
+                "finished_local": "2026-12-08T20:51:39.045186-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "f755294956e8d184e3b64d49f9be1f0b11b5e498779bc075659c5a4c65714afe",
+            "measurement_source_run": "20261208T211850Z-572f1b86"
         }
     ],
     "errors": {},
@@ -11056,7 +11320,8 @@
             "libx265-fast",
             "libx265-veryslow",
             "libsvtav1-10",
-            "libsvtav1-8"
+            "libsvtav1-8",
+            "libsvtav1-2"
         ]
     }
 }
