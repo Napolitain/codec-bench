@@ -1,7 +1,7 @@
 {
     "schema": 1,
     "protocol": "sdr1080-v4",
-    "profile": "pilot",
+    "profile": "full",
     "suite": {
         "width": 1920,
         "height": 1080,
@@ -50,7 +50,8 @@
     },
     "references": {
         "mandelbrot": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234",
-        "terrain": "1f1371ecf36dc154296ffc74182a6bdb83764a94bc2aef95b20a0547d0a3cea6"
+        "terrain": "1f1371ecf36dc154296ffc74182a6bdb83764a94bc2aef95b20a0547d0a3cea6",
+        "gradients": "5913de0a9e3a3523099e3525f865b4543e82185b6a68603f3de58e9b9a1ffd8c"
     },
     "encoders": {
         "libx264-zerolatency-fast": {
@@ -1947,24 +1948,863 @@
                 "cpu_ms_per_frame": 48.333333333332895
             },
             "trace_sha256": "f938b2536c24382d98efee772446ed0cdb75cae43167bf904d7b3144121b0538"
+        },
+        {
+            "id": "gradients_libx264-zerolatency-fast_2M",
+            "scene": "gradients",
+            "encoder": "libx264-zerolatency-fast",
+            "target_mbps": 2,
+            "bytes": 1903280,
+            "seconds": [
+                0.9889194589923136,
+                1.0373881249979604,
+                1.103604208008619
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.167,
+                "vmaf_v1": 89.862495,
+                "ms_ssim": 0.999947,
+                "cambi": 0.0,
+                "psnr_y": 61.676351,
+                "psnr_u": 65.711362,
+                "psnr_v": 65.408537,
+                "psnr_all": 62.628888,
+                "ssim_y": 0.999847,
+                "ssim_u": 0.99992,
+                "ssim_v": 0.999905,
+                "ssim_all": 0.999869,
+                "xpsnr_y": 60.365,
+                "xpsnr_u": 61.737,
+                "xpsnr_v": 60.9307
+            },
+            "stream_sha256": "8107c34c48787f0fa8e26c0c7488abb9ad7b9a91e78d20bc5bb3eb504039efee",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:09:15.987359-08:00",
+                "finished_local": "2026-12-08T20:09:42.411412-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 90.183833,
+                "startup_ms": 91.478792,
+                "median_ms": 21.9740835,
+                "median_input_late_ms": 73.0951675,
+                "p95_ms": 26.490166,
+                "p99_ms": 27.650333,
+                "delivered_fps": 30.212458527593622,
+                "deadline_misses": 224,
+                "peak_backlog_frames": 6,
+                "mbps": 1.900001,
+                "target_error_pct": -4.9999499999999975,
+                "cpu_ms_per_frame": 31.291666666664376
+            },
+            "trace_sha256": "7e0b3f85579cc455922741ea43b3ddf04caa7af2bdf9eda942e318028284b94d"
+        },
+        {
+            "id": "gradients_libx264-zerolatency-fast_5M",
+            "scene": "gradients",
+            "encoder": "libx264-zerolatency-fast",
+            "target_mbps": 5,
+            "bytes": 4753311,
+            "seconds": [
+                0.9611677089997102,
+                1.0222231669758912,
+                1.0911825000075623
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.59989,
+                "vmaf_v1": 90.243798,
+                "ms_ssim": 0.99999,
+                "cambi": 0.0,
+                "psnr_y": 69.846171,
+                "psnr_u": 71.954449,
+                "psnr_v": 71.216113,
+                "psnr_all": 70.348297,
+                "ssim_y": 0.999968,
+                "ssim_u": 0.999967,
+                "ssim_v": 0.999956,
+                "ssim_all": 0.999966,
+                "xpsnr_y": 68.8098,
+                "xpsnr_u": 65.3186,
+                "xpsnr_v": 64.1127
+            },
+            "stream_sha256": "22274ccdacd475e87a991712149546557b81ebba83944c89dda378d1c7a69e2d",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:09:50.495782-08:00",
+                "finished_local": "2026-12-08T20:10:16.838408-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 93.458791,
+                "startup_ms": 95.190583,
+                "median_ms": 21.7486255,
+                "median_input_late_ms": 72.644063,
+                "p95_ms": 26.08375,
+                "p99_ms": 27.148375,
+                "delivered_fps": 30.11179349810784,
+                "deadline_misses": 222,
+                "peak_backlog_frames": 6,
+                "mbps": 4.750001,
+                "target_error_pct": -4.999979999999993,
+                "cpu_ms_per_frame": 30.541666666667844
+            },
+            "trace_sha256": "1dcb9db4fcec24006a227ac1a409a9e4b1b7dc9f43c3358357250b354e67631e"
+        },
+        {
+            "id": "gradients_libx264-zerolatency-fast_8M",
+            "scene": "gradients",
+            "encoder": "libx264-zerolatency-fast",
+            "target_mbps": 8,
+            "bytes": 7603319,
+            "seconds": [
+                0.9564939580159262,
+                1.0207517499802634,
+                1.0879528340010438
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.649319,
+                "vmaf_v1": 90.285423,
+                "ms_ssim": 0.999996,
+                "cambi": 0.0,
+                "psnr_y": 72.738985,
+                "psnr_u": 73.744705,
+                "psnr_v": 73.020119,
+                "psnr_all": 72.938496,
+                "ssim_y": 0.999981,
+                "ssim_u": 0.99997,
+                "ssim_v": 0.999963,
+                "ssim_all": 0.999976,
+                "xpsnr_y": 69.6908,
+                "xpsnr_u": 65.3668,
+                "xpsnr_v": 64.4518
+            },
+            "stream_sha256": "b3925fc013d9861d3a7de019773032ba1904af15e2f202db828f82a4c73dd424",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:10:24.957087-08:00",
+                "finished_local": "2026-12-08T20:10:51.396903-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 92.464958,
+                "startup_ms": 94.028583,
+                "median_ms": 21.5572495,
+                "median_input_late_ms": 72.9596045,
+                "p95_ms": 25.471625,
+                "p99_ms": 26.658166,
+                "delivered_fps": 29.9016598227829,
+                "deadline_misses": 232,
+                "peak_backlog_frames": 6,
+                "mbps": 7.600001,
+                "target_error_pct": -4.999987500000003,
+                "cpu_ms_per_frame": 30.708333333332583
+            },
+            "trace_sha256": "2f0b1194d3c251c60f53a0a8d77de0e818d48db6ad23f619f96846b0b91bb775"
+        },
+        {
+            "id": "gradients_libx264-zerolatency-medium_2M",
+            "scene": "gradients",
+            "encoder": "libx264-zerolatency-medium",
+            "target_mbps": 2,
+            "bytes": 1903280,
+            "seconds": [
+                1.1598386250261683,
+                1.246030709007755,
+                1.3055761660216376
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.174388,
+                "vmaf_v1": 89.87249,
+                "ms_ssim": 0.999947,
+                "cambi": 0.0,
+                "psnr_y": 61.659079,
+                "psnr_u": 65.727421,
+                "psnr_v": 65.42413,
+                "psnr_all": 62.617219,
+                "ssim_y": 0.999846,
+                "ssim_u": 0.999921,
+                "ssim_v": 0.999906,
+                "ssim_all": 0.999868,
+                "xpsnr_y": 60.3968,
+                "xpsnr_u": 61.7711,
+                "xpsnr_v": 60.9672
+            },
+            "stream_sha256": "ae9d77ad01c362a2f16dfcf77712119e3d29d862266827de1ca1b06c55f63089",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:10:59.571962-08:00",
+                "finished_local": "2026-12-08T20:11:26.703370-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 93.493625,
+                "startup_ms": 95.1405,
+                "median_ms": 25.819104,
+                "median_input_late_ms": 72.6198125,
+                "p95_ms": 31.475333,
+                "p99_ms": 32.914792,
+                "delivered_fps": 29.781118437785583,
+                "deadline_misses": 234,
+                "peak_backlog_frames": 6,
+                "mbps": 1.900001,
+                "target_error_pct": -4.9999499999999975,
+                "cpu_ms_per_frame": 34.16666666666662
+            },
+            "trace_sha256": "05c2c456f40c6d3e7ea50a811a0b8390064a5bd0e9586fcb4a0546d9e5cab816"
+        },
+        {
+            "id": "gradients_libx264-zerolatency-medium_5M",
+            "scene": "gradients",
+            "encoder": "libx264-zerolatency-medium",
+            "target_mbps": 5,
+            "bytes": 4753311,
+            "seconds": [
+                1.148368833004497,
+                1.2318400419899262,
+                1.302798332995735
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.604285,
+                "vmaf_v1": 90.249767,
+                "ms_ssim": 0.99999,
+                "cambi": 0.0,
+                "psnr_y": 70.079536,
+                "psnr_u": 71.982958,
+                "psnr_v": 71.193146,
+                "psnr_all": 70.521886,
+                "ssim_y": 0.999969,
+                "ssim_u": 0.999967,
+                "ssim_v": 0.999956,
+                "ssim_all": 0.999966,
+                "xpsnr_y": 69.1144,
+                "xpsnr_u": 65.2719,
+                "xpsnr_v": 64.0026
+            },
+            "stream_sha256": "9ec8046c813bc379f8aaf76e1166de06bbd52615c3e832507634f295aec764b9",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:11:34.917045-08:00",
+                "finished_local": "2026-12-08T20:12:02.021476-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 91.675333,
+                "startup_ms": 93.254667,
+                "median_ms": 25.2332505,
+                "median_input_late_ms": 72.199146,
+                "p95_ms": 30.4385,
+                "p99_ms": 32.354625,
+                "delivered_fps": 29.97916495074362,
+                "deadline_misses": 227,
+                "peak_backlog_frames": 6,
+                "mbps": 4.750001,
+                "target_error_pct": -4.999979999999993,
+                "cpu_ms_per_frame": 32.916666666667695
+            },
+            "trace_sha256": "032bc448eaf28002b22b5b00e3fc3813fa138e32e72909a285a524758d7dec01"
+        },
+        {
+            "id": "gradients_libx264-zerolatency-medium_8M",
+            "scene": "gradients",
+            "encoder": "libx264-zerolatency-medium",
+            "target_mbps": 8,
+            "bytes": 7603319,
+            "seconds": [
+                1.1456990409933496,
+                1.2250187079771422,
+                1.299763291986892
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.650127,
+                "vmaf_v1": 90.287762,
+                "ms_ssim": 0.999996,
+                "cambi": 0.0,
+                "psnr_y": 72.668813,
+                "psnr_u": 73.769224,
+                "psnr_v": 73.085539,
+                "psnr_all": 72.903266,
+                "ssim_y": 0.999981,
+                "ssim_u": 0.99997,
+                "ssim_v": 0.999963,
+                "ssim_all": 0.999977,
+                "xpsnr_y": 69.8029,
+                "xpsnr_u": 65.38,
+                "xpsnr_v": 64.5258
+            },
+            "stream_sha256": "0b662147f773b038f273f62bcd1a66e0629fea290ee4b0b5cbb2d2e170308790",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:12:10.173457-08:00",
+                "finished_local": "2026-12-08T20:12:37.334311-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 93.637583,
+                "startup_ms": 95.146375,
+                "median_ms": 25.745583,
+                "median_input_late_ms": 72.699813,
+                "p95_ms": 30.22825,
+                "p99_ms": 30.991,
+                "delivered_fps": 29.956671716632446,
+                "deadline_misses": 229,
+                "peak_backlog_frames": 6,
+                "mbps": 7.600001,
+                "target_error_pct": -4.999987500000003,
+                "cpu_ms_per_frame": 32.99999999999906
+            },
+            "trace_sha256": "258cf7927c0674846177219b1cc3759de0c321aff5fe9fdf7f650d1d423ff08f"
+        },
+        {
+            "id": "gradients_libsvtav1-rtc-10_2M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-rtc-10",
+            "target_mbps": 2,
+            "bytes": 1954170,
+            "seconds": [
+                1.0593619999999646,
+                1.0596583330188878,
+                1.0665675000054762
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.612796,
+                "vmaf_v1": 88.942472,
+                "ms_ssim": 0.999259,
+                "cambi": 0.0,
+                "psnr_y": 53.459226,
+                "psnr_u": 57.507598,
+                "psnr_v": 56.493011,
+                "psnr_all": 54.346761,
+                "ssim_y": 0.998197,
+                "ssim_u": 0.999244,
+                "ssim_v": 0.999086,
+                "ssim_all": 0.99852,
+                "xpsnr_y": 44.9324,
+                "xpsnr_u": 48.7622,
+                "xpsnr_v": 47.9714
+            },
+            "stream_sha256": "7e10e53ae607cfa156ea984947a93de40daee4cdd5924c93c3a0565fdba14e11",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:12:45.495104-08:00",
+                "finished_local": "2026-12-08T20:13:11.758029-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 108.599333,
+                "startup_ms": 110.120083,
+                "median_ms": 26.814563,
+                "median_input_late_ms": 69.56295850000001,
+                "p95_ms": 33.373,
+                "p99_ms": 44.17875,
+                "delivered_fps": 29.874109531214412,
+                "deadline_misses": 230,
+                "peak_backlog_frames": 6,
+                "mbps": 1.95465,
+                "target_error_pct": -2.2675,
+                "cpu_ms_per_frame": 23.3749999999997
+            },
+            "trace_sha256": "e628a61a47f417a257ca9f15524e9ca4f8135d5305376cd488b732db494312e6"
+        },
+        {
+            "id": "gradients_libsvtav1-rtc-10_5M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-rtc-10",
+            "target_mbps": 5,
+            "bytes": 3597112,
+            "seconds": [
+                1.1225842910062056,
+                1.1198481249739416,
+                1.113505665998673
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.005862,
+                "vmaf_v1": 89.269912,
+                "ms_ssim": 0.999411,
+                "cambi": 0.0,
+                "psnr_y": 54.455509,
+                "psnr_u": 59.108266,
+                "psnr_v": 58.169888,
+                "psnr_all": 55.453914,
+                "ssim_y": 0.998548,
+                "ssim_u": 0.999405,
+                "ssim_v": 0.999311,
+                "ssim_all": 0.998818,
+                "xpsnr_y": 45.965,
+                "xpsnr_u": 50.4612,
+                "xpsnr_v": 49.3335
+            },
+            "stream_sha256": "8d41956f548532dbedc4ea78ea701b1e15b04e4f02fea5d5d3ae76273fae988a",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:13:19.969106-08:00",
+                "finished_local": "2026-12-08T20:13:47.781101-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 115.286667,
+                "startup_ms": 116.945667,
+                "median_ms": 27.5837705,
+                "median_input_late_ms": 68.71697950000001,
+                "p95_ms": 39.868375,
+                "p99_ms": 50.2715,
+                "delivered_fps": 30.16804135368764,
+                "deadline_misses": 223,
+                "peak_backlog_frames": 6,
+                "mbps": 3.597592,
+                "target_error_pct": -28.04816,
+                "cpu_ms_per_frame": 23.333333333331947
+            },
+            "trace_sha256": "2828ce311b5bd591075cf1bfb80af7c659801c650c8757a99d5f7ab7386d8195"
+        },
+        {
+            "id": "gradients_libsvtav1-rtc-10_8M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-rtc-10",
+            "target_mbps": 8,
+            "bytes": 3616497,
+            "seconds": [
+                1.1220813329855446,
+                1.1244425830082037,
+                1.127173707995098
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.031437,
+                "vmaf_v1": 89.447547,
+                "ms_ssim": 0.999485,
+                "cambi": 0.0,
+                "psnr_y": 54.76002,
+                "psnr_u": 59.738575,
+                "psnr_v": 58.711554,
+                "psnr_all": 55.801774,
+                "ssim_y": 0.99855,
+                "ssim_u": 0.999409,
+                "ssim_v": 0.999296,
+                "ssim_all": 0.998817,
+                "xpsnr_y": 46.2176,
+                "xpsnr_u": 51.0879,
+                "xpsnr_v": 49.851
+            },
+            "stream_sha256": "51fd463e928d1f7d4bb0bb045c84df4a930aa4e7eac5a958e752a5b60c9150b0",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:13:55.902470-08:00",
+                "finished_local": "2026-12-08T20:14:22.985107-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 113.987,
+                "startup_ms": 115.679959,
+                "median_ms": 28.2650625,
+                "median_input_late_ms": 69.5863965,
+                "p95_ms": 35.462541,
+                "p99_ms": 48.261667,
+                "delivered_fps": 30.244137416990444,
+                "deadline_misses": 231,
+                "peak_backlog_frames": 6,
+                "mbps": 3.616977,
+                "target_error_pct": -54.78778749999999,
+                "cpu_ms_per_frame": 23.58333333333089
+            },
+            "trace_sha256": "9961b06311cf4c34d20aada525089aa39ac018018511f7cfeb802565a47c5afc"
+        },
+        {
+            "id": "gradients_libsvtav1-rtc-12_2M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 2,
+            "bytes": 1986774,
+            "seconds": [
+                0.8701139590120874,
+                0.8630212089919951,
+                0.8634901249897666
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.095722,
+                "vmaf_v1": 87.936843,
+                "ms_ssim": 0.99914,
+                "cambi": 0.0,
+                "psnr_y": 51.566202,
+                "psnr_u": 57.023938,
+                "psnr_v": 56.159938,
+                "psnr_all": 52.690187,
+                "ssim_y": 0.997976,
+                "ssim_u": 0.999405,
+                "ssim_v": 0.999278,
+                "ssim_all": 0.998431,
+                "xpsnr_y": 43.7628,
+                "xpsnr_u": 49.4239,
+                "xpsnr_v": 48.7809
+            },
+            "stream_sha256": "5851d7a19c9d39cf381419a48acd71f80bd2effa39589f8b3138739f7f82a409",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:14:31.090279-08:00",
+                "finished_local": "2026-12-08T20:14:57.666205-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 107.968041,
+                "startup_ms": 109.494458,
+                "median_ms": 23.225749999999998,
+                "median_input_late_ms": 69.115396,
+                "p95_ms": 37.078084,
+                "p99_ms": 43.456875,
+                "delivered_fps": 30.285322263524115,
+                "deadline_misses": 236,
+                "peak_backlog_frames": 6,
+                "mbps": 1.987254,
+                "target_error_pct": -0.6372999999999962,
+                "cpu_ms_per_frame": 16.83333333333182
+            },
+            "trace_sha256": "8d3438d07f3613c1013b886e5ce849a95c4e226f5a6a409ff888ed7871c092f7"
+        },
+        {
+            "id": "gradients_libsvtav1-rtc-12_5M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 5,
+            "bytes": 4056526,
+            "seconds": [
+                0.9402996250137221,
+                0.9418066249927506,
+                0.9413779160240665
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.706108,
+                "vmaf_v1": 88.603203,
+                "ms_ssim": 0.999459,
+                "cambi": 0.0,
+                "psnr_y": 53.463156,
+                "psnr_u": 60.574953,
+                "psnr_v": 59.561483,
+                "psnr_all": 54.770818,
+                "ssim_y": 0.998669,
+                "ssim_u": 0.999613,
+                "ssim_v": 0.999531,
+                "ssim_all": 0.99897,
+                "xpsnr_y": 45.3102,
+                "xpsnr_u": 52.1739,
+                "xpsnr_v": 51.1835
+            },
+            "stream_sha256": "3a3524bcd0ff06c38ae3a0ae6f35ad7556b1e908980433d51a0132a4e27a2d85",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:15:05.748064-08:00",
+                "finished_local": "2026-12-08T20:15:32.118826-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 114.334875,
+                "startup_ms": 116.19425,
+                "median_ms": 24.148042,
+                "median_input_late_ms": 68.12352100000001,
+                "p95_ms": 38.543875,
+                "p99_ms": 49.040708,
+                "delivered_fps": 29.977246297994306,
+                "deadline_misses": 224,
+                "peak_backlog_frames": 6,
+                "mbps": 4.057006,
+                "target_error_pct": -18.859879999999997,
+                "cpu_ms_per_frame": 17.125000000000945
+            },
+            "trace_sha256": "88205705a1aa7bb4f39db02d33071ba351bde3676c7fd269a33aa9e558a19592"
+        },
+        {
+            "id": "gradients_libsvtav1-rtc-12_8M",
+            "scene": "gradients",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 8,
+            "bytes": 4094235,
+            "seconds": [
+                0.9400952910073102,
+                0.9450485839915927,
+                0.9429810000001453
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.776071,
+                "vmaf_v1": 88.647094,
+                "ms_ssim": 0.999512,
+                "cambi": 0.0,
+                "psnr_y": 53.861016,
+                "psnr_u": 60.910394,
+                "psnr_v": 59.976048,
+                "psnr_all": 55.166848,
+                "ssim_y": 0.998726,
+                "ssim_u": 0.999616,
+                "ssim_v": 0.999544,
+                "ssim_all": 0.99901,
+                "xpsnr_y": 45.7224,
+                "xpsnr_u": 52.5131,
+                "xpsnr_v": 51.5912
+            },
+            "stream_sha256": "a6227060493db9c096dee01c8b82370d8a487a07b713f6ba444013577c11aa96",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:15:40.303986-08:00",
+                "finished_local": "2026-12-08T20:16:06.992788-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 114.68125,
+                "startup_ms": 116.113625,
+                "median_ms": 19.241166999999997,
+                "median_input_late_ms": 60.520959000000005,
+                "p95_ms": 33.894875,
+                "p99_ms": 45.108125,
+                "delivered_fps": 30.011173354473,
+                "deadline_misses": 213,
+                "peak_backlog_frames": 6,
+                "mbps": 4.094715,
+                "target_error_pct": -48.8160625,
+                "cpu_ms_per_frame": 16.749999999999865
+            },
+            "trace_sha256": "5488f7d5c8c2a285acd914642ae4fa6dc42eb677afdce1ea340ca72da435e006"
+        },
+        {
+            "id": "gradients_libaom-av1-realtime-8_2M",
+            "scene": "gradients",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 2,
+            "bytes": 1772742,
+            "seconds": [
+                1.3331820410094224,
+                1.4228099999891128,
+                1.492920291988412
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.21698,
+                "vmaf_v1": 89.579882,
+                "ms_ssim": 0.999562,
+                "cambi": 0.0,
+                "psnr_y": 57.517951,
+                "psnr_u": 61.858805,
+                "psnr_v": 60.653209,
+                "psnr_all": 58.438577,
+                "ssim_y": 0.99889,
+                "ssim_u": 0.999668,
+                "ssim_v": 0.999586,
+                "ssim_all": 0.999136,
+                "xpsnr_y": 48.215,
+                "xpsnr_u": 53.4757,
+                "xpsnr_v": 52.5851
+            },
+            "stream_sha256": "9e50d9668817fc69aab12dfee579e4de721f836cbd60bc0c9c20581fbe75595e",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:16:15.157194-08:00",
+                "finished_local": "2026-12-08T20:16:44.246986-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 123.890083,
+                "startup_ms": 125.766333,
+                "median_ms": 30.7867295,
+                "median_input_late_ms": 65.0147085,
+                "p95_ms": 45.089875,
+                "p99_ms": 48.017583,
+                "delivered_fps": 30.250858725462514,
+                "deadline_misses": 231,
+                "peak_backlog_frames": 6,
+                "mbps": 1.773222,
+                "target_error_pct": -11.338899999999995,
+                "cpu_ms_per_frame": 28.458333333335283
+            },
+            "trace_sha256": "f0170819cf5b278329285e7be9529f2aa9583f5b6cdc3e66e5a1fe79482b33f2"
+        },
+        {
+            "id": "gradients_libaom-av1-realtime-8_5M",
+            "scene": "gradients",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 5,
+            "bytes": 3806197,
+            "seconds": [
+                1.4533421669912059,
+                1.4559676249918994,
+                1.555696416995488
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.468309,
+                "vmaf_v1": 89.84708,
+                "ms_ssim": 0.999704,
+                "cambi": 0.0,
+                "psnr_y": 59.730874,
+                "psnr_u": 63.212842,
+                "psnr_v": 62.213328,
+                "psnr_all": 60.511271,
+                "ssim_y": 0.999223,
+                "ssim_u": 0.999733,
+                "ssim_v": 0.999677,
+                "ssim_all": 0.999384,
+                "xpsnr_y": 50.2384,
+                "xpsnr_u": 54.6661,
+                "xpsnr_v": 53.7445
+            },
+            "stream_sha256": "f42713208c4b6b8ac7e0e42707c519a14e0692c08aff53cb0953322825f3042e",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:16:52.352944-08:00",
+                "finished_local": "2026-12-08T20:17:22.435237-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 124.66175,
+                "startup_ms": 126.413125,
+                "median_ms": 32.7438955,
+                "median_input_late_ms": 66.390146,
+                "p95_ms": 47.63175,
+                "p99_ms": 58.504,
+                "delivered_fps": 30.406992504362226,
+                "deadline_misses": 233,
+                "peak_backlog_frames": 6,
+                "mbps": 3.806677,
+                "target_error_pct": -23.86646,
+                "cpu_ms_per_frame": 27.958333333330053
+            },
+            "trace_sha256": "1a1e022d4dcef2f8e394b671579880dbea8f06b6761f40e10e4caab6238a5aee"
+        },
+        {
+            "id": "gradients_libaom-av1-realtime-8_8M",
+            "scene": "gradients",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 8,
+            "bytes": 3255141,
+            "seconds": [
+                1.3828411659924313,
+                1.458873959025368,
+                1.559066542016808
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.612092,
+                "vmaf_v1": 90.099534,
+                "ms_ssim": 0.99983,
+                "cambi": 0.0,
+                "psnr_y": 62.165458,
+                "psnr_u": 65.51144,
+                "psnr_v": 64.221838,
+                "psnr_all": 62.883525,
+                "ssim_y": 0.999613,
+                "ssim_u": 0.999873,
+                "ssim_v": 0.999833,
+                "ssim_all": 0.999693,
+                "xpsnr_y": 58.1805,
+                "xpsnr_u": 61.8355,
+                "xpsnr_v": 60.6911
+            },
+            "stream_sha256": "fcaadd75e70ece18146f4c1141ce3e8bfc14c1a167e10d0e71c2831bf2d01dbe",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T20:17:30.495191-08:00",
+                "finished_local": "2026-12-08T20:18:00.903334-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 128.179708,
+                "startup_ms": 130.0685,
+                "median_ms": 32.6060205,
+                "median_input_late_ms": 69.41945949999999,
+                "p95_ms": 45.507,
+                "p99_ms": 64.2635,
+                "delivered_fps": 29.996015328068754,
+                "deadline_misses": 231,
+                "peak_backlog_frames": 6,
+                "mbps": 3.255621,
+                "target_error_pct": -59.3047375,
+                "cpu_ms_per_frame": 25.750000000002043
+            },
+            "trace_sha256": "db964bedeb90842db1a85dfbcb9c6eb5c6ed92f9d64949451aa77d15f992667d"
         }
     ],
     "errors": {},
-    "complete": true,
-    "scene_encoders": {
-        "mandelbrot": [
-            "libx264-zerolatency-fast",
-            "libx264-zerolatency-medium",
-            "libsvtav1-rtc-10",
-            "libsvtav1-rtc-12",
-            "libaom-av1-realtime-8"
-        ],
-        "terrain": [
-            "libx264-zerolatency-fast",
-            "libx264-zerolatency-medium",
-            "libsvtav1-rtc-10",
-            "libsvtav1-rtc-12",
-            "libaom-av1-realtime-8"
-        ]
-    }
+    "complete": true
 }
