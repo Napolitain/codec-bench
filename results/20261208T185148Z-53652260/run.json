@@ -5382,11 +5382,11 @@
             "scene": "gradients",
             "encoder": "libsvtav1-4",
             "target_mbps": 5,
-            "bytes": 764612,
+            "bytes": 764986,
             "seconds": [
-                4.596795166988159,
-                4.661952915994334,
-                4.64290695899399
+                5.3098606249986915,
+                5.350555832992541,
+                5.373849707990303
             ],
             "keyframes": [
                 0,
@@ -5395,31 +5395,31 @@
                 180
             ],
             "metrics": {
-                "vmaf_neg": 98.518871,
-                "vmaf_v1": 90.016385,
-                "ms_ssim": 0.999865,
-                "cambi": 0.006342,
-                "psnr_y": 62.253309,
-                "psnr_u": 66.249244,
-                "psnr_v": 65.513419,
-                "psnr_all": 63.159058,
-                "ssim_y": 0.999398,
+                "vmaf_neg": 98.519214,
+                "vmaf_v1": 90.016623,
+                "ms_ssim": 0.999864,
+                "cambi": 0.006384,
+                "psnr_y": 62.244351,
+                "psnr_u": 66.252969,
+                "psnr_v": 65.515309,
+                "psnr_all": 63.152187,
+                "ssim_y": 0.999396,
                 "ssim_u": 0.99985,
                 "ssim_v": 0.999826,
-                "ssim_all": 0.999545,
-                "xpsnr_y": 50.969,
-                "xpsnr_u": 57.2869,
-                "xpsnr_v": 56.6501
+                "ssim_all": 0.999543,
+                "xpsnr_y": 50.9558,
+                "xpsnr_u": 57.2883,
+                "xpsnr_v": 56.6493
             },
-            "stream_sha256": "372409ac0bc3b45884606e9185d3b6d269ff5f825b4bf539daeea64c7f292bbd",
+            "stream_sha256": "0b6e6abcf9fc013f6c1132af2afb7c1b11c89f116ba67b812f94eb5ac1e46cab",
             "timing_conditions": {
-                "power_source": "Battery Power",
-                "started_local": "2026-12-08T15:53:59.168275-08:00",
-                "finished_local": "2026-12-08T15:54:31.312830-08:00",
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T15:59:48.793907-08:00",
+                "finished_local": "2026-12-08T16:00:25.247886-08:00",
                 "system_sleep_events": 0,
-                "reason": "Remeasured after clamshell sleep interrupted the original final three points."
+                "reason": "Remeasured on AC after clamshell sleep interrupted the original final three points."
             },
-            "trace_sha256": "b9e8aafdebcb7352aadacfcd282d18ff06db06d5f31872f9422485515236623d"
+            "trace_sha256": "5b7a0f7a4948d3a197a80893e91d841b7835a8d73732a3fd7c48390bb2eedf20"
         },
         {
             "id": "gradients_libsvtav1-4_8M",
@@ -5428,9 +5428,9 @@
             "target_mbps": 8,
             "bytes": 831215,
             "seconds": [
-                4.5426264999987325,
-                4.649504500004696,
-                4.836811832996318
+                4.9052090420009336,
+                5.308108625002205,
+                5.356804291004664
             ],
             "keyframes": [
                 0,
@@ -5455,13 +5455,13 @@
                 "xpsnr_u": 57.038,
                 "xpsnr_v": 56.6382
             },
-            "stream_sha256": "0c795e45ed8b66cefdcfcc77a4f649c84f8f6f2fcf04ab82a037228eec4f317f",
+            "stream_sha256": "da69ed36309cb3e79ce7611ba2415afff884d6e1bd511c710429b462813fff96",
             "timing_conditions": {
-                "power_source": "Battery Power",
-                "started_local": "2026-12-08T15:54:33.084368-08:00",
-                "finished_local": "2026-12-08T15:55:06.275076-08:00",
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:00:27.005115-08:00",
+                "finished_local": "2026-12-08T16:01:04.407773-08:00",
                 "system_sleep_events": 0,
-                "reason": "Remeasured after clamshell sleep interrupted the original final three points."
+                "reason": "Remeasured on AC after clamshell sleep interrupted the original final three points."
             },
             "trace_sha256": "aa3e4f62eaa913d863d0e33dab082f7abdabe56f460abeefbd62312a3b897e26"
         },
@@ -5472,9 +5472,9 @@
             "target_mbps": 12,
             "bytes": 848878,
             "seconds": [
-                4.609816708005383,
-                4.711275667010341,
-                4.712629250003374
+                5.234556708004675,
+                5.476894250008627,
+                5.513767208001809
             ],
             "keyframes": [
                 0,
@@ -5499,13 +5499,13 @@
                 "xpsnr_u": 57.289,
                 "xpsnr_v": 56.8003
             },
-            "stream_sha256": "1402e0b9790e35ab26de15a1d2cea685c8f56ff9d9993a9d6d78b0ca6cb4ebe9",
+            "stream_sha256": "8f97c7e1b7dfa7979d2a24f4f4514e02baa99d991ffba1d5d93fc338cd5eb0c5",
             "timing_conditions": {
-                "power_source": "Battery Power",
-                "started_local": "2026-12-08T15:55:08.010062-08:00",
-                "finished_local": "2026-12-08T15:55:41.683263-08:00",
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:01:06.199765-08:00",
+                "finished_local": "2026-12-08T16:01:45.117311-08:00",
                 "system_sleep_events": 0,
-                "reason": "Remeasured after clamshell sleep interrupted the original final three points."
+                "reason": "Remeasured on AC after clamshell sleep interrupted the original final three points."
             },
             "trace_sha256": "5ff047290216421bb6f029effb2d3917a54e34986dd83cc289e0788b0120c960"
         }
