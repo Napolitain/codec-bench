@@ -1,0 +1,293 @@
+{
+    "schema": 1,
+    "protocol": "sdr1080-v4",
+    "profile": "pilot",
+    "suite": {
+        "width": 1920,
+        "height": 1080,
+        "frames": 240,
+        "fps": 30
+    },
+    "host": {
+        "os": "Darwin",
+        "release": "27.2.0",
+        "arch": "arm64",
+        "cpu": "Apple M4",
+        "graphics": "Apple M4 / 26B131",
+        "nvidia": "",
+        "cpu_affinity": null
+    },
+    "tools": {
+        "ffmpeg": {
+            "version": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+            "binary_sha256": "8b3fd50293ecd324760f86c457420f0035dd9eeb526e702b25329a07da3dc766",
+            "build": [
+                "built with clang version 21.1.8",
+                "configuration: --disable-static --prefix=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2 --target_os=darwin --arch=aarch64 --pkg-config=pkg-config --enable-gpl --enable-version3 --disable-nonfree --disable-static --enable-shared --enable-pic --disable-thumb --disable-small --enable-runtime-cpudetect --enable-gray --enable-swscale-alpha --enable-hardcoded-tables --enable-safe-bitstream-reader --enable-pthreads --disable-w32threads --disable-os2threads --enable-network --enable-pixelutils --datadir=/nix/store/62davpzq9z1iqyhmplnvqq4n3wmv9nk9-ffmpeg-full-9.0.2-data/share/ffmpeg --enable-ffmpeg --enable-ffplay --enable-ffprobe --bindir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-bin/bin --enable-avcodec --enable-avdevice --enable-avfilter --enable-avformat --enable-avutil --enable-swresample --enable-swscale --libdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-lib/lib --incdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-dev/include --enable-doc --enable-htmlpages --enable-manpages --mandir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-man/share/man --enable-podpages --enable-txtpages --docdir=/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-ffmpeg-full-9.0.2-doc/share/doc/ffmpeg --disable-alsa --disable-amf --enable-libaom --enable-libaribb24 --enable-libaribcaption --enable-libass --enable-avisynth --enable-libbluray --enable-libbs2b --enable-bzlib --enable-libcaca --enable-cairo --enable-libcdio --enable-chromaprint --enable-libcodec2 --disable-cuda --disable-cuda-llvm --disable-cuda-nvcc --disable-cuvid --enable-libdav1d --enable-libdavs2 --disable-libdc1394 --disable-libdrm --enable-libdvdnav --enable-libdvdread --disable-libfdk-aac --disable-ffnvcodec --enable-libflite --enable-fontconfig --enable-libfontconfig --enable-libfreetype --enable-frei0r --enable-libfribidi --enable-libgme --enable-gmp --enable-gnutls --enable-libgsm --enable-libharfbuzz --enable-iconv --enable-libilbc --disable-libjack --enable-libjxl --enable-libkvazaar --enable-ladspa --enable-liblc3 --enable-liblcevc-dec --enable-lcms2 --enable-lzma --disable-metal --disable-libmfx --disable-libmodplug --enable-libmp3lame --disable-libmpeghdec --enable-libmysofa --disable-libnpp --disable-nvdec --disable-nvenc --enable-openal --enable-liboapv --enable-opencl --enable-libopencolorio --enable-libopencore-amrnb --enable-libopencore-amrwb --disable-opengl --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --enable-libopus --disable-libplacebo --disable-libpulse --enable-libqrencode --enable-libquirc --enable-librav1e --enable-librist --disable-librtmp --enable-librubberband --disable-libsmbclient --enable-sdl2 --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libssh --enable-librsvg --enable-libsvtav1 --disable-libtensorflow --enable-libtheora --enable-libtwolame --enable-libuavs3d --disable-libv4l2 --disable-v4l2-m2m --disable-vaapi --disable-vdpau --disable-libvpl --enable-libvidstab --enable-libvmaf --enable-libvo-amrwbenc --enable-libvorbis --enable-libvpx --disable-vulkan --enable-libvvenc --enable-libwebp --enable-whisper --enable-libx264 --enable-libx265 --enable-libxavs --enable-libxavs2 --enable-libxcb --enable-libxcb-shape --enable-libxcb-shm --enable-libxcb-xfixes --enable-libxevd --enable-libxeve --enable-xlib --enable-libxml2 --enable-libxvid --enable-libzimg --enable-zlib --enable-libzmq --enable-libzvbi --disable-debug --enable-optimizations --disable-extra-warnings --disable-stripping --cc=clang --cxx=clang++",
+                "libavutil      61.  1.102 / 61.  1.102",
+                "libavcodec     63.  1.102 / 63.  1.102",
+                "libavformat    63.  1.102 / 63.  1.102",
+                "libavdevice    63.  1.102 / 63.  1.102",
+                "libavfilter    12.  1.102 / 12.  1.102",
+                "libswscale     10.  1.102 / 10.  1.102",
+                "libswresample   7.  1.102 /  7.  1.102",
+                "",
+                "Exiting with exit code 0"
+            ]
+        },
+        "ffprobe": {
+            "version": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers",
+            "binary_sha256": "f4f3fb39e366be9e9dfe0a0824c4c230701beced4a5dc8a859013bd6b372c8ea"
+        },
+        "vmaf": {
+            "version": "3.2.0",
+            "binary_sha256": "eb5841008dd85ca492a5778f6f3fe9cc4553974770ad69c4013a1782264559d0"
+        },
+        "models": {
+            "vmaf_v0.6.1neg.json": "1fcda193aaa2a3136471b7516b3c5dc344546c05fcde2d58609f8c60a2387392",
+            "vmaf_v1.0.16_3d0h.json": "e4cf8c147e1368b35497d772920bc92f98c1ad7853c1033d8a836947f427140e"
+        }
+    },
+    "references": {
+        "mandelbrot": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234"
+    },
+    "encoders": {
+        "libx264-zerolatency-fast": {
+            "codec": "h264",
+            "name": "libx264",
+            "preset": "zerolatency-fast",
+            "options": [
+                "-preset",
+                "fast",
+                "-tune",
+                "zerolatency",
+                "-x264-params",
+                "scenecut=0:nal-hrd=cbr:vbv-init=0.60:rc-lookahead=0:sync-lookahead=0",
+                "-bf",
+                "0",
+                "-keyint_min",
+                "60",
+                "-minrate",
+                "{rate}M",
+                "-maxrate",
+                "{rate}M",
+                "-bufsize",
+                "{rate}M"
+            ],
+            "device": [],
+            "probe_2mbps": {
+                "threads": "10",
+                "bframes": "0",
+                "keyint": "60",
+                "keyint_min": "31",
+                "scenecut": "0",
+                "rc_lookahead": "0",
+                "rc": "cbr",
+                "bitrate": "2000",
+                "vbv_maxrate": "2000",
+                "vbv_bufsize": "2000",
+                "nal_hrd": "cbr"
+            }
+        }
+    },
+    "unavailable": {},
+    "rates": [
+        2,
+        5,
+        8
+    ],
+    "repetitions": 3,
+    "comparison_profile": "realtime",
+    "latency_contract": {
+        "input": "Canonical Y4M on stdin, one frame per scheduled source interval",
+        "output": "Flushed FFmpeg framecrc packet record on stdout, matched by PTS",
+        "clock": "monotonic nanoseconds relative to process launch",
+        "deadline": "one frame interval after scheduled input release",
+        "gop_frames": 60,
+        "lookahead_frames": 0,
+        "reordering_frames": 0,
+        "rate_control": "CBR target, 1000 ms buffer, 600 ms initial occupancy",
+        "threads": "encoder default; inherited host affinity"
+    },
+    "id": "20261209T034820Z-8416fcca",
+    "points": [
+        {
+            "id": "mandelbrot_libx264-zerolatency-fast_2M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-zerolatency-fast",
+            "target_mbps": 2,
+            "bytes": 1996744,
+            "seconds": [
+                1.23679712502053,
+                1.1565960420120973,
+                1.2371175829903223
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 65.927781,
+                "vmaf_v1": 78.402856,
+                "ms_ssim": 0.990786,
+                "cambi": 0.150079,
+                "psnr_y": 29.875253,
+                "psnr_u": 34.823304,
+                "psnr_v": 35.802679,
+                "psnr_all": 31.052423,
+                "ssim_y": 0.968664,
+                "ssim_u": 0.958334,
+                "ssim_v": 0.961544,
+                "ssim_all": 0.965756,
+                "xpsnr_y": 32.6698,
+                "xpsnr_u": 36.4643,
+                "xpsnr_v": 38.2959
+            },
+            "stream_sha256": "64ac5a1a3a0d29415516cf9380a0500b49fe749d415076eede9f6b87bedc825f",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:48:21.764056-08:00",
+                "finished_local": "2026-12-08T19:48:42.702142-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 72.493708,
+                "startup_ms": 74.254333,
+                "median_ms": 17.241750000000003,
+                "median_input_late_ms": 64.46825000000001,
+                "p95_ms": 26.788916,
+                "p99_ms": 30.872208,
+                "delivered_fps": 29.723407985039266,
+                "deadline_misses": 204,
+                "peak_backlog_frames": 6,
+                "mbps": 1.993732,
+                "target_error_pct": -0.313399999999997,
+                "cpu_ms_per_frame": 45.70833333333331
+            },
+            "trace_sha256": "4b21ce90b0d5403d48675c33a5d2ac910bd55288ca6f514eb9418786c2a03bda"
+        },
+        {
+            "id": "mandelbrot_libx264-zerolatency-fast_5M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-zerolatency-fast",
+            "target_mbps": 5,
+            "bytes": 4773981,
+            "seconds": [
+                1.2946089580073021,
+                1.3288004580244888,
+                1.3728636669984553
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 81.886412,
+                "vmaf_v1": 89.315804,
+                "ms_ssim": 0.995765,
+                "cambi": 0.07845,
+                "psnr_y": 34.172663,
+                "psnr_u": 37.141915,
+                "psnr_v": 37.984486,
+                "psnr_all": 35.034097,
+                "ssim_y": 0.983085,
+                "ssim_u": 0.975017,
+                "ssim_v": 0.976222,
+                "ssim_all": 0.980597,
+                "xpsnr_y": 36.5773,
+                "xpsnr_u": 38.7281,
+                "xpsnr_v": 40.4119
+            },
+            "stream_sha256": "317b6f2436c5374b04ea9970106dad3bbf9bcc2dcb73b80da99611a2660a5045",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:48:50.910658-08:00",
+                "finished_local": "2026-12-08T19:49:14.034225-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 81.731833,
+                "startup_ms": 83.446125,
+                "median_ms": 18.941916499999998,
+                "median_input_late_ms": 61.03523,
+                "p95_ms": 27.747708,
+                "p99_ms": 31.750167,
+                "delivered_fps": 30.049304903257145,
+                "deadline_misses": 215,
+                "peak_backlog_frames": 6,
+                "mbps": 4.769587,
+                "target_error_pct": -4.6082600000000085,
+                "cpu_ms_per_frame": 52.541666666666664
+            },
+            "trace_sha256": "4678200a260e6d985c895a11eac812ece490ff438654dcd8ec403af774a52db1"
+        },
+        {
+            "id": "mandelbrot_libx264-zerolatency-fast_8M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-zerolatency-fast",
+            "target_mbps": 8,
+            "bytes": 7603121,
+            "seconds": [
+                1.4549897919932846,
+                1.5710482499853242,
+                1.5995524170284625
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 88.549115,
+                "vmaf_v1": 93.618606,
+                "ms_ssim": 0.997517,
+                "cambi": 0.058814,
+                "psnr_y": 37.387934,
+                "psnr_u": 39.367398,
+                "psnr_v": 40.117544,
+                "psnr_all": 38.036784,
+                "ssim_y": 0.988825,
+                "ssim_u": 0.984373,
+                "ssim_v": 0.98489,
+                "ssim_all": 0.987427,
+                "xpsnr_y": 39.3085,
+                "xpsnr_u": 40.6592,
+                "xpsnr_v": 42.3534
+            },
+            "stream_sha256": "a9b1f3af42fa9bb58d6fbf05266037e96cb64d5446a3971762681ada81af4d23",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:49:22.149474-08:00",
+                "finished_local": "2026-12-08T19:49:47.317776-08:00",
+                "system_sleep_events": 0
+            },
+            "paced": {
+                "first_frame_ms": 87.704,
+                "startup_ms": 89.38925,
+                "median_ms": 20.878791999999997,
+                "median_input_late_ms": 67.60235449999999,
+                "p95_ms": 30.796959,
+                "p99_ms": 33.437458,
+                "delivered_fps": 30.216155981233555,
+                "deadline_misses": 216,
+                "peak_backlog_frames": 6,
+                "mbps": 7.600001,
+                "target_error_pct": -4.999987500000003,
+                "cpu_ms_per_frame": 56.83333333333346
+            },
+            "trace_sha256": "0793b8df6360d97ed42c56825d0dbdb9ad72dcbd23b029492e141a5bd4cd0cde"
+        }
+    ],
+    "errors": {},
+    "complete": true,
+    "scene_encoders": {
+        "mandelbrot": [
+            "libx264-zerolatency-fast"
+        ]
+    }
+}
