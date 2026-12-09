@@ -90,7 +90,7 @@ const fps = (p) =>
     run.suite.frames /
     [...p.seconds].sort((a, b) => a - b)[Math.floor(p.seconds.length / 2)];
 async function get(url) {
-    const r = await fetch(url);
+    const r = await fetch(url, {cache: "no-cache"});
     if (!r.ok) throw Error("Could not load " + url);
     return r.json();
 }

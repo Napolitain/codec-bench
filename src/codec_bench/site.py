@@ -14,7 +14,7 @@ from pathlib import Path
 from .analysis import comparisons, curve_library
 from .encoders import COMPARISON_PROFILES
 from .results import validate
-from .runner import save
+from .runner import digest, save
 
 ASSETS = Path(__file__).with_name("web")
 CHART_URL = "https://registry.npmjs.org/chart.js/-/chart.js-4.6.3.tgz"
@@ -124,6 +124,20 @@ def catalog_entry(run):
     }
 
 
+def render_explorer(dest):
+    # Ship the DOM bindings with the matching controls, even across cached Pages deployments.
+    page = dest / "index.html"
+    html = page.read_text(encoding="utf-8")
+    app = (dest / "app.js").read_text(encoding="utf-8")
+    for name in ("catalog.mjs", "catalog.json"):
+        url = f"./{name}"
+        app = app.replace(f'"{url}"', f'"{url}?v={digest(dest / name)[:16]}"')
+    module = '<script type="module" src="./app.js"></script>'
+    page.write_text(
+        html.replace(module, f'<script type="module">\n{app}</script>'), encoding="utf-8"
+    )
+
+
 def build(results, dest, cache):
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ASSETS, dest, dirs_exist_ok=True)
@@ -148,6 +162,7 @@ def build(results, dest, cache):
         catalog.append(catalog_entry(run))
     catalog.sort(key=lambda row: (row["profile"] == "full", row["id"]), reverse=True)
     save(dest / "catalog.json", catalog)
+    render_explorer(dest)
     diagnostics = results.parent / "diagnostics" / "controls.json"
     if diagnostics.is_file():
         shutil.copyfile(diagnostics, dest / "controls.json")

@@ -370,6 +370,23 @@ def test_build_static_release(bundle, tmp_path, monkeypatch):
     assert (output / "runs" / current.name / "comparisons.json").is_file()
 
 
+def test_cached_mobile_scripts_cannot_bind_to_a_new_page(tmp_path):
+    shutil.copytree(site.ASSETS, tmp_path, dirs_exist_ok=True)
+    catalog = tmp_path / "catalog.json"
+    for revision in ("first", "second"):
+        runner.save(catalog, [revision])
+        # Render from the authored HTML as build does on each deployment.
+        shutil.copyfile(site.ASSETS / "index.html", tmp_path / "index.html")
+        site.render_explorer(tmp_path)
+        page = (tmp_path / "index.html").read_text(encoding="utf-8")
+        assert '<script type="module" src="./app.js"' not in page
+        assert '<script type="module">' in page and 'id="method"' in page
+        assert 'el("method").onchange' in page
+        for name in ("catalog.json", "catalog.mjs"):
+            assert f'"./{name}?v={runner.digest(tmp_path / name)[:16]}"' in page
+            assert f'"./{name}"' not in page
+
+
 def test_contributed_gpu_and_host_identity_in_catalog(bundle):
     manifest = json.loads((bundle / "run.json").read_text())
     manifest["host"].update(os="Linux", arch="x86_64", nvidia="0, RTX A, driver\n1, RTX B, driver")
