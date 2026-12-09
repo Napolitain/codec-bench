@@ -1,4 +1,4 @@
-import { compareCurves, encoderCatalog, sourceCatalog } from "./catalog.mjs";
+import { compareCurves, encoderCatalog, linkedSession, methodNames, otherMachines, sourceCatalog } from "./catalog.mjs";
 const el = (id) => document.getElementById(id);
 const metricNames = {
     psnr_y: "PSNR · luma (dB)",
@@ -32,7 +32,6 @@ const scenes = {
         "Moving edges and thin lines cross a smooth color ramp.",
     ],
 };
-const methodNames = {offline: "Offline", realtime: "Real-time", legacy: "Legacy · unpaced throughput"};
 const codecNames = { h264: "H.264 / AVC", hevc: "H.265 / HEVC", av1: "AV1" };
 function encoderName(id) {
     if (!id) return "";
@@ -174,7 +173,8 @@ function setGroups(preferred) {
         const matching = groups.filter((g) =>
             g.runs.some((r) => r.id === pick.id),
         );
-        const available = matching.length ? matching : groups;
+        const baseline = i ? groups.find((g) => g.key === el("anchor").value) : null;
+        const available = matching.length ? matching : otherMachines(groups, baseline);
         const fallback =
             i === 0
                 ? available.find((g) =>
@@ -262,26 +262,8 @@ function opts(title) {
         },
     };
 }
-function metricLabel(
-    key,
-    protocol = sides.every((s) => s.run.protocol === "sdr1080-v2")
-        ? "sdr1080-v2"
-        : "",
-) {
-    if (protocol === "sdr1080-v2" && key.startsWith("xpsnr_")) {
-        return metricNames[key].replace("XPSNR", "Encode-weighted XPSNR");
-    }
-    return metricNames[key];
-}
-function metricSelector(node, current, change, protocol) {
-    choices(
-        node,
-        Object.keys(metricNames).map((key) => [
-            key,
-            metricLabel(key, protocol),
-        ]),
-        current,
-    );
+function metricSelector(node, current, change) {
+    choices(node, Object.entries(metricNames), current);
     node.onchange = change;
 }
 function curvePanel(metric, index, series) {
@@ -303,17 +285,6 @@ function curvePanel(metric, index, series) {
             .querySelectorAll("select")
             [index].focus({ preventScroll: true });
     });
-    if (
-        metric.startsWith("xpsnr_") &&
-        sides[0].run.protocol !== sides[1].run.protocol
-    ) {
-        box.className = "plot incompatible";
-        box.textContent =
-            "These sessions use different XPSNR masking weights. Choose two v3 sessions for reference-weighted XPSNR.";
-        panel.append(select, box);
-        el("charts").append(panel);
-        return;
-    }
     const readings = node("div", undefined, "readings");
     for (const rows of series) {
         const p = rows.find((p) => p.target_mbps === selectedRate);
@@ -332,7 +303,7 @@ function curvePanel(metric, index, series) {
     canvas.setAttribute("role", "img");
     canvas.setAttribute(
         "aria-label",
-        metricLabel(metric) + " against achieved bitrate",
+        metricNames[metric] + " against achieved bitrate",
     );
     box.append(canvas);
     panel.append(select, readings, box, caption);
@@ -382,9 +353,6 @@ function curvePanel(metric, index, series) {
     const b = compareCurves(...curves);
     if (b?.percent !== undefined) {
         caption.textContent =
-            (run.protocol === "sdr1080-v2" && metric.startsWith("xpsnr_")
-                ? "Legacy encode-side weighting · "
-                : "") +
             (b.coverage < 0.75 ? "Limited overlap · " : "") +
             "BD-rate " +
             (b.percent > 0 ? "+" : "") +
@@ -504,7 +472,7 @@ function render() {
     const switcher = el("chart-switch");
     switcher.replaceChildren(
         ...selectedMetrics.map((m, i) => {
-            const button = node("button", metricLabel(m).split(" · ")[0]);
+            const button = node("button", metricNames[m].split(" · ")[0]);
             button.type = "button";
             button.setAttribute("aria-pressed", i === mobileChart);
             button.onclick = () => {
@@ -615,10 +583,7 @@ async function showDetail(p) {
             timing_source_run: p.timing_source_run,
             device: sides[p.side].group.device,
             protocol: inspected.protocol,
-            xpsnr_weight_source:
-                inspected.protocol === "sdr1080-v2"
-                    ? "encoded candidate (legacy)"
-                    : "lossless reference",
+            xpsnr_weight_source: "lossless reference",
             recipe: inspected.encoders[p.encoder],
             timings_s: p.seconds,
             keyframes: p.keyframes,
@@ -635,7 +600,6 @@ async function showDetail(p) {
             syncUrl();
             drawTimeline();
         },
-        inspected.protocol,
     );
     drawTimeline();
 }
@@ -655,7 +619,7 @@ function drawTimeline() {
         data: {
             datasets: [
                 {
-                    label: metricLabel(k, sides[activePoint.side].run.protocol),
+                    label: metricNames[k],
                     data: detail.frames[k].map((v, i) => ({
                         x: i / run.suite.fps,
                         y: v,
@@ -737,7 +701,7 @@ async function loadPair() {
                     session: s.run.id,
                     device: s.group.device,
                     protocol: s.run.protocol,
-                    comparison_profile: s.run.comparison_profile || "legacy",
+                    comparison_profile: s.run.comparison_profile,
                     latency_contract: s.run.latency_contract,
                     host: s.run.host,
                     recipe: s.run.encoders[s.group.encoder],
@@ -781,7 +745,7 @@ function report(e) {
 }
 function chooseMethod(catalog, method, scene, preferred, codec) {
     sources = sourceCatalog(
-        catalog.filter((r) => (r.comparison_profile || "legacy") === method),
+        catalog.filter((r) => r.comparison_profile === method),
     );
     const selected =
         sources.find((s) => s.key === params.get("source")) ||
@@ -816,17 +780,20 @@ async function main() {
     compact.addEventListener("change", (e) => {
         el("filters").open = !e.matches;
     });
-    const catalog = await get("./catalog.json");
+    const catalog = (await get("./catalog.json")).filter((r) => Object.hasOwn(methodNames, r.comparison_profile));
     if (catalog.length) {
+        const scene = params.get("scene") || "mandelbrot";
         const preferred = sideIds.map((k, i) => ({
             encoder: params.get(k),
-            id: params.get(sessionIds[i]) || params.get("run"),
+            id: linkedSession(catalog, params.get(sessionIds[i]) || params.get("run"), scene, params.get(k)),
         }));
-        const scene = params.get("scene") || "mandelbrot";
+        const unavailable = preferred.some((p, i) =>
+            !p.id && (params.get(sessionIds[i]) || params.get("run"))
+        );
+        el("link-fallback").hidden = !unavailable;
         const linkedRun = catalog.find((r) => preferred.some((p) => p.id === r.id));
-        const available = new Set(catalog.map((r) => r.comparison_profile || "legacy"));
-        const requested = params.get("method") ||
-            (linkedRun && (linkedRun.comparison_profile || "legacy"));
+        const available = new Set(catalog.map((r) => r.comparison_profile));
+        const requested = params.get("method") || linkedRun?.comparison_profile;
         const method = available.has(requested) ? requested :
             Object.keys(methodNames).find((key) => available.has(key));
         for (const [key, name] of Object.entries(methodNames)) {
@@ -841,15 +808,6 @@ async function main() {
             chooseMethod(catalog, el("method").value, source.scene, [{}, {}], el("codec").value);
             loadPair().catch(report);
         };
-        // A legacy link pins both sessions even when it specified no encoder.
-        preferred.forEach((p, i) => {
-            if (p.id)
-                setSessions(
-                    i,
-                    groups.find((g) => g.key === el(sideIds[i]).value),
-                    p.id,
-                );
-        });
         await loadPair();
     } else el("loading").textContent = "The first measured run is pending.";
     el("scene").onchange = () => {

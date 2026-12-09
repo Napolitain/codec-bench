@@ -333,17 +333,28 @@ def test_build_static_release(bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(site, "chart_assets", lambda dest, cache: (dest / "chart.js").touch())
     root = tmp_path / "public"
     shutil.copytree(bundle, root / "results" / bundle.name)
+    current = root / "results" / "20261203T000000Z-a1b2c3d4"
+    shutil.copytree(bundle, current)
+    manifest = json.loads((current / "run.json").read_text())
+    manifest.update(runner.profile_metadata("offline"), id=current.name)
+    for point in manifest["points"]:
+        if point["scene"] == "terrain" or point["target_mbps"] == 1:
+            point["measurement_source_run"] = bundle.name
+    runner.save(current / "run.json", manifest)
     (root / "diagnostics").mkdir()
     runner.save(root / "diagnostics/controls.json", {"measurements": {}})
     output = tmp_path / "site"
     site.build(root / "results", output, tmp_path)
     [entry] = json.loads((output / "catalog.json").read_text())
-    manifest = json.loads((bundle / "run.json").read_text())
-    assert (entry["id"], entry["protocol"], entry["profile"]) == (
-        bundle.name,
-        runner.PROTOCOL,
-        "full",
+    assert (entry["id"], entry["protocol"], entry["comparison_profile"]) == (
+        current.name,
+        encoders.PROFILE_PROTOCOL,
+        "offline",
     )
+    assert entry["archived_curves"] == {"terrain/libx264-medium": bundle.name}
+    assert (output / "runs" / bundle.name / "run.json").read_bytes() == (
+        bundle / "run.json"
+    ).read_bytes()
     assert entry["suite"] == manifest["suite"] and entry["references"] == manifest["references"]
     assert entry["count"] == 18
     assert entry["encoders"] == {"libx264-medium": {"codec": "h264", "device": "Unit CPU"}}
@@ -356,7 +367,7 @@ def test_build_static_release(bundle, tmp_path, monkeypatch):
     assert (output / "controls.json").is_file()
     for scene in sources.SEEDS:
         assert (output / "previews" / f"{scene}.webp").read_bytes()[8:12] == b"WEBP"
-    assert (output / "runs" / bundle.name / "comparisons.json").is_file()
+    assert (output / "runs" / current.name / "comparisons.json").is_file()
 
 
 def test_contributed_gpu_and_host_identity_in_catalog(bundle):

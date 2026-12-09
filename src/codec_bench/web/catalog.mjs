@@ -1,14 +1,23 @@
 "use strict";
 
+export const methodNames = {offline: "Offline", realtime: "Real-time"};
+
+export function linkedSession(entries, id, scene, encoder) {
+    if (!id || entries.some((entry) => entry.id === id)) return id;
+    return entries.find((entry) =>
+        Object.entries(entry.archived_curves || {}).some(([curve, origin]) =>
+            origin === id && (encoder ? curve === scene + "/" + encoder : curve.startsWith(scene + "/"))
+        )
+    )?.id;
+}
+
 // Group sources by the actual samples and playback conditions before offering a pair.
 export function sourceCatalog(entries) {
     const groups = new Map();
     for (const entry of entries) {
         const { width, height, frames, fps } = entry.suite;
-        const protocol = ["sdr1080-v2", "sdr1080-v3"].includes(entry.protocol)
-            ? "sdr1080"
-            : entry.protocol;
-        const profile = entry.comparison_profile || "legacy";
+        const profile = entry.comparison_profile;
+        if (!Object.hasOwn(methodNames, profile)) continue;
         for (const [scene, hash] of Object.entries(entry.references)) {
             const key = [
                 scene,
@@ -17,8 +26,9 @@ export function sourceCatalog(entries) {
                 height,
                 frames,
                 fps,
-                protocol,
-                ...(profile === "legacy" ? [] : [profile, entry.rates.join(",")]),
+                entry.protocol,
+                profile,
+                entry.rates.join(","),
             ].join("/");
             if (!groups.has(key))
                 groups.set(key, { key, scene, hash, profile, entries: [] });
@@ -58,6 +68,14 @@ export function encoderCatalog(source, codec) {
         }
     }
     return [...groups.values()];
+}
+
+export function otherMachines(groups, baseline) {
+    if (!baseline) return groups;
+    const others = groups.filter((g) =>
+        g.cpu !== baseline.cpu || g.os !== baseline.os || g.arch !== baseline.arch
+    );
+    return others.length ? others : groups;
 }
 
 function integralAt(curve, x) {

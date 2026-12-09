@@ -4,6 +4,9 @@ import {
     sourceCatalog,
     encoderCatalog,
     compareCurves,
+    linkedSession,
+    otherMachines,
+    methodNames,
 } from "../src/codec_bench/web/catalog.mjs";
 
 for (const [a, b, expected] of JSON.parse(readFileSync(0, "utf8"))) {
@@ -22,7 +25,9 @@ const original = {
     cpu: "Intel Core i7",
     os: "Linux",
     arch: "x86_64",
-    protocol: "sdr1080-v3",
+    protocol: "sdr1080-v4",
+    comparison_profile: "offline",
+    rates: [1, 2, 3, 5, 8, 12],
     references: { terrain: "hash-a" },
     suite: { frames: 240, width: 1920, height: 1080, fps: 30 },
     encoders: {
@@ -41,7 +46,7 @@ const mac = {
         videotoolbox: { codec: "hevc", device: "Apple M4 Pro" },
     },
 };
-const repeated = { ...original, id: "prior", protocol: "sdr1080-v2" };
+const repeated = { ...original, id: "prior" };
 const differentSource = {
     ...original,
     id: "other-seed",
@@ -84,10 +89,18 @@ const [terrain, gradients] = sourceCatalog([{
 assert.deepEqual(encoderCatalog(terrain, "all").map((g) => g.encoder), ["videotoolbox"]);
 assert.equal(encoderCatalog(gradients, "hevc").length, 0);
 
-const matched = { ...mac, protocol: "sdr1080-v4", comparison_profile: "realtime", rates: [2, 5, 8] };
-const profiles = sourceCatalog([
-    mac, matched, { ...matched, comparison_profile: "offline" }, { ...matched, rates: [3] },
-]);
-assert.equal(profiles.length, 4);
-assert.deepEqual(profiles.map(g => g.profile), ["legacy", "realtime", "offline", "realtime"]);
+const matched = { ...mac, comparison_profile: "realtime", rates: [2, 5, 8] };
+const archive = { ...mac, id: "archive", comparison_profile: undefined, protocol: "sdr1080-v3" };
+const profiles = sourceCatalog([archive, mac, matched, { ...matched, rates: [3] }]);
+assert.deepEqual(Object.values(methodNames), ["Offline", "Real-time"]);
+assert.deepEqual(profiles.map(g => g.profile), ["offline", "realtime", "realtime"]);
 assert.ok(profiles.every(g => g.entries.length === 1));
+const catalog = [{ ...mac, archived_curves: { "terrain/videotoolbox": archive.id } }, original];
+assert.equal(linkedSession(catalog, archive.id, "terrain", "videotoolbox"), mac.id);
+assert.equal(linkedSession(catalog, archive.id, "terrain", null), mac.id);
+assert.equal(linkedSession(catalog, mac.id, "terrain", "videotoolbox"), mac.id);
+assert.equal(linkedSession(catalog, archive.id, "terrain", "nvenc"), undefined);
+assert.equal(linkedSession(catalog, archive.id, "gradients", "videotoolbox"), undefined);
+assert.ok(otherMachines(all, all.find(g => g.cpu === mac.cpu)).every(g => g.cpu === original.cpu));
+assert.deepEqual(otherMachines([all[0]], all[0]), [all[0]]);
+assert.equal(otherMachines(all, null), all);

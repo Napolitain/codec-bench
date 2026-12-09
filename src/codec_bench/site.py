@@ -12,9 +12,9 @@ import urllib.request
 from pathlib import Path
 
 from .analysis import comparisons, curve_library
-from .encoders import PROFILE_PROTOCOL
+from .encoders import COMPARISON_PROFILES
 from .results import validate
-from .runner import PROTOCOL, save
+from .runner import save
 
 ASSETS = Path(__file__).with_name("web")
 CHART_URL = "https://registry.npmjs.org/chart.js/-/chart.js-4.6.3.tgz"
@@ -87,6 +87,19 @@ def device_label(host, recipe):
     return backend_device(host, recipe)
 
 
+def archived_curves(points):
+    """Index curves whose entire rate ladder came from one archived session."""
+    origins = {}
+    for point in points:
+        curve = point["scene"] + "/" + point["encoder"]
+        origins.setdefault(curve, set()).add(point.get("measurement_source_run"))
+    return {
+        curve: next(iter(values))
+        for curve, values in origins.items()
+        if len(values) == 1 and None not in values
+    }
+
+
 def catalog_entry(run):
     host = run["host"]
     return {
@@ -94,7 +107,8 @@ def catalog_entry(run):
         "protocol": run["protocol"],
         "cpu": host["cpu"],
         "profile": run["profile"],
-        "comparison_profile": run.get("comparison_profile", "legacy"),
+        "comparison_profile": run.get("comparison_profile"),
+        "archived_curves": archived_curves(run["points"]),
         "rates": run["rates"],
         "graphics": host.get("nvidia") or host.get("graphics", ""),
         "os": host.get("os", ""),
@@ -117,26 +131,22 @@ def build(results, dest, cache):
     catalog = []
     pilots = sorted((results.parent / "pilots").glob("*/run.json"), reverse=True)
     full = sorted(results.glob("*/run.json"), reverse=True)
+    seen = set()
     for manifest in [*full, *pilots]:
-        if any(item["id"] == manifest.parent.name for item in catalog):
+        if manifest.parent.name in seen:
             continue
         run = validate(manifest.parent, pilot=manifest in pilots)
+        seen.add(run["id"])
         target = dest / "runs" / run["id"]
         shutil.copytree(manifest.parent, target, dirs_exist_ok=True)
+        if run.get("comparison_profile") not in COMPARISON_PROFILES:
+            continue
         save(target / "comparisons.json", comparisons(run))
         (target / "curves.json").write_text(
             json.dumps(curve_library(run), separators=(",", ":"), allow_nan=False), encoding="utf-8"
         )
         catalog.append(catalog_entry(run))
-    catalog.sort(
-        key=lambda row: (
-            row["protocol"] == PROFILE_PROTOCOL,
-            row["protocol"] == PROTOCOL,
-            row["profile"] == "full",
-            row["id"],
-        ),
-        reverse=True,
-    )
+    catalog.sort(key=lambda row: (row["profile"] == "full", row["id"]), reverse=True)
     save(dest / "catalog.json", catalog)
     diagnostics = results.parent / "diagnostics" / "controls.json"
     if diagnostics.is_file():

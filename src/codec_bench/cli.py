@@ -81,7 +81,7 @@ def parser():
     method.add_argument(
         "--preset-set",
         choices=PRESET_SETS,
-        help="Reproduce a legacy throughput session with its original recipe set",
+        help=argparse.SUPPRESS,
     )
     run.add_argument(
         "--keep-streams",
