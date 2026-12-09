@@ -383,9 +383,15 @@ def submit(directory):
         git(["add", "--", f"results/{directory.name}"], clone)
         git(["commit", "-m", title, "-m", body], clone)
         owner = REPO.split("/")[0]
+        remote = "origin"
         if login.casefold() != owner.casefold():
             gh(["repo", "fork", REPO, "--clone=false", "--remote=false"])
-        remote = f"https://github.com/{login}/codec-bench.git"
+            remote = "contributor"
+            git(["remote", "add", remote, f"https://github.com/{login}/codec-bench.git"], clone)
+            git(
+                ["fetch", "--no-tags", "--depth=1", remote, "HEAD:refs/remotes/contributor/HEAD"],
+                clone,
+            )
         publish_branch(clone, remote, branch, directory.name)
         text_file = Path(temp) / "body.txt"
         text_file.write_text(body, encoding="utf-8")

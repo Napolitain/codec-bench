@@ -237,7 +237,8 @@ def test_legacy_numeric_ladder_and_cpu_only_inventory_remain_readable(bundle):
     assert results.validate(bundle)["host"] == {"cpu": "Unit CPU"}
 
 
-def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
+@pytest.mark.parametrize("login,remote", [("contributor", "contributor"), ("napolitain", "origin")])
+def test_publish_only_result_and_reuse_pr(bundle, monkeypatch, login, remote):
     touched = []
     prurl = "https://example.org/pull/17"
     run = results.validate(bundle)
@@ -248,7 +249,7 @@ def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
     def fake_gh(args, cwd=None):
         touched.append(args)
         if args[:2] == ["api", "user"]:
-            return "contributor"
+            return login
         if args[:2] == ["pr", "list"]:
             return "[]"
         if args[:2] == ["repo", "clone"]:
@@ -265,7 +266,16 @@ def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
     monkeypatch.setattr(results, "gh", fake_gh)
     monkeypatch.setattr(results, "git", lambda args, cwd: touched.append(args))
     assert results.submit(bundle) == prurl
-    assert any(args[:2] == ["repo", "fork"] for args in touched)
+    assert any(args[:2] == ["repo", "fork"] for args in touched) == (remote != "origin")
+    assert any(args[-3:] == ["push", remote, "results/" + bundle.name] for args in touched)
+    if remote == "contributor":
+        assert [
+            "fetch",
+            "--no-tags",
+            "--depth=1",
+            remote,
+            "HEAD:refs/remotes/contributor/HEAD",
+        ] in touched
     assert ["add", "--", f"results/{bundle.name}"] in touched
     monkeypatch.setattr(
         results,
