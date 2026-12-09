@@ -6006,6 +6006,522 @@
                 "system_sleep_events": 0
             },
             "trace_sha256": "a89e17fbae24267c64fd3750a2e90cde3f31edfa11eda032e1090b44b89729eb"
+        },
+        {
+            "id": "gradients_libx264-fast_1M",
+            "scene": "gradients",
+            "encoder": "libx264-fast",
+            "target_mbps": 1,
+            "bytes": 570121,
+            "seconds": [
+                1.3040043340006378,
+                1.3945583749737125,
+                1.4328808749851305
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 96.981741,
+                "vmaf_v1": 88.876329,
+                "ms_ssim": 0.999786,
+                "cambi": 0.0,
+                "psnr_y": 54.140401,
+                "psnr_u": 59.598488,
+                "psnr_v": 59.048444,
+                "psnr_all": 55.287197,
+                "ssim_y": 0.999457,
+                "ssim_u": 0.999768,
+                "ssim_v": 0.999739,
+                "ssim_all": 0.999556,
+                "xpsnr_y": 51.4718,
+                "xpsnr_u": 55.5925,
+                "xpsnr_v": 55.0246
+            },
+            "stream_sha256": "d0a14628f779a589d5188f3c35b35780568ae33e88655a2ad313c5ad6c1c2166",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:29:28.319207-08:00",
+                "finished_local": "2026-12-08T19:30:21.337804-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "57e9198998ad3ffba92a243a05e9ec4d1ab178dc3c7247f927d357ab69330571"
+        },
+        {
+            "id": "gradients_libx264-fast_2M",
+            "scene": "gradients",
+            "encoder": "libx264-fast",
+            "target_mbps": 2,
+            "bytes": 831856,
+            "seconds": [
+                1.1856926250038669,
+                1.274653667001985,
+                1.3199996249750257
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.065251,
+                "vmaf_v1": 89.784446,
+                "ms_ssim": 0.999928,
+                "cambi": 0.0,
+                "psnr_y": 59.683333,
+                "psnr_u": 64.129886,
+                "psnr_v": 63.672127,
+                "psnr_all": 60.690288,
+                "ssim_y": 0.999807,
+                "ssim_u": 0.999895,
+                "ssim_v": 0.999879,
+                "ssim_all": 0.999834,
+                "xpsnr_y": 59.0171,
+                "xpsnr_u": 60.6544,
+                "xpsnr_v": 59.8554
+            },
+            "stream_sha256": "8b250b233d604fda06023ca1e7a38b89938e24107d22cb8f879d46bff4448105",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:30:21.396978-08:00",
+                "finished_local": "2026-12-08T19:30:51.866466-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "25524f92b9c12f1a439a7db1e1154f57ec48d050d1b68fbe5bdd4e64fba9b13f"
+        },
+        {
+            "id": "gradients_libx264-fast_3M",
+            "scene": "gradients",
+            "encoder": "libx264-fast",
+            "target_mbps": 3,
+            "bytes": 988896,
+            "seconds": [
+                1.2137466249987483,
+                1.333289792004507,
+                1.358989082975313
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.339668,
+                "vmaf_v1": 90.032059,
+                "ms_ssim": 0.999964,
+                "cambi": 0.0,
+                "psnr_y": 62.359355,
+                "psnr_u": 66.404533,
+                "psnr_v": 65.879227,
+                "psnr_all": 63.293642,
+                "ssim_y": 0.999882,
+                "ssim_u": 0.99993,
+                "ssim_v": 0.99992,
+                "ssim_all": 0.999896,
+                "xpsnr_y": 62.7385,
+                "xpsnr_u": 62.7202,
+                "xpsnr_v": 61.9091
+            },
+            "stream_sha256": "1d4c9136256215e44612edf929d8d1336d49c6a918eae66b7ee527caf40b51c9",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:30:51.924662-08:00",
+                "finished_local": "2026-12-08T19:31:22.489956-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "e2593b9359d4ea10ac92cfb7073850319112ad4bb2087c2ba586aaa071ba6288"
+        },
+        {
+            "id": "gradients_libx264-fast_5M",
+            "scene": "gradients",
+            "encoder": "libx264-fast",
+            "target_mbps": 5,
+            "bytes": 1102293,
+            "seconds": [
+                1.2420292920141947,
+                1.3764715419965796,
+                1.3800422500062268
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.515164,
+                "vmaf_v1": 90.181865,
+                "ms_ssim": 0.999987,
+                "cambi": 0.0,
+                "psnr_y": 65.749712,
+                "psnr_u": 68.570786,
+                "psnr_v": 68.096923,
+                "psnr_all": 66.451484,
+                "ssim_y": 0.999949,
+                "ssim_u": 0.999951,
+                "ssim_v": 0.999944,
+                "ssim_all": 0.999948,
+                "xpsnr_y": 66.6374,
+                "xpsnr_u": 64.0104,
+                "xpsnr_v": 63.161
+            },
+            "stream_sha256": "b53c614f4c285903896020092a58377ee23ee7ccacd7474fd4ad673f172109e1",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:31:22.549680-08:00",
+                "finished_local": "2026-12-08T19:31:53.604314-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "e802ac353163ec3304db3711dd93f662bcd30ccc0ec38643b4225fc52375961b"
+        },
+        {
+            "id": "gradients_libx264-fast_8M",
+            "scene": "gradients",
+            "encoder": "libx264-fast",
+            "target_mbps": 8,
+            "bytes": 1135878,
+            "seconds": [
+                1.244953916000668,
+                1.3668429999961518,
+                1.3703440829995088
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.598861,
+                "vmaf_v1": 90.256726,
+                "ms_ssim": 0.999996,
+                "cambi": 0.0,
+                "psnr_y": 68.261727,
+                "psnr_u": 70.919892,
+                "psnr_v": 70.436408,
+                "psnr_all": 68.92659,
+                "ssim_y": 0.999985,
+                "ssim_u": 0.999963,
+                "ssim_v": 0.999956,
+                "ssim_all": 0.999977,
+                "xpsnr_y": 70.6233,
+                "xpsnr_u": 64.5882,
+                "xpsnr_v": 63.7148
+            },
+            "stream_sha256": "52f4d7be0baf38b4960a3fe435502b46bb68c4d350ee5006a16668c4cac4a6e0",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:31:53.666304-08:00",
+                "finished_local": "2026-12-08T19:32:24.728463-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "580fabab760eda7bda5e03d8186ebe6e4ddd5a8d677a5374fefd294ffb25290b"
+        },
+        {
+            "id": "gradients_libx264-fast_12M",
+            "scene": "gradients",
+            "encoder": "libx264-fast",
+            "target_mbps": 12,
+            "bytes": 1158467,
+            "seconds": [
+                1.2401882080012,
+                1.3699790829850826,
+                1.3806742090091575
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.640302,
+                "vmaf_v1": 90.290321,
+                "ms_ssim": 0.999998,
+                "cambi": 0.0,
+                "psnr_y": 70.416523,
+                "psnr_u": 73.488799,
+                "psnr_v": 72.917952,
+                "psnr_all": 71.160762,
+                "ssim_y": 0.999993,
+                "ssim_u": 0.999977,
+                "ssim_v": 0.99997,
+                "ssim_all": 0.999987,
+                "xpsnr_y": 72.5625,
+                "xpsnr_u": 66.3609,
+                "xpsnr_v": 65.1619
+            },
+            "stream_sha256": "91743660349e7f182d8d0d814ee31c583d5274cbfe04f98a5557a9b82ca99b23",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:32:24.788380-08:00",
+                "finished_local": "2026-12-08T19:32:55.740338-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "08bcc75eed023bdce449aaa95b2f3c923f9d8fdb38a3d840910b4b16c5666c98"
+        },
+        {
+            "id": "gradients_libx264-veryslow_1M",
+            "scene": "gradients",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 1,
+            "bytes": 468212,
+            "seconds": [
+                4.408194916992215,
+                4.508579374989495,
+                4.511114166001789
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.269556,
+                "vmaf_v1": 89.086639,
+                "ms_ssim": 0.999828,
+                "cambi": 0.0,
+                "psnr_y": 55.130076,
+                "psnr_u": 59.91241,
+                "psnr_v": 59.389426,
+                "psnr_all": 56.183676,
+                "ssim_y": 0.999562,
+                "ssim_u": 0.999793,
+                "ssim_v": 0.999778,
+                "ssim_all": 0.999636,
+                "xpsnr_y": 53.3725,
+                "xpsnr_u": 56.4908,
+                "xpsnr_v": 56.0048
+            },
+            "stream_sha256": "ec674cd39b56e1f0183c2f488e7fee0563eb9ef21d95a598c1080eae805de07c",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:32:55.801959-08:00",
+                "finished_local": "2026-12-08T19:33:36.016557-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "0b82e36240e0a42d99f505c295f7bde8df69cbdbe70cf673d91cfc9efbce8b4e"
+        },
+        {
+            "id": "gradients_libx264-veryslow_2M",
+            "scene": "gradients",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 2,
+            "bytes": 676552,
+            "seconds": [
+                4.411302874999819,
+                4.512279082991881,
+                4.572415625007125
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.07501,
+                "vmaf_v1": 89.796308,
+                "ms_ssim": 0.999936,
+                "cambi": 0.0,
+                "psnr_y": 60.604106,
+                "psnr_u": 64.352525,
+                "psnr_v": 63.766164,
+                "psnr_all": 61.479512,
+                "ssim_y": 0.999821,
+                "ssim_u": 0.999911,
+                "ssim_v": 0.999898,
+                "ssim_all": 0.999849,
+                "xpsnr_y": 60.5576,
+                "xpsnr_u": 61.7924,
+                "xpsnr_v": 61.0405
+            },
+            "stream_sha256": "346eb9f1c872f5b74f5ed7c2bf71a80148262571aa5deaf438ec1bbd8eef9469",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:33:36.081578-08:00",
+                "finished_local": "2026-12-08T19:34:16.172756-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "c433bdd238ae59970bb5bb4a96b721f7129ccbaae2dab54ebdb4f7007d6b1293"
+        },
+        {
+            "id": "gradients_libx264-veryslow_3M",
+            "scene": "gradients",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 3,
+            "bytes": 801601,
+            "seconds": [
+                4.37692275000154,
+                4.501438709005015,
+                4.5003429999924265
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.345213,
+                "vmaf_v1": 90.035891,
+                "ms_ssim": 0.999975,
+                "cambi": 0.0,
+                "psnr_y": 64.107046,
+                "psnr_u": 66.724372,
+                "psnr_v": 65.997955,
+                "psnr_all": 64.733238,
+                "ssim_y": 0.999912,
+                "ssim_u": 0.999942,
+                "ssim_v": 0.999931,
+                "ssim_all": 0.99992,
+                "xpsnr_y": 64.748,
+                "xpsnr_u": 63.6137,
+                "xpsnr_v": 62.7409
+            },
+            "stream_sha256": "1af55c90adeb70886ef6b6b1a4407c79e1f6e3ff25566dd7a6dc9cd9d5ae5eeb",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:34:16.234865-08:00",
+                "finished_local": "2026-12-08T19:34:56.211144-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "e54ec6a7f13e3bdd579a4119567d47dbdc496c3c24f4f5674a3acc4c7728c561"
+        },
+        {
+            "id": "gradients_libx264-veryslow_5M",
+            "scene": "gradients",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 5,
+            "bytes": 893502,
+            "seconds": [
+                4.330734459013911,
+                4.480957291001687,
+                4.4799502920068335
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.535101,
+                "vmaf_v1": 90.203031,
+                "ms_ssim": 0.999992,
+                "cambi": 0.0,
+                "psnr_y": 67.658417,
+                "psnr_u": 69.711404,
+                "psnr_v": 69.11279,
+                "psnr_all": 68.165551,
+                "ssim_y": 0.999965,
+                "ssim_u": 0.99996,
+                "ssim_v": 0.999953,
+                "ssim_all": 0.999962,
+                "xpsnr_y": 68.7104,
+                "xpsnr_u": 64.7504,
+                "xpsnr_v": 63.8464
+            },
+            "stream_sha256": "633e2d46db1065d42a1b74ffabe8c65030dd925113bba8418b2114f160f9d963",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:34:56.270447-08:00",
+                "finished_local": "2026-12-08T19:35:35.962893-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d8f40f73afbaf569e3c152ab85ae1a57dd26a5bc89a9198a93a34b4bebda2ab0"
+        },
+        {
+            "id": "gradients_libx264-veryslow_8M",
+            "scene": "gradients",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 8,
+            "bytes": 926723,
+            "seconds": [
+                4.261410500010243,
+                4.436725125007797,
+                4.453003250004258
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.612908,
+                "vmaf_v1": 90.271697,
+                "ms_ssim": 0.999998,
+                "cambi": 0.0,
+                "psnr_y": 71.682371,
+                "psnr_u": 72.940292,
+                "psnr_v": 72.180433,
+                "psnr_all": 71.950957,
+                "ssim_y": 0.999991,
+                "ssim_u": 0.999974,
+                "ssim_v": 0.999967,
+                "ssim_all": 0.999984,
+                "xpsnr_y": 73.1631,
+                "xpsnr_u": 66.1224,
+                "xpsnr_v": 65.0067
+            },
+            "stream_sha256": "7edc9697ab49aa59f8bc0bf775f478adb100ada9555404e3ca33a178cab61744",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:35:36.027490-08:00",
+                "finished_local": "2026-12-08T19:36:15.643335-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "b5318bfc021149cab5f22286ff2847272913104daba3f8e58cd3a6e71ec4f7af"
+        },
+        {
+            "id": "gradients_libx264-veryslow_12M",
+            "scene": "gradients",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 12,
+            "bytes": 937520,
+            "seconds": [
+                4.2504222500137985,
+                4.388381917000515,
+                4.379597541003022
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.655409,
+                "vmaf_v1": 90.305353,
+                "ms_ssim": 0.999999,
+                "cambi": 0.0,
+                "psnr_y": 74.456129,
+                "psnr_u": 75.383085,
+                "psnr_v": 74.500823,
+                "psnr_all": 74.605187,
+                "ssim_y": 0.999995,
+                "ssim_u": 0.999983,
+                "ssim_v": 0.999977,
+                "ssim_all": 0.99999,
+                "xpsnr_y": 74.977,
+                "xpsnr_u": 67.5172,
+                "xpsnr_v": 66.2425
+            },
+            "stream_sha256": "fb70fa701d05662af19d2b515e551b28fbcc711d90987fac150f27210cc00b11",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T19:36:15.701131-08:00",
+                "finished_local": "2026-12-08T19:36:55.167041-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "24c315841fe3f86998056c19e13c793ec4a57197fefa00bb4bb96be90bcd2d43"
         }
     ],
     "errors": {},
@@ -6038,7 +6554,9 @@
         "gradients": [
             "libsvtav1-rtc-10",
             "libsvtav1-rtc-12",
-            "libaom-av1-realtime-8"
+            "libaom-av1-realtime-8",
+            "libx264-fast",
+            "libx264-veryslow"
         ]
     }
 }
