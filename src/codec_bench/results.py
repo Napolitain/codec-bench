@@ -288,6 +288,15 @@ def validate(directory: Path, *, pilot=False):
     }
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
     for p in run["points"]:
+        if "measurement_source_run" in p:
+            source = p["measurement_source_run"]
+            require(
+                method == "offline"
+                and isinstance(source, str)
+                and RUN_ID.fullmatch(source)
+                and source != run["id"],
+                "Invalid offline measurement source",
+            )
         require(
             isinstance(p["id"], str)
             and type(p["target_mbps"]) is int
@@ -343,6 +352,7 @@ def submit(directory):
             return pr["url"]
     title = f"feat(results): add {run['host']['cpu']} benchmark {run['id']}"
     method = run.get("comparison_profile", "legacy throughput")
+    reused = sum("measurement_source_run" in p for p in run["points"])
     body = (
         f"What: Add {method} 1080p30 run {run['id']}.\n\n"
         "Why: Compare measured hardware and software curves.\n\n"
@@ -350,6 +360,11 @@ def submit(directory):
         f"Result: Validated {len(run['points'])} points and their frame traces. "
         "Device probe outcomes are in run.json."
     )
+    if reused:
+        body += (
+            f" Counts by origin are {len(run['points']) - reused} newly measured and "
+            f"{reused} carried forward from v3. Each carried point records its source run ID."
+        )
     with tempfile.TemporaryDirectory() as temp:
         clone = Path(temp) / "repo"
         gh(["repo", "clone", REPO, str(clone), "--", "--depth", "1"])

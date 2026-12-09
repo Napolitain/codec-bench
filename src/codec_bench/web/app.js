@@ -611,6 +611,8 @@ async function showDetail(p) {
     el("settings").textContent = JSON.stringify(
         {
             run: inspected.id,
+            measurement_source_run: p.measurement_source_run,
+            timing_source_run: p.timing_source_run,
             device: sides[p.side].group.device,
             protocol: inspected.protocol,
             xpsnr_weight_source:

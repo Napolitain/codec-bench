@@ -83,6 +83,65 @@ def bundle(tmp_path, request):
     return directory
 
 
+@pytest.mark.parametrize("keep", [False, True])
+def test_fill_offline_gaps_from_verified_evidence(bundle, tmp_path, keep):
+    old = results.validate(bundle)
+    point = old["points"][0]
+    point["timing_source_run"] = "20261201T000000Z-12345678"
+    archive = tmp_path / "streams" / old["id"] / (point["id"] + ".mkv")
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"original scored file")
+    point["stream_sha256"] = runner.digest(archive)
+    runner.save(bundle / "run.json", old)
+    old = results.validate(bundle)
+    dest = tmp_path / "20261203T000000Z-a1b2c3d4"
+    dest.mkdir()
+    run = {**old, **runner.profile_metadata("offline"), "id": dest.name, "points": []}
+    with pytest.raises(ValueError, match="host, tools"):
+        runner.carry_points(tmp_path, bundle, old, dest, {**run, "tools": {}}, keep)
+    with pytest.raises(ValueError, match="v3"):
+        runner.carry_points(
+            tmp_path, bundle, {**old, "protocol": runner.LEGACY_PROTOCOL}, dest, run, keep
+        )
+    changed = {
+        point["encoder"]: {**old["encoders"][point["encoder"]], "options": ["-preset", "slow"]}
+    }
+    assert runner.carry_points(tmp_path, bundle, old, dest, {**run, "encoders": changed}, keep) == 0
+    archive.write_bytes(b"replaced")
+    with pytest.raises(ValueError, match="hash differs"):
+        runner.carry_points(tmp_path, bundle, old, dest, run, keep)
+    assert not run["points"]
+    archive.write_bytes(b"original scored file")
+    wanted = [point] if keep else old["points"]
+    assert runner.carry_points(tmp_path, bundle, old, dest, run, keep) == len(wanted)
+    assert runner.carry_points(tmp_path, bundle, old, dest, run, keep) == 0
+    assert run["points"] == [{**p, "measurement_source_run": old["id"]} for p in wanted]
+    assert json.loads((dest / "run.json").read_text())["points"] == run["points"]
+    assert (tmp_path / "streams" / run["id"] / archive.name).is_file() == keep
+    assert runner.digest(dest / "traces" / (point["id"] + ".json.gz")) == point["trace_sha256"]
+
+
+@pytest.mark.parametrize("options", [{"preset_set": "realtime"}, {"smoke": True}, {"fresh": True}])
+def test_offline_archive_cannot_seed_other_measurements(tmp_path, options):
+    with pytest.raises(ValueError, match="full, resumable offline run"):
+        runner.benchmark(tmp_path, reuse=(tmp_path, {}), **options)
+
+
+def test_published_offline_source_must_name_a_different_run(bundle):
+    run = results.validate(bundle)
+    run["points"][0]["measurement_source_run"] = "20261201T000000Z-12345678"
+    runner.save(bundle / "run.json", run)
+    with pytest.raises(ValueError, match="measurement source"):
+        results.validate(bundle)
+    run.update(runner.profile_metadata("offline"))
+    runner.save(bundle / "run.json", run)
+    results.validate(bundle)
+    run["points"][0]["measurement_source_run"] = run["id"]
+    runner.save(bundle / "run.json", run)
+    with pytest.raises(ValueError, match="measurement source"):
+        results.validate(bundle)
+
+
 def test_public_bundle_and_edits(bundle):
     run = results.validate(bundle)
     assert len(run["points"]) == 18
@@ -181,6 +240,10 @@ def test_legacy_numeric_ladder_and_cpu_only_inventory_remain_readable(bundle):
 def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
     touched = []
     prurl = "https://example.org/pull/17"
+    run = results.validate(bundle)
+    run.update(runner.profile_metadata("offline"))
+    run["points"][0]["measurement_source_run"] = "20261201T000000Z-12345678"
+    runner.save(bundle / "run.json", run)
 
     def fake_gh(args, cwd=None):
         touched.append(args)
@@ -195,6 +258,7 @@ def test_publish_only_result_and_reuse_pr(bundle, monkeypatch):
             assert (Path(cwd) / "results" / bundle.name / "run.json").is_file()
             body = Path(args[args.index("--body-file") + 1]).read_text()
             assert all(label in body for label in ("What:", "Why:", "How:", "Result:"))
+            assert "17 newly measured and 1 carried forward from v3" in body
             return prurl
         return ""
 

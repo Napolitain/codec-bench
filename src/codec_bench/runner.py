@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import os
+import shutil
 import tempfile
 import time
 import uuid
@@ -238,9 +239,67 @@ def profile_metadata(preset_set):
     return {"preset_set": preset_set} if preset_set != "baseline" else {}
 
 
+def copy_verified(source, dest, expected):
+    temp = dest.with_suffix(".tmp")
+    shutil.copyfile(source, temp)
+    if digest(temp) != expected:
+        temp.unlink()
+        raise ValueError(f"Archived evidence hash differs for {source.name}")
+    temp.replace(dest)
+
+
+def carry_points(cache, original, old, directory, run, keep_streams):
+    if (old["protocol"], run["protocol"], run.get("comparison_profile")) != (
+        "sdr1080-v3",
+        "sdr1080-v4",
+        "offline",
+    ):
+        raise ValueError("Only sdr1080-v3 measurements can seed the offline profile")
+    keys = ("host", "tools", "suite", "references", "rates", "repetitions")
+    if any(old[key] != run[key] for key in keys):
+        raise ValueError("Source measurements must match host, tools and measurement settings")
+    recipes_by_id = json.loads(json.dumps(run["encoders"]))
+    streams = cache / "streams"
+    output = streams / directory.name
+    if keep_streams:
+        output.mkdir(parents=True, exist_ok=True)
+    traces = directory / "traces"
+    traces.mkdir(exist_ok=True)
+    existing = {p["id"] for p in run["points"]}
+    copied = 0
+    for p in old["points"]:
+        name = p["id"]
+        encoder = p["encoder"]
+        if name in existing or recipes_by_id.get(encoder) != old["encoders"][encoder]:
+            continue
+        video = streams / old["id"] / (name + ".mkv")
+        if keep_streams and not video.is_file():
+            continue
+        trace = original / "traces" / (name + ".json.gz")
+        if keep_streams:
+            copy_verified(video, output / video.name, p["stream_sha256"])
+        elif video.is_file() and digest(video) != p["stream_sha256"]:
+            raise ValueError(f"Archived evidence hash differs for {video.name}")
+        copy_verified(trace, traces / trace.name, p["trace_sha256"])
+        run["points"].append({**p, "measurement_source_run": old["id"]})
+        run["errors"].pop(name, None)
+        save(directory / "run.json", run)
+        copied += 1
+    return copied
+
+
 def benchmark(
-    cache: Path, smoke=False, fresh=False, keep_streams=False, preset_set="offline", rtc_rates=None
+    cache: Path,
+    smoke=False,
+    fresh=False,
+    keep_streams=False,
+    preset_set="offline",
+    rtc_rates=None,
+    *,
+    reuse=None,
 ):
+    if reuse is not None and (preset_set != "offline" or smoke or fresh):
+        raise ValueError("Archived v3 measurements require a full, resumable offline run")
     rates = select_rates(preset_set, rtc_rates)
     suite = SMOKE if smoke else FULL
     profile = "smoke" if smoke else "full"
@@ -283,6 +342,10 @@ def benchmark(
             meta["encoders"][name]["probe_2mbps"] = settings
         meta.update(profile_metadata(preset_set))
         directory, run = begin(cache, meta, fresh)
+        if reuse is not None:
+            original, old = reuse
+            count = carry_points(cache, original, old, directory, run, keep_streams)
+            print(f"Reused {count} archived points from {old['id']}", flush=True)
         if not smoke and not run["complete"]:
             sample = reference(cache / "references", "mandelbrot", SMOKE)
             verify_alignment(tools, sample, scratch)

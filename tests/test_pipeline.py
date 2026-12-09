@@ -270,6 +270,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         ["run", "--fresh", "--keep-streams"],
         ["run", "--preset-set", "supplemental"],
         ["run", "--comparison-profile", "realtime", "--rtc-rates", "1", "8"],
+        ["run", "--reuse-offline", str(tmp_path)],
         ["submit"],
         ["validate", str(tmp_path)],
         ["site"],
@@ -280,9 +281,19 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     cache = tmp_path.resolve()
     assert handlers.mock_calls == [
         *(call.reference(cache / "references", scene, sources.SMOKE) for scene in sources.SEEDS),
-        call.benchmark(cache, False, True, True, "offline", None),
-        call.benchmark(cache, False, False, False, "supplemental", None),
-        call.benchmark(cache, False, False, False, "realtime", [1, 8]),
+        call.benchmark(cache, False, True, True, "offline", None, reuse=None),
+        call.benchmark(cache, False, False, False, "supplemental", None, reuse=None),
+        call.benchmark(cache, False, False, False, "realtime", [1, 8], reuse=None),
+        call.validate(tmp_path),
+        call.benchmark(
+            cache,
+            False,
+            False,
+            False,
+            "offline",
+            None,
+            reuse=(tmp_path, handlers.validate.return_value),
+        ),
         call.submit(cache / "runs" / "latest"),
         call.validate(tmp_path),
         call.build(Path("results"), Path("_site"), cache),
@@ -290,7 +301,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         call.replay(cache, Path("run.json"), "point", "anchor"),
     ]
 
-    def broken(*a):
+    def broken(*args, **kwargs):
         raise ValueError("Invalid run")
 
     monkeypatch.setattr(cli, "benchmark", broken)

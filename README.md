@@ -42,6 +42,8 @@ The integer generators write planar Y, Cb and Cr into Y4M. SHA-256 covers ordere
 
 The default `uv run codec-bench run` selects **Offline**. It measures bitrate, quality and unpaced file-encoding throughput. x264 and x265 each use fast, medium, slow and veryslow. SVT-AV1 uses random-access presets 2, 4, 6, 8 and 10. libaom uses good-quality mode at cpu-used 6 with its normal lookahead. Available hardware encoders use their offline recipes below.
 
+To fill gaps on the machine that collected a full v3 run, use `uv run codec-bench run --reuse-offline results/V3_RUN_ID --keep-streams`. The source bundle must validate and match the current host, toolchain, reference hashes, suite, rates and repetition count. Each reused point needs an identical encoder recipe and a validated frame trace. Point details show the original measurement run and preserve any earlier timing provenance. Available scored streams under `.codec-bench/streams/V3_RUN_ID/` are checked against their recorded SHA-256. With `--keep-streams`, a missing stream gets a fresh encode. Omit that flag to reuse the published measurements and frame traces alone. New presets always receive fresh measurements. Real-time measurements always require their own paced run.
+
 **Real-time** adds an independent paced pass to each operating point. Use the same run command with `--comparison-profile realtime`. The default matrix is 45 points across three scenes, five recipes and 2, 5 and 8 Mbps. To select a smaller ladder, use e.g. `--rtc-rates 2 8` with this profile. Supply one to three distinct ascending targets from the six standard rates. Both profiles support `--smoke`, `--fresh`, `--keep-streams`, resume and submission.
 
 | Real-time encoder | Recipes | Latency and rate-control settings |
