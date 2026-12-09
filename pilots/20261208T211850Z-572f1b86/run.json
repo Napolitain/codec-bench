@@ -2909,6 +2909,1038 @@
                 "system_sleep_events": 0
             },
             "trace_sha256": "628a2e2a3391352d1ad8b8c8c1bcc0a38c3e4a81727fbc1d79b6c202470b23cf"
+        },
+        {
+            "id": "terrain_libsvtav1-rtc-12_1M",
+            "scene": "terrain",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 1,
+            "bytes": 1020975,
+            "seconds": [
+                0.7620504160004202,
+                0.7529759170138277,
+                0.7552032910170965
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 89.889617,
+                "vmaf_v1": 91.382572,
+                "ms_ssim": 0.989052,
+                "cambi": 6.170241753e-07,
+                "psnr_y": 39.629369,
+                "psnr_u": 42.387803,
+                "psnr_v": 42.388527,
+                "psnr_all": 40.369702,
+                "ssim_y": 0.952966,
+                "ssim_u": 0.956325,
+                "ssim_v": 0.956326,
+                "ssim_all": 0.954086,
+                "xpsnr_y": 37.3143,
+                "xpsnr_u": 39.988,
+                "xpsnr_v": 39.9873
+            },
+            "stream_sha256": "e4d60c8d09f80609a2c56ce33ba00c69c49dddeff04e004768ac11aae8ead651",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:20:13.433914-08:00",
+                "finished_local": "2026-12-08T18:20:58.677464-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "3ecd6bc9c708ea91497028177228088008d2c05ce02d237193e77c70b6c9b480"
+        },
+        {
+            "id": "terrain_libsvtav1-rtc-12_2M",
+            "scene": "terrain",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 2,
+            "bytes": 1981376,
+            "seconds": [
+                0.8476219160074834,
+                0.8171040839806665,
+                0.8194868749997113
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 96.231747,
+                "vmaf_v1": 96.82552,
+                "ms_ssim": 0.99567,
+                "cambi": 0.0,
+                "psnr_y": 42.98168,
+                "psnr_u": 45.831599,
+                "psnr_v": 45.831221,
+                "psnr_all": 43.7409,
+                "ssim_y": 0.978431,
+                "ssim_u": 0.980373,
+                "ssim_v": 0.980376,
+                "ssim_all": 0.979079,
+                "xpsnr_y": 40.8974,
+                "xpsnr_u": 43.9039,
+                "xpsnr_v": 43.902
+            },
+            "stream_sha256": "595ddfe8f2c4b6250b2f62eea5c02e502a3697be3fe5d9e7797051993e429682",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:20:58.733763-08:00",
+                "finished_local": "2026-12-08T18:21:23.543385-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "b0d91131e870519f00c9908ed1a09e392c897bb63042182312e28cb203a4128c"
+        },
+        {
+            "id": "terrain_libsvtav1-rtc-12_3M",
+            "scene": "terrain",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 3,
+            "bytes": 2945983,
+            "seconds": [
+                0.9391962499939837,
+                0.897465457994258,
+                0.8917344590008724
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.821423,
+                "vmaf_v1": 98.133886,
+                "ms_ssim": 0.997078,
+                "cambi": 1.556829678e-07,
+                "psnr_y": 44.388282,
+                "psnr_u": 46.670003,
+                "psnr_v": 46.670753,
+                "psnr_all": 45.024358,
+                "ssim_y": 0.984376,
+                "ssim_u": 0.983716,
+                "ssim_v": 0.983735,
+                "ssim_all": 0.984159,
+                "xpsnr_y": 42.5093,
+                "xpsnr_u": 44.7029,
+                "xpsnr_v": 44.7029
+            },
+            "stream_sha256": "0ef4cefc7f2f283be87cbea5250333529dc617d2cf1cdc8506b4760aac863b49",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:21:23.600233-08:00",
+                "finished_local": "2026-12-08T18:21:49.533512-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "873cd4c92a777269a828096e00f1b076108adb1c3db6e692f84478ff79263028"
+        },
+        {
+            "id": "terrain_libsvtav1-rtc-12_5M",
+            "scene": "terrain",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 5,
+            "bytes": 4796928,
+            "seconds": [
+                1.1011336249939632,
+                1.0867250419978518,
+                1.0408016669971403
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.619108,
+                "vmaf_v1": 98.824623,
+                "ms_ssim": 0.99801,
+                "cambi": 1.81072478e-08,
+                "psnr_y": 45.726579,
+                "psnr_u": 47.931618,
+                "psnr_v": 47.926969,
+                "psnr_all": 46.344413,
+                "ssim_y": 0.988451,
+                "ssim_u": 0.987624,
+                "ssim_v": 0.987617,
+                "ssim_all": 0.988174,
+                "xpsnr_y": 44.1113,
+                "xpsnr_u": 45.9012,
+                "xpsnr_v": 45.8931
+            },
+            "stream_sha256": "989f0d31ab07bbdff8db2823dc7f4a966148255867d82eceb2c7f6970f9bb025",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:21:49.589405-08:00",
+                "finished_local": "2026-12-08T18:22:16.833401-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "8be379ede9aad646a502dacf3c59847f1e9f5d777a20c2e3a6695e80cb108147"
+        },
+        {
+            "id": "terrain_libsvtav1-rtc-12_8M",
+            "scene": "terrain",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 8,
+            "bytes": 7032077,
+            "seconds": [
+                1.3043972919986118,
+                1.2710927090083715,
+                1.2172058339929208
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.298443,
+                "vmaf_v1": 99.463007,
+                "ms_ssim": 0.998874,
+                "cambi": 2.16499715e-08,
+                "psnr_y": 47.834722,
+                "psnr_u": 49.783033,
+                "psnr_v": 49.783199,
+                "psnr_all": 48.392365,
+                "ssim_y": 0.992831,
+                "ssim_u": 0.991883,
+                "ssim_v": 0.991883,
+                "ssim_all": 0.992515,
+                "xpsnr_y": 46.4828,
+                "xpsnr_u": 47.5184,
+                "xpsnr_v": 47.5176
+            },
+            "stream_sha256": "4a37ac5a28896dba47d8ec0ddbaf2775d42015112bec6c80c38f82f6e9e1a842",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:22:16.890412-08:00",
+                "finished_local": "2026-12-08T18:22:45.261653-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "9219310853dba9f6470c047bf81ca506e7bc9ac57ad4ab04ab838d8704d17450"
+        },
+        {
+            "id": "terrain_libsvtav1-rtc-12_12M",
+            "scene": "terrain",
+            "encoder": "libsvtav1-rtc-12",
+            "target_mbps": 12,
+            "bytes": 8398377,
+            "seconds": [
+                1.3670464160095435,
+                1.3002342499967199,
+                1.2823454159952234
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.568767,
+                "vmaf_v1": 99.665048,
+                "ms_ssim": 0.999246,
+                "cambi": 0.0,
+                "psnr_y": 49.470205,
+                "psnr_u": 50.623729,
+                "psnr_v": 50.631481,
+                "psnr_all": 49.822809,
+                "ssim_y": 0.995065,
+                "ssim_u": 0.993232,
+                "ssim_v": 0.993244,
+                "ssim_all": 0.994456,
+                "xpsnr_y": 48.0748,
+                "xpsnr_u": 48.3958,
+                "xpsnr_v": 48.4019
+            },
+            "stream_sha256": "fefc6d1cd1093908488140ac0f2491b22e6ab8175924d111c1ab5907e36b2353",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:22:45.317163-08:00",
+                "finished_local": "2026-12-08T18:23:13.809501-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "63ef8f7e8a7fd64076c7e5cfb3793909380f791de0c61994a7564cd31f01dda4"
+        },
+        {
+            "id": "terrain_libaom-av1-realtime-8_1M",
+            "scene": "terrain",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 1,
+            "bytes": 1019711,
+            "seconds": [
+                3.167296792002162,
+                3.1755453329824377,
+                3.1651106670033187
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 77.174416,
+                "vmaf_v1": 80.041323,
+                "ms_ssim": 0.972498,
+                "cambi": 0.000183,
+                "psnr_y": 36.996099,
+                "psnr_u": 40.132878,
+                "psnr_v": 40.144325,
+                "psnr_all": 37.814031,
+                "ssim_y": 0.906669,
+                "ssim_u": 0.925235,
+                "ssim_v": 0.925538,
+                "ssim_all": 0.912908,
+                "xpsnr_y": 34.6069,
+                "xpsnr_u": 37.6652,
+                "xpsnr_v": 37.6779
+            },
+            "stream_sha256": "ef39e71506124c4f7292515c3092d7e20be9bce986bbe9ab1e322a99a605db17",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:23:13.866095-08:00",
+                "finished_local": "2026-12-08T18:23:48.243693-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "cc8810c5557625e250473567754de783ab83aff4246d5fc7de3c561a11e02cab"
+        },
+        {
+            "id": "terrain_libaom-av1-realtime-8_2M",
+            "scene": "terrain",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 2,
+            "bytes": 2024744,
+            "seconds": [
+                3.3960702090116683,
+                3.4004024580062833,
+                3.404185334016802
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 87.234345,
+                "vmaf_v1": 88.73747,
+                "ms_ssim": 0.985672,
+                "cambi": 2.6e-05,
+                "psnr_y": 39.390958,
+                "psnr_u": 41.985235,
+                "psnr_v": 41.998384,
+                "psnr_all": 40.097733,
+                "ssim_y": 0.946697,
+                "ssim_u": 0.950768,
+                "ssim_v": 0.950981,
+                "ssim_all": 0.94809,
+                "xpsnr_y": 37.3215,
+                "xpsnr_u": 39.5867,
+                "xpsnr_v": 39.602
+            },
+            "stream_sha256": "4544101faa18dd68580fa9b0e1a870e62b5ea6a79676bd5a98e625f26a337e9d",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:23:48.303409-08:00",
+                "finished_local": "2026-12-08T18:24:23.655185-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "a6203031e3731ceed0b25ecf2223b8311bd9f2ba6338644908325422e155f983"
+        },
+        {
+            "id": "terrain_libaom-av1-realtime-8_3M",
+            "scene": "terrain",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 3,
+            "bytes": 2983697,
+            "seconds": [
+                3.5450602910132147,
+                3.5222622909932397,
+                3.505406124982983
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 93.533531,
+                "vmaf_v1": 94.242054,
+                "ms_ssim": 0.993354,
+                "cambi": 2e-06,
+                "psnr_y": 42.00219,
+                "psnr_u": 43.52117,
+                "psnr_v": 43.72079,
+                "psnr_all": 42.477453,
+                "ssim_y": 0.971324,
+                "ssim_u": 0.96478,
+                "ssim_v": 0.966472,
+                "ssim_all": 0.969425,
+                "xpsnr_y": 39.8945,
+                "xpsnr_u": 41.0629,
+                "xpsnr_v": 41.2541
+            },
+            "stream_sha256": "169fead5b246efaf16001e88567f6e7c1eed2bb62a1aad6382aa6b3bb078e3cf",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:24:23.720656-08:00",
+                "finished_local": "2026-12-08T18:24:59.854307-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "e0df2a2f419ef7d547e17e5cca4d2e8c9083a40b8fc5e655c67d5fc2b1e35a0b"
+        },
+        {
+            "id": "terrain_libaom-av1-realtime-8_5M",
+            "scene": "terrain",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 5,
+            "bytes": 4867586,
+            "seconds": [
+                4.059968874993501,
+                4.0048093749792315,
+                4.012851333012804
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.237138,
+                "vmaf_v1": 97.704176,
+                "ms_ssim": 0.996942,
+                "cambi": 0.0,
+                "psnr_y": 44.640945,
+                "psnr_u": 45.177663,
+                "psnr_v": 45.185804,
+                "psnr_all": 44.813831,
+                "ssim_y": 0.984643,
+                "ssim_u": 0.975753,
+                "ssim_v": 0.975806,
+                "ssim_all": 0.981688,
+                "xpsnr_y": 42.4543,
+                "xpsnr_u": 42.6614,
+                "xpsnr_v": 42.6695
+            },
+            "stream_sha256": "c244378072eb9575fd45c04762298d5a95d9f56492714ed352ac539035d00334",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:24:59.921486-08:00",
+                "finished_local": "2026-12-08T18:25:38.468273-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "e1eb9f1e7b9764eb65e50a2112c265bdd2c1bb41181558219d70839c2b90d8be"
+        },
+        {
+            "id": "terrain_libaom-av1-realtime-8_8M",
+            "scene": "terrain",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 8,
+            "bytes": 7556746,
+            "seconds": [
+                4.647880709002493,
+                4.66596041599405,
+                4.6512298329907935
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.704419,
+                "vmaf_v1": 98.962198,
+                "ms_ssim": 0.9981,
+                "cambi": 1.25963463e-08,
+                "psnr_y": 46.273754,
+                "psnr_u": 46.135612,
+                "psnr_v": 46.155069,
+                "psnr_all": 46.230523,
+                "ssim_y": 0.989555,
+                "ssim_u": 0.980535,
+                "ssim_v": 0.980632,
+                "ssim_all": 0.986564,
+                "xpsnr_y": 44.1084,
+                "xpsnr_u": 43.6084,
+                "xpsnr_v": 43.6261
+            },
+            "stream_sha256": "c0256f794fed6ab344831249f3a179542b86cdf33b54f8212c83a0c851ca291b",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:25:38.525270-08:00",
+                "finished_local": "2026-12-08T18:26:20.163468-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "74db1949cb52608a011db08ac902d29b1453e13779d2b8bd404537f7cda8548f"
+        },
+        {
+            "id": "terrain_libaom-av1-realtime-8_12M",
+            "scene": "terrain",
+            "encoder": "libaom-av1-realtime-8",
+            "target_mbps": 12,
+            "bytes": 11305099,
+            "seconds": [
+                5.324358665995533,
+                5.411451749998378,
+                5.421773250011029
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.105978,
+                "vmaf_v1": 99.295931,
+                "ms_ssim": 0.998529,
+                "cambi": 0.0,
+                "psnr_y": 47.151344,
+                "psnr_u": 46.827439,
+                "psnr_v": 46.865129,
+                "psnr_all": 47.047244,
+                "ssim_y": 0.991485,
+                "ssim_u": 0.983429,
+                "ssim_v": 0.983583,
+                "ssim_all": 0.988825,
+                "xpsnr_y": 45.0393,
+                "xpsnr_u": 44.3153,
+                "xpsnr_v": 44.3501
+            },
+            "stream_sha256": "7545a0ef5fda2d348fa06917ffcafadf52df97b7a3d7e7bb517f717b2cbf1447",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:26:20.221880-08:00",
+                "finished_local": "2026-12-08T18:27:05.826482-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "829e31f3bf22048f656217ff1000d6e1ab8ff6c7596e76fce09b352210b9633f"
+        },
+        {
+            "id": "terrain_libx264-fast_1M",
+            "scene": "terrain",
+            "encoder": "libx264-fast",
+            "target_mbps": 1,
+            "bytes": 921712,
+            "seconds": [
+                1.4999640000169165,
+                1.781528374995105,
+                1.8708689170016441
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 82.544678,
+                "vmaf_v1": 85.475116,
+                "ms_ssim": 0.981714,
+                "cambi": 5.4e-05,
+                "psnr_y": 38.075606,
+                "psnr_u": 41.84052,
+                "psnr_v": 41.830143,
+                "psnr_all": 39.007313,
+                "ssim_y": 0.930604,
+                "ssim_u": 0.948523,
+                "ssim_v": 0.948482,
+                "ssim_all": 0.93657,
+                "xpsnr_y": 35.6766,
+                "xpsnr_u": 39.3278,
+                "xpsnr_v": 39.3179
+            },
+            "stream_sha256": "4850f7cd73e6a41f8c0aeb4f2611a90d11e6a7981c264a6f9e8f570652c99165",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:27:05.880008-08:00",
+                "finished_local": "2026-12-08T18:27:36.160466-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "3a0ed3693491a2a3c7a6f9bb5adf9aaa218335f3c264a43281f38239355cb97c"
+        },
+        {
+            "id": "terrain_libx264-fast_2M",
+            "scene": "terrain",
+            "encoder": "libx264-fast",
+            "target_mbps": 2,
+            "bytes": 1811836,
+            "seconds": [
+                1.8039615000016056,
+                1.9558581669989508,
+                1.9777650409960188
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 94.850411,
+                "vmaf_v1": 95.594334,
+                "ms_ssim": 0.99521,
+                "cambi": 7.593792073e-07,
+                "psnr_y": 42.581605,
+                "psnr_u": 44.011649,
+                "psnr_v": 44.017146,
+                "psnr_all": 43.008746,
+                "ssim_y": 0.976085,
+                "ssim_u": 0.968336,
+                "ssim_v": 0.968382,
+                "ssim_all": 0.97351,
+                "xpsnr_y": 40.2077,
+                "xpsnr_u": 41.519,
+                "xpsnr_v": 41.525
+            },
+            "stream_sha256": "84183002a356d5bca36fbe6fb8f78f5059d48d05e821d4b368ddde9e32b6e123",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:27:36.223385-08:00",
+                "finished_local": "2026-12-08T18:28:08.130656-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "08eaa03bb36bfb8b7a1c9836d9ab7e7da39540c0ac7928083d18ff57a88fbf9b"
+        },
+        {
+            "id": "terrain_libx264-fast_3M",
+            "scene": "terrain",
+            "encoder": "libx264-fast",
+            "target_mbps": 3,
+            "bytes": 2711344,
+            "seconds": [
+                2.003815207979642,
+                2.2133517499896698,
+                2.223683959018672
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.33728,
+                "vmaf_v1": 98.63745,
+                "ms_ssim": 0.997936,
+                "cambi": 0.0,
+                "psnr_y": 45.504999,
+                "psnr_u": 45.840115,
+                "psnr_v": 45.846015,
+                "psnr_all": 45.614789,
+                "ssim_y": 0.987835,
+                "ssim_u": 0.979333,
+                "ssim_v": 0.979354,
+                "ssim_all": 0.985005,
+                "xpsnr_y": 43.1477,
+                "xpsnr_u": 43.4267,
+                "xpsnr_v": 43.4324
+            },
+            "stream_sha256": "24afff1f085dfd75df505cab7720d929140b579c3d3ef95511e4f50ce9f946b7",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:28:08.191657-08:00",
+                "finished_local": "2026-12-08T18:28:41.300122-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "b1d67d62c27ad60a02fe6c81ad4a9792fa18c681532aeb8b418de66cc53f7b20"
+        },
+        {
+            "id": "terrain_libx264-fast_5M",
+            "scene": "terrain",
+            "encoder": "libx264-fast",
+            "target_mbps": 5,
+            "bytes": 4354910,
+            "seconds": [
+                2.0880852499976754,
+                2.3038007080031093,
+                2.3050506669969764
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.786915,
+                "vmaf_v1": 99.888075,
+                "ms_ssim": 0.999221,
+                "cambi": 0.0,
+                "psnr_y": 49.196639,
+                "psnr_u": 48.261653,
+                "psnr_v": 48.268758,
+                "psnr_all": 48.863466,
+                "ssim_y": 0.994782,
+                "ssim_u": 0.988158,
+                "ssim_v": 0.988176,
+                "ssim_all": 0.992577,
+                "xpsnr_y": 46.8861,
+                "xpsnr_u": 45.9775,
+                "xpsnr_v": 45.9843
+            },
+            "stream_sha256": "8940aeaaf3777b621501ad89485b67188b4ffd361de32be15149dfdb1d03e575",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:28:41.365964-08:00",
+                "finished_local": "2026-12-08T18:29:14.462286-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "0282d7ee50f4db1e962cfb058a01f207c2598087472de6499ba417a1d140d89a"
+        },
+        {
+            "id": "terrain_libx264-fast_8M",
+            "scene": "terrain",
+            "encoder": "libx264-fast",
+            "target_mbps": 8,
+            "bytes": 6659461,
+            "seconds": [
+                2.2904890840000007,
+                2.4598129160003737,
+                2.489154792012414
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.975918,
+                "vmaf_v1": 100.0,
+                "ms_ssim": 0.999692,
+                "cambi": 0.0,
+                "psnr_y": 53.020824,
+                "psnr_u": 49.80522,
+                "psnr_v": 49.812724,
+                "psnr_all": 51.669491,
+                "ssim_y": 0.997839,
+                "ssim_u": 0.991657,
+                "ssim_v": 0.99167,
+                "ssim_all": 0.995781,
+                "xpsnr_y": 50.8959,
+                "xpsnr_u": 48.011,
+                "xpsnr_v": 48.0177
+            },
+            "stream_sha256": "b9131bb207aafefc512139658e4169f95baea0cd509c004d7613766a936022d8",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:29:14.520831-08:00",
+                "finished_local": "2026-12-08T18:29:48.205098-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "4e253c033d89da89e19ff1b52e48a6b03fad9b349afe0f640e4619e15239c253"
+        },
+        {
+            "id": "terrain_libx264-fast_12M",
+            "scene": "terrain",
+            "encoder": "libx264-fast",
+            "target_mbps": 12,
+            "bytes": 11139295,
+            "seconds": [
+                2.4980477080098353,
+                2.707530542014865,
+                2.715837041992927
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.979375,
+                "vmaf_v1": 100.0,
+                "ms_ssim": 0.999886,
+                "cambi": 0.0,
+                "psnr_y": 57.250778,
+                "psnr_u": 51.045633,
+                "psnr_v": 51.042402,
+                "psnr_all": 54.115488,
+                "ssim_y": 0.999185,
+                "ssim_u": 0.993719,
+                "ssim_v": 0.993711,
+                "ssim_all": 0.997362,
+                "xpsnr_y": 55.6697,
+                "xpsnr_u": 49.903,
+                "xpsnr_v": 49.8989
+            },
+            "stream_sha256": "3b03d58c13bc42438d5cb308d38d3e44ee878591967eb6a477e577e8b1fa4a82",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:29:48.262613-08:00",
+                "finished_local": "2026-12-08T18:30:22.812815-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "f062f088f2483aca10a471ce5c5b890135fc16ceceacc0492f22dfc1ab334a94"
+        },
+        {
+            "id": "terrain_libx264-veryslow_1M",
+            "scene": "terrain",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 1,
+            "bytes": 918894,
+            "seconds": [
+                7.996616999997059,
+                8.305016208003508,
+                8.31094066699734
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 83.383571,
+                "vmaf_v1": 85.335051,
+                "ms_ssim": 0.980765,
+                "cambi": 9.970233271e-07,
+                "psnr_y": 37.785887,
+                "psnr_u": 41.472797,
+                "psnr_v": 41.443265,
+                "psnr_all": 38.70224,
+                "ssim_y": 0.929657,
+                "ssim_u": 0.945481,
+                "ssim_v": 0.945215,
+                "ssim_all": 0.934887,
+                "xpsnr_y": 35.478,
+                "xpsnr_u": 38.9513,
+                "xpsnr_v": 38.9224
+            },
+            "stream_sha256": "da74f06a42738ac866a0d2cf4819c0fdca4770b7fd7fc05ed2b74cbb9592288a",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:30:22.869774-08:00",
+                "finished_local": "2026-12-08T18:31:12.646611-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "ba74048460f6d24ccb46625c7d8aef954656f68a4d5f3e9b0c94a835bd0901d2"
+        },
+        {
+            "id": "terrain_libx264-veryslow_2M",
+            "scene": "terrain",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 2,
+            "bytes": 1812518,
+            "seconds": [
+                9.023280541005079,
+                9.188697333011078,
+                9.160417165985564
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 96.05432,
+                "vmaf_v1": 96.121753,
+                "ms_ssim": 0.995889,
+                "cambi": 0.0,
+                "psnr_y": 42.995306,
+                "psnr_u": 43.611516,
+                "psnr_v": 43.611023,
+                "psnr_all": 43.191078,
+                "ssim_y": 0.97849,
+                "ssim_u": 0.966007,
+                "ssim_v": 0.965991,
+                "ssim_all": 0.974326,
+                "xpsnr_y": 40.5888,
+                "xpsnr_u": 41.1063,
+                "xpsnr_v": 41.106
+            },
+            "stream_sha256": "a4fe7f090a0c2bbdd4b6bbc994457d8d08a4f17f5bf02b32fd7b4eaaa63bc8c1",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:31:12.706351-08:00",
+                "finished_local": "2026-12-08T18:32:05.614771-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "1434ff0e617c3f7d972a9ac1501d37d6cc96a3f1da7cf6c2027d4d4c4d85fc01"
+        },
+        {
+            "id": "terrain_libx264-veryslow_3M",
+            "scene": "terrain",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 3,
+            "bytes": 2712599,
+            "seconds": [
+                10.09978545899503,
+                10.163830959005281,
+                10.16317508299835
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 98.859887,
+                "vmaf_v1": 98.870162,
+                "ms_ssim": 0.998205,
+                "cambi": 0.0,
+                "psnr_y": 45.981814,
+                "psnr_u": 45.318514,
+                "psnr_v": 45.321066,
+                "psnr_all": 45.749744,
+                "ssim_y": 0.989172,
+                "ssim_u": 0.97687,
+                "ssim_v": 0.976882,
+                "ssim_all": 0.985073,
+                "xpsnr_y": 43.5984,
+                "xpsnr_u": 42.8422,
+                "xpsnr_v": 42.8448
+            },
+            "stream_sha256": "0ecfd27eab9aab71483abccbaaca2aa3529c14fb2cc9c26823d06dff700e838f",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:32:05.682099-08:00",
+                "finished_local": "2026-12-08T18:33:01.300712-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "bbd1b01b8dff98fd7713c1fdb018e6a0869fa764fbd65d4cf16cdfe759446e17"
+        },
+        {
+            "id": "terrain_libx264-veryslow_5M",
+            "scene": "terrain",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 5,
+            "bytes": 4450606,
+            "seconds": [
+                11.718176750000566,
+                11.712753708008677,
+                11.377538582979469
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.968267,
+                "vmaf_v1": 99.96239,
+                "ms_ssim": 0.999326,
+                "cambi": 0.0,
+                "psnr_y": 49.717295,
+                "psnr_u": 47.781194,
+                "psnr_v": 47.782743,
+                "psnr_all": 48.972219,
+                "ssim_y": 0.995393,
+                "ssim_u": 0.986885,
+                "ssim_v": 0.986888,
+                "ssim_all": 0.992557,
+                "xpsnr_y": 47.336,
+                "xpsnr_u": 45.4948,
+                "xpsnr_v": 45.4971
+            },
+            "stream_sha256": "85d5813701fcad0014e63ca39a1efb8c3b4d2aa2e180c124c8cb53778007d3db",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:33:01.362286-08:00",
+                "finished_local": "2026-12-08T18:34:01.289108-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "c727f0cfa032de2309da65cc33f06f1be7260381b30cae788ef103e9f319cdba"
+        },
+        {
+            "id": "terrain_libx264-veryslow_8M",
+            "scene": "terrain",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 8,
+            "bytes": 6894640,
+            "seconds": [
+                12.716741292009829,
+                12.761220957996557,
+                12.703792665997753
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.978404,
+                "vmaf_v1": 100.0,
+                "ms_ssim": 0.999742,
+                "cambi": 0.0,
+                "psnr_y": 53.650774,
+                "psnr_u": 51.158545,
+                "psnr_v": 51.165224,
+                "psnr_all": 52.654271,
+                "ssim_y": 0.998146,
+                "ssim_u": 0.994004,
+                "ssim_v": 0.994011,
+                "ssim_all": 0.996766,
+                "xpsnr_y": 51.4214,
+                "xpsnr_u": 49.2161,
+                "xpsnr_v": 49.223
+            },
+            "stream_sha256": "bea442912b046e87d74dc940230b72a75e691f817aa421fa2001fdb81b3636a8",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:34:01.348291-08:00",
+                "finished_local": "2026-12-08T18:35:04.968753-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "9eeee20b240912c7e09d222cb36c027e250b983829225516d16118cbad9d254b"
+        },
+        {
+            "id": "terrain_libx264-veryslow_12M",
+            "scene": "terrain",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 12,
+            "bytes": 9406574,
+            "seconds": [
+                12.939166208991082,
+                12.997963957983302,
+                12.89195037499303
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 99.982283,
+                "vmaf_v1": 100.0,
+                "ms_ssim": 0.999928,
+                "cambi": 0.0,
+                "psnr_y": 59.026291,
+                "psnr_u": 55.769281,
+                "psnr_v": 55.772446,
+                "psnr_all": 57.65261,
+                "ssim_y": 0.999469,
+                "ssim_u": 0.997953,
+                "ssim_v": 0.997955,
+                "ssim_all": 0.998964,
+                "xpsnr_y": 57.9309,
+                "xpsnr_u": 54.7652,
+                "xpsnr_v": 54.7694
+            },
+            "stream_sha256": "3f9a9523bceadece3054f4f684a8536efb736e50eeab9cc1f56f72bbf181897b",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T18:35:05.023946-08:00",
+                "finished_local": "2026-12-08T18:36:09.294441-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "ecad0390017f7e78c4b34eadb3517323945d7e1044d7f11811a0819cadb5758e"
         }
     ],
     "errors": {},
@@ -2927,7 +3959,11 @@
             "libsvtav1-2"
         ],
         "terrain": [
-            "libsvtav1-rtc-10"
+            "libsvtav1-rtc-10",
+            "libsvtav1-rtc-12",
+            "libaom-av1-realtime-8",
+            "libx264-fast",
+            "libx264-veryslow"
         ]
     }
 }
