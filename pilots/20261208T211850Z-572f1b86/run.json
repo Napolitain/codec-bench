@@ -94,6 +94,46 @@
                 "{rate}M"
             ],
             "device": []
+        },
+        "libx264-fast": {
+            "codec": "h264",
+            "name": "libx264",
+            "preset": "fast",
+            "options": [
+                "-preset",
+                "fast"
+            ],
+            "device": []
+        },
+        "libx264-veryslow": {
+            "codec": "h264",
+            "name": "libx264",
+            "preset": "veryslow",
+            "options": [
+                "-preset",
+                "veryslow"
+            ],
+            "device": []
+        },
+        "libx265-fast": {
+            "codec": "hevc",
+            "name": "libx265",
+            "preset": "fast",
+            "options": [
+                "-preset",
+                "fast"
+            ],
+            "device": []
+        },
+        "libx265-veryslow": {
+            "codec": "hevc",
+            "name": "libx265",
+            "preset": "veryslow",
+            "options": [
+                "-preset",
+                "veryslow"
+            ],
+            "device": []
         }
     },
     "unavailable": {},
@@ -774,6 +814,1038 @@
             },
             "stream_sha256": "5d989abd1fa794c3e8132b8875bbf60f03216cf4b7a4e7ba193d2f3658206fd0",
             "trace_sha256": "ab8ec1d9fabdee0051c9699827a432ee0e0baf0e7afbc6fafd46e6583e967a26"
+        },
+        {
+            "id": "mandelbrot_libx264-fast_1M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-fast",
+            "target_mbps": 1,
+            "bytes": 997546,
+            "seconds": [
+                1.1266136659978656,
+                1.1568469579942757,
+                1.2621848329872591
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 60.627892,
+                "vmaf_v1": 74.370077,
+                "ms_ssim": 0.988958,
+                "cambi": 0.194749,
+                "psnr_y": 28.902646,
+                "psnr_u": 34.381074,
+                "psnr_v": 35.390926,
+                "psnr_all": 30.14459,
+                "ssim_y": 0.964637,
+                "ssim_u": 0.955016,
+                "ssim_v": 0.958936,
+                "ssim_all": 0.962083,
+                "xpsnr_y": 31.7446,
+                "xpsnr_u": 35.9335,
+                "xpsnr_v": 37.8885
+            },
+            "stream_sha256": "e38a29a959c671c59c901371f707d6653179cd955971ae3ac2eb5b8e7f97eacc",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:04:00.488319-08:00",
+                "finished_local": "2026-12-08T16:04:24.612492-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d881e1998c5b28823c5f78180c90944b5676d752b301274383d66b80b1a1b6a0"
+        },
+        {
+            "id": "mandelbrot_libx264-fast_2M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-fast",
+            "target_mbps": 2,
+            "bytes": 1947906,
+            "seconds": [
+                1.298383333007223,
+                1.3989032500103349,
+                1.4028901670099003
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 72.633015,
+                "vmaf_v1": 82.794428,
+                "ms_ssim": 0.993551,
+                "cambi": 0.095367,
+                "psnr_y": 31.145367,
+                "psnr_u": 35.515092,
+                "psnr_v": 36.442429,
+                "psnr_all": 32.242145,
+                "ssim_y": 0.976915,
+                "ssim_u": 0.965592,
+                "ssim_v": 0.967869,
+                "ssim_all": 0.97352,
+                "xpsnr_y": 34.011,
+                "xpsnr_u": 37.2123,
+                "xpsnr_v": 38.9584
+            },
+            "stream_sha256": "d67a6f629a888f191287ad747b5e06cdb1cde7b799377c9caf405772ca112aa7",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:04:24.666139-08:00",
+                "finished_local": "2026-12-08T16:04:50.391004-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "f8a3aa41f26563a2e64205cd524a324326f7d3948ff20fa01a18fef54e4992b3"
+        },
+        {
+            "id": "mandelbrot_libx264-fast_3M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-fast",
+            "target_mbps": 3,
+            "bytes": 2891508,
+            "seconds": [
+                1.3934831660008058,
+                1.487285957991844,
+                1.5067489170032786
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 78.76235,
+                "vmaf_v1": 87.014822,
+                "ms_ssim": 0.995426,
+                "cambi": 0.069104,
+                "psnr_y": 32.817883,
+                "psnr_u": 36.358849,
+                "psnr_v": 37.245421,
+                "psnr_all": 33.784022,
+                "ssim_y": 0.982396,
+                "ssim_u": 0.971735,
+                "ssim_v": 0.973353,
+                "ssim_all": 0.979112,
+                "xpsnr_y": 35.6078,
+                "xpsnr_u": 38.1023,
+                "xpsnr_v": 39.7685
+            },
+            "stream_sha256": "90c7382836d0c10feea4a7e059e5c2d6a8879822a6dd3e045008f6643322d8c3",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:04:50.444534-08:00",
+                "finished_local": "2026-12-08T16:05:17.177855-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d622a3e5c0db513aa70401bcd7c9a660a002693aa91db39e9b61cb30f6817492"
+        },
+        {
+            "id": "mandelbrot_libx264-fast_5M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-fast",
+            "target_mbps": 5,
+            "bytes": 4832176,
+            "seconds": [
+                1.4715473750111414,
+                1.6016416670026956,
+                1.625899999999092
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 85.881734,
+                "vmaf_v1": 91.813935,
+                "ms_ssim": 0.997329,
+                "cambi": 0.05302,
+                "psnr_y": 35.558731,
+                "psnr_u": 37.935995,
+                "psnr_v": 38.736823,
+                "psnr_all": 36.299158,
+                "ssim_y": 0.988406,
+                "ssim_u": 0.980158,
+                "ssim_v": 0.980952,
+                "ssim_all": 0.985789,
+                "xpsnr_y": 38.1488,
+                "xpsnr_u": 39.6178,
+                "xpsnr_v": 41.1757
+            },
+            "stream_sha256": "33a22153d9cdd1e8ce980fa75463dd917ea7baf29b338464a8b0cbfff9450af4",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:05:17.233087-08:00",
+                "finished_local": "2026-12-08T16:05:44.785533-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "cb2835d502190e19465375bf653d7bc2fb600c92434beacff677eaeac93a05ad"
+        },
+        {
+            "id": "mandelbrot_libx264-fast_8M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-fast",
+            "target_mbps": 8,
+            "bytes": 7861929,
+            "seconds": [
+                1.5581587080087047,
+                1.7212556669983314,
+                1.767410625005141
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 91.458544,
+                "vmaf_v1": 95.452424,
+                "ms_ssim": 0.998622,
+                "cambi": 0.035971,
+                "psnr_y": 39.112822,
+                "psnr_u": 40.283074,
+                "psnr_v": 40.99445,
+                "psnr_all": 39.56061,
+                "ssim_y": 0.993046,
+                "ssim_u": 0.988051,
+                "ssim_v": 0.988264,
+                "ssim_all": 0.991416,
+                "xpsnr_y": 41.2323,
+                "xpsnr_u": 41.6649,
+                "xpsnr_v": 43.1808
+            },
+            "stream_sha256": "25ebedbab878362c39c3b27b6771e708ddf1f0c2e00e889f09efbabfe5b0e65a",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:05:44.840255-08:00",
+                "finished_local": "2026-12-08T16:06:13.280629-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "9cd6dd336e9c25e5127313d23392f5a1d5b0114a66e5332b1ae0558bdc9ce1db"
+        },
+        {
+            "id": "mandelbrot_libx264-fast_12M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-fast",
+            "target_mbps": 12,
+            "bytes": 11942645,
+            "seconds": [
+                1.701905167006771,
+                1.8386391249950975,
+                1.8655380840064026
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 95.043243,
+                "vmaf_v1": 97.841295,
+                "ms_ssim": 0.999336,
+                "cambi": 0.024158,
+                "psnr_y": 42.985966,
+                "psnr_u": 43.398861,
+                "psnr_v": 44.033148,
+                "psnr_all": 43.212501,
+                "ssim_y": 0.996109,
+                "ssim_u": 0.993673,
+                "ssim_v": 0.993612,
+                "ssim_all": 0.995287,
+                "xpsnr_y": 44.6119,
+                "xpsnr_u": 44.1675,
+                "xpsnr_v": 45.6596
+            },
+            "stream_sha256": "a80b5342393480af35da36ee593c409c05c2ebb536ef244c305d1707d1276ba9",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:06:13.339539-08:00",
+                "finished_local": "2026-12-08T16:06:42.759097-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d470a68f5f022418a50575a87a13610d57c855750b5197c0ba26cf7626c08d63"
+        },
+        {
+            "id": "mandelbrot_libx264-veryslow_1M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 1,
+            "bytes": 950566,
+            "seconds": [
+                6.0749141669948585,
+                6.333220291999169,
+                6.370067457988625
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 64.058317,
+                "vmaf_v1": 76.466957,
+                "ms_ssim": 0.989472,
+                "cambi": 0.174521,
+                "psnr_y": 29.230523,
+                "psnr_u": 34.756623,
+                "psnr_v": 35.716468,
+                "psnr_all": 30.475331,
+                "ssim_y": 0.967951,
+                "ssim_u": 0.958331,
+                "ssim_v": 0.962087,
+                "ssim_all": 0.96537,
+                "xpsnr_y": 32.0039,
+                "xpsnr_u": 36.1053,
+                "xpsnr_v": 38.1136
+            },
+            "stream_sha256": "4b38056c3785acd831452b448a6af5c791a8656e467e7897ba31d1edca59cdf4",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:06:42.818353-08:00",
+                "finished_local": "2026-12-08T16:07:25.054816-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "dc0eebbecf4c2cfcc93ea840d76e580747412d19da3251187c4a87b994891b0c"
+        },
+        {
+            "id": "mandelbrot_libx264-veryslow_2M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 2,
+            "bytes": 1888914,
+            "seconds": [
+                6.838120874992455,
+                7.153456333006034,
+                7.158462499995949
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 77.007319,
+                "vmaf_v1": 85.782261,
+                "ms_ssim": 0.994527,
+                "cambi": 0.115746,
+                "psnr_y": 32.098096,
+                "psnr_u": 36.152096,
+                "psnr_v": 37.024822,
+                "psnr_all": 33.14498,
+                "ssim_y": 0.980815,
+                "ssim_u": 0.970429,
+                "ssim_v": 0.972448,
+                "ssim_all": 0.977689,
+                "xpsnr_y": 34.8332,
+                "xpsnr_u": 37.7192,
+                "xpsnr_v": 39.4996
+            },
+            "stream_sha256": "2b3142adc82c3b20b83d0eeccdc291dc2a3512b3bf9ecc809976354503efdc66",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:07:25.110783-08:00",
+                "finished_local": "2026-12-08T16:08:09.842974-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "62d354a1d2f84fbe373ae88bf20388bdf77595152b9c60bce6817c5197da4169"
+        },
+        {
+            "id": "mandelbrot_libx264-veryslow_3M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 3,
+            "bytes": 2834921,
+            "seconds": [
+                7.48066916699463,
+                7.831478084000992,
+                7.84094991699385
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 83.201217,
+                "vmaf_v1": 89.984459,
+                "ms_ssim": 0.996488,
+                "cambi": 0.080895,
+                "psnr_y": 34.20939,
+                "psnr_u": 37.10922,
+                "psnr_v": 37.933837,
+                "psnr_all": 35.056213,
+                "ssim_y": 0.986254,
+                "ssim_u": 0.976662,
+                "ssim_v": 0.977861,
+                "ssim_all": 0.983256,
+                "xpsnr_y": 36.8111,
+                "xpsnr_u": 38.8242,
+                "xpsnr_v": 40.4692
+            },
+            "stream_sha256": "9b0e3a3abfca037bf09b32003b5df1778237ddcdb68b89769b2999c467586afa",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:08:09.899935-08:00",
+                "finished_local": "2026-12-08T16:09:00.949862-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "d6d9a29797d4ba4e8fb94e7ff948a70a88bd63ac475a1acc18d80c49e55da794"
+        },
+        {
+            "id": "mandelbrot_libx264-veryslow_5M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 5,
+            "bytes": 4817303,
+            "seconds": [
+                8.084115666992147,
+                8.3354593749973,
+                8.37101783399703
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 89.830588,
+                "vmaf_v1": 94.375713,
+                "ms_ssim": 0.998272,
+                "cambi": 0.051385,
+                "psnr_y": 37.775862,
+                "psnr_u": 38.999056,
+                "psnr_v": 39.757859,
+                "psnr_all": 38.243006,
+                "ssim_y": 0.991956,
+                "ssim_u": 0.985087,
+                "ssim_v": 0.98544,
+                "ssim_all": 0.989725,
+                "xpsnr_y": 40.0279,
+                "xpsnr_u": 40.8094,
+                "xpsnr_v": 42.2897
+            },
+            "stream_sha256": "5ef167ed9f10f61a87b6a101d7870428c30bdd9ddec75ea944f88bad449de992",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:09:01.011318-08:00",
+                "finished_local": "2026-12-08T16:09:49.964749-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "9ce564c5e763a7a9c1942a244a6d2c73595f1c6265cb58d5da33d9e7f4fcfc80"
+        },
+        {
+            "id": "mandelbrot_libx264-veryslow_8M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 8,
+            "bytes": 7875185,
+            "seconds": [
+                8.817265791003592,
+                9.13941975000489,
+                9.187477667001076
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 94.311148,
+                "vmaf_v1": 97.353196,
+                "ms_ssim": 0.999241,
+                "cambi": 0.027143,
+                "psnr_y": 42.024703,
+                "psnr_u": 41.989036,
+                "psnr_v": 42.651894,
+                "psnr_all": 42.117043,
+                "ssim_y": 0.995809,
+                "ssim_u": 0.992278,
+                "ssim_v": 0.992237,
+                "ssim_all": 0.994625,
+                "xpsnr_y": 43.7992,
+                "xpsnr_u": 43.541,
+                "xpsnr_v": 44.9532
+            },
+            "stream_sha256": "47bde37c76c0612355a7d8ec126c9fc51922c5bf13aceac4816cf81face7efd8",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:09:50.029060-08:00",
+                "finished_local": "2026-12-08T16:10:41.965214-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "cfeea643bda9200eb49e78919377732a857fa12c41650f6443469ff199032084"
+        },
+        {
+            "id": "mandelbrot_libx264-veryslow_12M",
+            "scene": "mandelbrot",
+            "encoder": "libx264-veryslow",
+            "target_mbps": 12,
+            "bytes": 11863512,
+            "seconds": [
+                9.590102000001934,
+                9.961905749994912,
+                9.929311083993525
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 96.823562,
+                "vmaf_v1": 99.073103,
+                "ms_ssim": 0.999685,
+                "cambi": 0.014751,
+                "psnr_y": 46.351846,
+                "psnr_u": 45.732527,
+                "psnr_v": 46.334766,
+                "psnr_all": 46.239517,
+                "ssim_y": 0.99802,
+                "ssim_u": 0.996492,
+                "ssim_v": 0.996378,
+                "ssim_all": 0.997492,
+                "xpsnr_y": 47.9808,
+                "xpsnr_u": 46.7359,
+                "xpsnr_v": 48.1904
+            },
+            "stream_sha256": "54fa48cb2d6cdfee07986c024031128eabd5e78d79529aac3eef5097b4a06487",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:10:42.029090-08:00",
+                "finished_local": "2026-12-08T16:11:36.896908-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "bd5eafa919874ea5cc5354637c015754bafcbf0efe455cbbaa76c5b1ca1fbdcd"
+        },
+        {
+            "id": "mandelbrot_libx265-fast_1M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-fast",
+            "target_mbps": 1,
+            "bytes": 988870,
+            "seconds": [
+                2.7772885830054292,
+                2.96730929100886,
+                2.9670932080043713
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 64.889951,
+                "vmaf_v1": 76.490476,
+                "ms_ssim": 0.990862,
+                "cambi": 0.51349,
+                "psnr_y": 29.795399,
+                "psnr_u": 35.066528,
+                "psnr_v": 36.176092,
+                "psnr_all": 31.018618,
+                "ssim_y": 0.969846,
+                "ssim_u": 0.96403,
+                "ssim_v": 0.967776,
+                "ssim_all": 0.968531,
+                "xpsnr_y": 32.5984,
+                "xpsnr_u": 35.8217,
+                "xpsnr_v": 37.2834
+            },
+            "stream_sha256": "d67104ca1fbefb4318c45d5a2a0c482aa96629d2b06cc24c364acb335ac950ab",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:11:36.962859-08:00",
+                "finished_local": "2026-12-08T16:12:10.146660-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "f7d7e0ea74bc92c793607019f06f634305b0a7ea07732b955abb5aaf4810e1f7"
+        },
+        {
+            "id": "mandelbrot_libx265-fast_2M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-fast",
+            "target_mbps": 2,
+            "bytes": 1954892,
+            "seconds": [
+                3.158832874993095,
+                3.3439044170081615,
+                3.339954958006274
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 73.369931,
+                "vmaf_v1": 82.422253,
+                "ms_ssim": 0.993738,
+                "cambi": 0.305144,
+                "psnr_y": 31.473192,
+                "psnr_u": 36.032381,
+                "psnr_v": 37.13961,
+                "psnr_all": 32.607107,
+                "ssim_y": 0.977663,
+                "ssim_u": 0.971202,
+                "ssim_v": 0.974006,
+                "ssim_all": 0.975977,
+                "xpsnr_y": 34.1895,
+                "xpsnr_u": 37.4287,
+                "xpsnr_v": 39.3176
+            },
+            "stream_sha256": "22d259e920980fa25c5e0cb9e5d276400ee181e49947c76c7211f74a36873c05",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:12:10.205744-08:00",
+                "finished_local": "2026-12-08T16:12:44.874708-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "ef17eab7c7ca640e97959399b5716f4046892ddb9967b07cdf8a88f30680cf83"
+        },
+        {
+            "id": "mandelbrot_libx265-fast_3M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-fast",
+            "target_mbps": 3,
+            "bytes": 2945619,
+            "seconds": [
+                3.487090915994486,
+                3.6825105830066605,
+                3.688809625004069
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 78.41537,
+                "vmaf_v1": 86.047868,
+                "ms_ssim": 0.995022,
+                "cambi": 0.212004,
+                "psnr_y": 32.857081,
+                "psnr_u": 36.642336,
+                "psnr_v": 37.76236,
+                "psnr_all": 33.879447,
+                "ssim_y": 0.981369,
+                "ssim_u": 0.974908,
+                "ssim_v": 0.977256,
+                "ssim_all": 0.979607,
+                "xpsnr_y": 35.2564,
+                "xpsnr_u": 38.0584,
+                "xpsnr_v": 39.9492
+            },
+            "stream_sha256": "49162a3ca58e3083e1bb15b245580c2e38c32a2dfada629e739db7e8eb27bc76",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:12:44.939954-08:00",
+                "finished_local": "2026-12-08T16:13:20.899600-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "52535c6e849e2475333dfa0f29cc05aa14d16f5ca0b5915fabd0ef1aaef47471"
+        },
+        {
+            "id": "mandelbrot_libx265-fast_5M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-fast",
+            "target_mbps": 5,
+            "bytes": 5005984,
+            "seconds": [
+                4.046538542010239,
+                4.280339666001964,
+                4.2307733750058105
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 84.933959,
+                "vmaf_v1": 90.612647,
+                "ms_ssim": 0.996696,
+                "cambi": 0.121641,
+                "psnr_y": 35.359857,
+                "psnr_u": 37.800787,
+                "psnr_v": 38.96506,
+                "psnr_all": 36.14643,
+                "ssim_y": 0.986434,
+                "ssim_u": 0.980482,
+                "ssim_v": 0.982388,
+                "ssim_all": 0.984768,
+                "xpsnr_y": 37.148,
+                "xpsnr_u": 39.1261,
+                "xpsnr_v": 41.0708
+            },
+            "stream_sha256": "437be32ee7f82a84e0819864a805ea778bf1f73402571bc0a88a57c885f0a941",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:13:20.959819-08:00",
+                "finished_local": "2026-12-08T16:13:58.890935-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "a68c83dc2fc91c9d73bcd2c212fb4fb82c092e436e34db305fcf41b173ea3e16"
+        },
+        {
+            "id": "mandelbrot_libx265-fast_8M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-fast",
+            "target_mbps": 8,
+            "bytes": 8193170,
+            "seconds": [
+                4.596551041002385,
+                4.712191958999028,
+                4.753438332991209
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 90.214552,
+                "vmaf_v1": 94.209479,
+                "ms_ssim": 0.997941,
+                "cambi": 0.07045,
+                "psnr_y": 38.465436,
+                "psnr_u": 39.296555,
+                "psnr_v": 40.476164,
+                "psnr_all": 38.878822,
+                "ssim_y": 0.990531,
+                "ssim_u": 0.985743,
+                "ssim_v": 0.987139,
+                "ssim_all": 0.989167,
+                "xpsnr_y": 39.4546,
+                "xpsnr_u": 40.5165,
+                "xpsnr_v": 42.4874
+            },
+            "stream_sha256": "1f42dd86d927b971e4145589c0c478614b712ef426432062da8670fafcfde0d3",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:13:58.958594-08:00",
+                "finished_local": "2026-12-08T16:14:38.583400-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "6c1455cda89babd6afe8c3b67f9e8dc70ea03bee0ae5d7db93fe2ebd9a89e1de"
+        },
+        {
+            "id": "mandelbrot_libx265-fast_12M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-fast",
+            "target_mbps": 12,
+            "bytes": 12595112,
+            "seconds": [
+                5.053861791006057,
+                5.154862041003071,
+                5.148211749998154
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 93.582661,
+                "vmaf_v1": 96.577415,
+                "ms_ssim": 0.998656,
+                "cambi": 0.049844,
+                "psnr_y": 41.553917,
+                "psnr_u": 41.444475,
+                "psnr_v": 42.622241,
+                "psnr_all": 41.695575,
+                "ssim_y": 0.993179,
+                "ssim_u": 0.990372,
+                "ssim_v": 0.99139,
+                "ssim_all": 0.992413,
+                "xpsnr_y": 41.6392,
+                "xpsnr_u": 42.2198,
+                "xpsnr_v": 44.2522
+            },
+            "stream_sha256": "3c841f84c31c8d44c2ffdfb88c27d1e2864a02f7577522f1fc3b3a286684f634",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:14:38.652059-08:00",
+                "finished_local": "2026-12-08T16:15:19.962638-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "1d05edcefc234de1999a978636f3c1c1743363aba786ea6c9bf2e1f1262e983d"
+        },
+        {
+            "id": "mandelbrot_libx265-veryslow_1M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-veryslow",
+            "target_mbps": 1,
+            "bytes": 1004619,
+            "seconds": [
+                49.290989542001626,
+                49.02997812499234,
+                48.57407925000007
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 71.753994,
+                "vmaf_v1": 81.482254,
+                "ms_ssim": 0.993091,
+                "cambi": 0.488062,
+                "psnr_y": 31.166825,
+                "psnr_u": 35.701037,
+                "psnr_v": 36.661676,
+                "psnr_all": 32.288588,
+                "ssim_y": 0.97705,
+                "ssim_u": 0.968971,
+                "ssim_v": 0.971232,
+                "ssim_all": 0.974734,
+                "xpsnr_y": 34.0777,
+                "xpsnr_u": 36.7467,
+                "xpsnr_v": 38.4643
+            },
+            "stream_sha256": "0522626d6af8eb62c244e8cbc0dba18082a978655819ad71cda21810c45cfb68",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:15:20.027638-08:00",
+                "finished_local": "2026-12-08T16:18:11.372378-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "7109619d8ffb00817a1f73c71180d5a17af73f9d846fc4c7112111937f00c5e3"
+        },
+        {
+            "id": "mandelbrot_libx265-veryslow_2M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-veryslow",
+            "target_mbps": 2,
+            "bytes": 1982268,
+            "seconds": [
+                67.87582737499906,
+                67.4758362089924,
+                69.32112441700883
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 82.534439,
+                "vmaf_v1": 89.008714,
+                "ms_ssim": 0.996139,
+                "cambi": 0.263042,
+                "psnr_y": 34.324813,
+                "psnr_u": 36.906982,
+                "psnr_v": 37.816877,
+                "psnr_all": 35.117231,
+                "ssim_y": 0.985669,
+                "ssim_u": 0.976579,
+                "ssim_v": 0.978175,
+                "ssim_all": 0.982905,
+                "xpsnr_y": 36.8632,
+                "xpsnr_u": 38.403,
+                "xpsnr_v": 40.0616
+            },
+            "stream_sha256": "6c8af5b6acde10b030d1a5c346e92d54bab212c5056d5b1e575f92c15db55f79",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:18:11.433199-08:00",
+                "finished_local": "2026-12-08T16:22:00.791464-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "445cfa506414ed3ad78d69fb0af1826c66690a45048cc8f8a3858b606a8e6479"
+        },
+        {
+            "id": "mandelbrot_libx265-veryslow_3M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-veryslow",
+            "target_mbps": 3,
+            "bytes": 2994765,
+            "seconds": [
+                82.82095604098868,
+                84.20780579200073,
+                84.26793270801136
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 88.163849,
+                "vmaf_v1": 92.98947,
+                "ms_ssim": 0.997553,
+                "cambi": 0.144876,
+                "psnr_y": 37.273868,
+                "psnr_u": 37.852452,
+                "psnr_v": 38.753411,
+                "psnr_all": 37.583938,
+                "ssim_y": 0.989829,
+                "ssim_u": 0.981127,
+                "ssim_v": 0.982315,
+                "ssim_all": 0.987127,
+                "xpsnr_y": 39.0439,
+                "xpsnr_u": 39.3973,
+                "xpsnr_v": 41.0537
+            },
+            "stream_sha256": "3ff981c7706a8d583b654ae96d6511aba9ae9d9f8bf46239e21d1b9ea20837da",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:22:00.859220-08:00",
+                "finished_local": "2026-12-08T16:26:37.571501-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "0515c703681ec6eaf1291202f0c3dd355923a0118ff5291808aefc277ffd8d6a"
+        },
+        {
+            "id": "mandelbrot_libx265-veryslow_5M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-veryslow",
+            "target_mbps": 5,
+            "bytes": 4999618,
+            "seconds": [
+                103.60011487500742,
+                101.18853874999331,
+                100.90463279100368
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 93.490465,
+                "vmaf_v1": 96.645499,
+                "ms_ssim": 0.998808,
+                "cambi": 0.063564,
+                "psnr_y": 41.664101,
+                "psnr_u": 39.883608,
+                "psnr_v": 40.799209,
+                "psnr_all": 41.167308,
+                "ssim_y": 0.994098,
+                "ssim_u": 0.987924,
+                "ssim_v": 0.988642,
+                "ssim_all": 0.99216,
+                "xpsnr_y": 42.1837,
+                "xpsnr_u": 41.3714,
+                "xpsnr_v": 43.2049
+            },
+            "stream_sha256": "0d99d7280b11e36981107b96187cc08ad5adb3f22ac9307ad2078574c5bda6ec",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:26:37.636354-08:00",
+                "finished_local": "2026-12-08T16:32:08.918715-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "08249fac2ccc412d660d12dae69b88195005613a5fdf6d103816501830384815"
+        },
+        {
+            "id": "mandelbrot_libx265-veryslow_8M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-veryslow",
+            "target_mbps": 8,
+            "bytes": 8028975,
+            "seconds": [
+                122.72605974998442,
+                121.12236112501705,
+                119.48588474999997
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 96.457934,
+                "vmaf_v1": 98.723327,
+                "ms_ssim": 0.999459,
+                "cambi": 0.025697,
+                "psnr_y": 46.123369,
+                "psnr_u": 43.152344,
+                "psnr_v": 44.003885,
+                "psnr_all": 45.090409,
+                "ssim_y": 0.996916,
+                "ssim_u": 0.993801,
+                "ssim_v": 0.994024,
+                "ssim_all": 0.995915,
+                "xpsnr_y": 45.4408,
+                "xpsnr_u": 44.3084,
+                "xpsnr_v": 46.0971
+            },
+            "stream_sha256": "2e4f4f45412cc1fd4dfaa3bbfbf949f70c7f5bc293a2289cf214b61813e75678",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:32:08.980868-08:00",
+                "finished_local": "2026-12-08T16:38:38.088811-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "1def9410e2eb1d424083a455f9b9bef3839cecce1daf3506c37054c0f7d65610"
+        },
+        {
+            "id": "mandelbrot_libx265-veryslow_12M",
+            "scene": "mandelbrot",
+            "encoder": "libx265-veryslow",
+            "target_mbps": 12,
+            "bytes": 11818834,
+            "seconds": [
+                136.5086362080183,
+                135.49786145798862,
+                135.42699320800602
+            ],
+            "keyframes": [
+                0,
+                60,
+                120,
+                180
+            ],
+            "metrics": {
+                "vmaf_neg": 97.993112,
+                "vmaf_v1": 99.745335,
+                "ms_ssim": 0.999779,
+                "cambi": 0.014308,
+                "psnr_y": 50.458546,
+                "psnr_u": 46.89131,
+                "psnr_v": 47.681156,
+                "psnr_all": 49.118254,
+                "ssim_y": 0.998652,
+                "ssim_u": 0.997056,
+                "ssim_v": 0.997143,
+                "ssim_all": 0.998135,
+                "xpsnr_y": 49.3659,
+                "xpsnr_u": 47.4495,
+                "xpsnr_v": 49.4163
+            },
+            "stream_sha256": "9e76ee6e77023c0fa924d65eb0b258869406d7215bbd253731c398be21705177",
+            "timing_conditions": {
+                "power_source": "AC Power",
+                "started_local": "2026-12-08T16:38:38.157326-08:00",
+                "finished_local": "2026-12-08T16:45:51.513395-08:00",
+                "system_sleep_events": 0
+            },
+            "trace_sha256": "37371edbf6ee6f1b69c66b1a5b0ebc070a31016df754dd48f59944a75a8f151e"
         }
     ],
     "errors": {},
@@ -782,7 +1854,11 @@
         "mandelbrot": [
             "libsvtav1-rtc-10",
             "libsvtav1-rtc-12",
-            "libaom-av1-realtime-8"
+            "libaom-av1-realtime-8",
+            "libx264-fast",
+            "libx264-veryslow",
+            "libx265-fast",
+            "libx265-veryslow"
         ]
     }
 }
