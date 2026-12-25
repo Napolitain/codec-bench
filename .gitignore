@@ -14,3 +14,4 @@ mutants/
 _site/
 result
 node_modules/
+.wrangler/

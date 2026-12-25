@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developers.cloudflare.com/schemas/wrangler.json",
+  "name": "codec-bench",
+  "compatibility_date": "2026-12-25",
+  // Assets-only Worker: `codec-bench site` writes the static explorer here.
+  "assets": { "directory": "./_site" },
+  "routes": [{ "pattern": "codec-bench.mxboucher.me", "custom_domain": true }]
+}
