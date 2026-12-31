@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -659,3 +660,47 @@ def test_status_reports_curves_with_missing_scenes(bundle, tmp_path, monkeypatch
     monkeypatch.setattr(status, "host", lambda: run["host"])
     status.status(tmp_path / "root")
     assert "1/3 scenes" in capsys.readouterr().out
+
+
+def test_ten_bit_bundle_uses_its_own_suite_and_recipes(bundle):
+    file = bundle / "run.json"
+    run = json.loads(file.read_text())
+    recipe = next(r for r in encoders.recipes(preset_set=encoders.TEN_BIT) if r.codec == "vvc")
+    run.update(
+        runner.profile_metadata(encoders.TEN_BIT),
+        suite=asdict(sources.FULL_10BIT),
+        references=sources.reference_hashes(sources.FULL_10BIT),
+        encoders={recipe.id: asdict(recipe)},
+    )
+    for point in run["points"]:
+        old = bundle / "traces" / (point["id"] + ".json.gz")
+        point["encoder"] = recipe.id
+        point["id"] = runner.identifier(point["scene"], recipe, point["target_mbps"])
+        old.rename(bundle / "traces" / (point["id"] + ".json.gz"))
+    runner.save(file, run)
+    assert results.run_method(results.validate(bundle)) == encoders.TEN_BIT
+    entry = site.catalog_entry(run)
+    assert entry["suite"]["bit_depth"] == 10
+    assert entry["encoders"][recipe.id]["codec"] == "vvc"
+    eight = sources.FULL
+    for change in (
+        {"suite": asdict(eight)},
+        {"references": sources.reference_hashes(eight)},
+        {"protocol": encoders.PROFILE_PROTOCOL},
+        {"comparison_profile": "realtime"},
+        {"preset_set": "all"},
+    ):
+        runner.save(file, {**run, **change})
+        with pytest.raises(ValueError, match=r"Protocol|hashes|settings|profile"):
+            results.validate(bundle)
+
+
+def test_xpsnr_pool_threshold_scales_with_bit_depth():
+    # These scores sit between the 8-bit and 10-bit sub-unit error thresholds.
+    pixels = sources.FULL.width * sources.FULL.height
+    level = 20 * math.log10(510 * math.sqrt(pixels))
+    samples = [level - 1, level + 1]
+    pooled = -20 * math.log10(sum(10 ** (-s / 20) for s in samples) / 2)
+    assert results.agrees_with_pool("xpsnr_y", samples, pooled, sources.FULL_10BIT)
+    assert not results.agrees_with_pool("xpsnr_y", samples, pooled, sources.FULL)
+    assert results.agrees_with_pool("xpsnr_y", samples, level, sources.FULL)

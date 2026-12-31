@@ -191,7 +191,9 @@ def test_full_run_selects_all_sources_rates_and_repetitions(tmp_path, monkeypatc
     assert len(measured) == 18 and set(measured) == expected
     assert len(list((directory / "traces").glob("*.json.gz"))) == 18
     assert json.loads((tmp_path / "latest.json").read_text())["id"] == run["id"]
-    alignment.assert_called_once_with(tools, tmp_path / "references/mandelbrot-320.y4m", ANY)
+    alignment.assert_called_once_with(
+        tools, tmp_path / "references/mandelbrot-320.y4m", ANY, sources.SMOKE
+    )
     assert runner.benchmark(tmp_path) == directory
     assert len(measured) == 18
 
@@ -269,9 +271,11 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     runner.save(tmp_path / "latest.json", {"id": "latest"})
     for tail in (
         ["generate", "--smoke"],
+        ["generate", "--smoke", "--ten-bit"],
         ["run", "--fresh", "--keep-streams"],
         ["run", "--preset-set", "supplemental"],
         ["run", "--comparison-profile", "realtime", "--rtc-rates", "1", "8"],
+        ["run", "--ten-bit"],
         ["run", "--reuse-offline", str(tmp_path)],
         ["run", "--encoders", "libx264-*", "*_nvenc-*"],
         ["status"],
@@ -285,10 +289,15 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         assert cli.main(["--cache", str(tmp_path), *tail]) == 0
     cache = tmp_path.resolve()
     assert handlers.mock_calls == [
-        *(call.reference(cache / "references", scene, sources.SMOKE) for scene in sources.SEEDS),
+        *(
+            call.reference(cache / "references", scene, suite)
+            for suite in (sources.SMOKE, sources.SMOKE_10BIT)
+            for scene in sources.SEEDS
+        ),
         call.benchmark(cache, False, True, True, "offline", None, reuse=None, encoders=()),
         call.benchmark(cache, False, False, False, "supplemental", None, reuse=None, encoders=()),
         call.benchmark(cache, False, False, False, "realtime", [1, 8], reuse=None, encoders=()),
+        call.benchmark(cache, False, False, False, "offline-10bit", None, reuse=None, encoders=()),
         call.validate(tmp_path),
         call.benchmark(
             cache,
@@ -356,3 +365,23 @@ def test_unselected_encoders_are_recorded_without_a_probe(tmp_path, monkeypatch,
     assert "Unavailable" not in capsys.readouterr().out
     with pytest.raises(ValueError, match="No device"):
         runner.announce([], {a.id: "No device"}, {a.id})
+
+
+def test_ten_bit_psnr_against_decoded_samples(tmp_path, native):
+    suite = sources.SMOKE_10BIT
+    source = sources.reference(tmp_path, "terrain", suite)
+    recipe = next(
+        r for r in encoders.recipes(preset_set=encoders.TEN_BIT) if r.id == "libx265-fast"
+    )
+    movie = tmp_path / "encoded.mkv"
+    encoders.execute(recipe.command(native.ffmpeg, source, suite, 2, movie))
+    encoders.inspect_stream(native.ffprobe, movie, suite, recipe.codec)
+    decoded = tmp_path / "decoded.yuv"
+    raw = ("-fps_mode", "passthrough", "-f", "rawvideo", str(decoded))
+    encoders.execute([native.ffmpeg, "-v", "error", "-i", str(movie), *raw])
+    actual = np.fromfile(decoded, "<u2").reshape(suite.frames, -1)
+    expected = np.stack([np.frombuffer(f, "<u2") for f in sources.frames("terrain", suite)])
+    luma = suite.width * suite.height
+    error = np.mean((actual[:, :luma].astype(float) - expected[:, :luma]) ** 2)
+    _, pooled = metrics.fidelity(native, source, movie, tmp_path, suite.fps)
+    assert pooled["psnr_y"] == pytest.approx(10 * np.log10(1023**2 / error), abs=1e-4)

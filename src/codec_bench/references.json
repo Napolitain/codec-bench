@@ -8,5 +8,15 @@
         "mandelbrot": "81133bb365a82b784b9cf4b6a47212326f7027f2604ca5bbb71edb6373f06234",
         "terrain": "1f1371ecf36dc154296ffc74182a6bdb83764a94bc2aef95b20a0547d0a3cea6",
         "gradients": "5913de0a9e3a3523099e3525f865b4543e82185b6a68603f3de58e9b9a1ffd8c"
+    },
+    "full-10bit": {
+        "mandelbrot": "c0373990248e295716be3295fea0ad8aa4543aaa92641100aed60b42a967b97e",
+        "terrain": "d68d46ad5d0ef04bed53d279d34b50762d0c6d027c8ac3d30cac8a7cef215d9e",
+        "gradients": "be7111c05562f24ebecf68e803ecd55b531ef6c9b562afa598b348ed7657e1b0"
+    },
+    "smoke-10bit": {
+        "mandelbrot": "7d99613c6ae3830a00988ef5d836f52e2aff4d31b4cb32b913dd7b9be5d22308",
+        "terrain": "8a5d9e3b9219e7037e9800802b9580baed795ca97a93e482ac9b508ec0bab898",
+        "gradients": "ad83f86e813113053eb10cf1785d2c3500546d21d691e8a359bd3077dfc55b7d"
     }
 }

@@ -11,12 +11,20 @@ from filelock import Timeout
 
 from .control import control
 from .diagnostics import diagnostics
-from .encoders import COMPARISON_PROFILES, PRESET_SETS, Tools, execute, inspect_stream, recipes
+from .encoders import (
+    COMPARISON_PROFILES,
+    PRESET_SETS,
+    TEN_BIT,
+    Tools,
+    execute,
+    inspect_stream,
+    recipes,
+)
 from .metrics import frame_clock
-from .results import submit, validate
-from .runner import benchmark
+from .results import run_method, submit, validate
+from .runner import benchmark, suite_for
 from .site import build
-from .sources import FULL, SEEDS, SMOKE, reference
+from .sources import SEEDS, reference
 from .status import status
 
 
@@ -28,7 +36,9 @@ def replay(cache, manifest, point_id, anchor):
     if not point or anchor not in run["encoders"]:
         raise ValueError("Select a measured point and software baseline from run.json")
     tools = Tools.discover()
-    source = reference(cache / "references", point["scene"], FULL)
+    method = run_method(run)
+    suite = suite_for(method)
+    source = reference(cache / "references", point["scene"], suite)
     dest = cache / f"{point_id}-vs-{anchor}.mkv"
     with tempfile.TemporaryDirectory(dir=cache) as work:
         args = [tools.ffmpeg, "-nostdin", "-v", "error", "-y", "-i", str(source)]
@@ -36,22 +46,16 @@ def replay(cache, manifest, point_id, anchor):
             # Execute only this host's built-in recipes, never commands read from a result file.
 
             matched = next(
-                (
-                    r
-                    for r in recipes(
-                        preset_set=run.get("comparison_profile", run.get("preset_set", "baseline"))
-                    )
-                    if r.id == label
-                ),
+                (r for r in recipes(preset_set=method) if r.id == label),
                 None,
             )
             if not matched:
                 raise ValueError(f"Encoder unavailable on this host: {label}")
             path = Path(work) / (label + ".mkv")
-            execute(matched.command(tools.ffmpeg, source, FULL, point["target_mbps"], path))
-            inspect_stream(tools.ffprobe, path, FULL, matched.codec)
+            execute(matched.command(tools.ffmpeg, source, suite, point["target_mbps"], path))
+            inspect_stream(tools.ffprobe, path, suite, matched.codec)
             args.extend(["-i", str(path)])
-        graph = ";".join(f"[{i}:v]{frame_clock(FULL.fps)}[v{i}]" for i in range(3))
+        graph = ";".join(f"[{i}:v]{frame_clock(suite.fps)}[v{i}]" for i in range(3))
         graph += ";[v0][v1][v2]hstack=inputs=3"
         execute([*args, "-filter_complex", graph, "-c:v", "ffv1", str(dest)])
     print(f"{dest} (left to right: reference, {anchor}, {point['encoder']})")
@@ -65,6 +69,7 @@ def parser():
     sub = p.add_subparsers(dest="command", required=True)
     gen = sub.add_parser("generate", help="Generate and verify canonical Y4M references")
     gen.add_argument("--smoke", action="store_true")
+    gen.add_argument("--ten-bit", action="store_const", const=TEN_BIT, help="Use the 10-bit suite")
     run = sub.add_parser("run", help="Probe encoders, measure and checkpoint each completed point")
     run.add_argument("--smoke", action="store_true")
     method = run.add_mutually_exclusive_group()
@@ -72,6 +77,12 @@ def parser():
         "--comparison-profile",
         choices=COMPARISON_PROFILES,
         help="Offline quality/throughput (default) or a paced real-time comparison",
+    )
+    method.add_argument(
+        "--ten-bit",
+        action="store_const",
+        const=TEN_BIT,
+        help="Offline comparison on the 10-bit suite, including VVC",
     )
     run.add_argument(
         "--rtc-rates",
@@ -135,9 +146,9 @@ def main(argv=None):
     return 0
 
 
-def generate(cache, smoke):
+def generate(cache, smoke, method):
     for scene in SEEDS:
-        print(reference(cache / "references", scene, SMOKE if smoke else FULL))
+        print(reference(cache / "references", scene, suite_for(method, smoke)))
 
 
 def check_bundles(directories):
@@ -151,7 +162,7 @@ def collect(args, cache):
         args.smoke,
         args.fresh,
         args.keep_streams,
-        args.comparison_profile or args.preset_set or "offline",
+        args.ten_bit or args.comparison_profile or args.preset_set or "offline",
         args.rtc_rates,
         reuse=(args.reuse_offline, validate(args.reuse_offline)) if args.reuse_offline else None,
         encoders=args.encoders,
@@ -161,7 +172,7 @@ def collect(args, cache):
 def dispatch(args, cache):
     match args.command:
         case "generate":
-            generate(cache, args.smoke)
+            generate(cache, args.smoke, args.ten_bit)
         case "run":
             collect(args, cache)
         case "status":

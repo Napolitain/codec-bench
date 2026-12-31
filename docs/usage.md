@@ -30,6 +30,7 @@ Run everything from the repository root. On Linux and macOS, prefix commands wit
 
    ```sh
    uv run codec-bench run                                  # Offline: quality and throughput
+   uv run codec-bench run --ten-bit                        # Offline on 10-bit sources, including VVC
    uv run codec-bench run --comparison-profile realtime    # Real-time: adds paced latency
    ```
 
@@ -86,6 +87,8 @@ Use the global `--cache DIRECTORY` option before the subcommand or set `CODEC_BE
 
 ## Benchmark protocol
 
+There are two *suites*, each a fixed set of sources and conditions. Most of this section describes the 8-bit suite. The [10-bit suite](#10-bit-suite) lists its differences.
+
 The current `sdr1080-v4` profiles and the historical `sdr1080-v3` throughput suite use single-pass encoding of 240 frames at 1920 × 1080, 30 fps. Input is 8-bit 4:2:0 limited-range BT.709. A two-second maximum keyframe interval is checked on decoded output. The six offline target rates are 1, 2, 3, 5, 8 and 12 decimal Mbps.
 
 Before timing a full run, the harness wraps a moving reference losslessly in Matroska and requires perfect PSNR, SSIM and XPSNR on every decoded frame. It verifies presentation timestamps, pairs frames by index on a common clock, and labels both inputs BT.709 so that the scorer reads their original YUV samples. Tests independently compute luma PSNR from decoded bytes and check the 10-bit expansion used by VMAF. The first pilot was withdrawn after identifying frame mismatches from millisecond timestamp rounding and an implicit color-matrix conversion on the untagged Y4M reference.
@@ -136,6 +139,25 @@ The SVT-AV1 4.1.0 build maps random-access preset 12 to 11 at 1080p. Its RTC imp
 Compare presets on the same machine and scene using achieved bitrate, quality and median encoding FPS. For a bitrate cap and minimum acceptable quality, compare the FPS of the measured points that meet both. Preset labels are specific to an implementation. Higher numbered SVT-AV1 presets are faster. [SVT-AV1 options](https://ffmpeg.org/ffmpeg-codecs.html#libsvtav1) · [x265 presets](https://x265.readthedocs.io/en/stable/presets.html)
 
 NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak-constrained VBR, and VideoToolbox uses offline hardware encoding. AMD VAAPI uses a detected AMD render node and requests VBR. Each available recipe gets a real untimed probe. Each point then gets three sequential timed FFmpeg processes. Reported FPS is frame count divided by the median wall time, including startup, input reads, upload and muxing. The first timed output supplies the quality scores and packet-byte measurement. Source generation, decoding for scoring, and metric computation occur outside the timer.
+
+### 10-bit suite
+
+`run --ten-bit` measures the Offline method under protocol `sdr1080-10bit-v1`. It keeps the geometry, duration, bitrates, repetitions, BT.709 SDR color and metrics of the 8-bit suite. It is not HDR.
+
+- **Sources:** the same three scenes, computed at 10-bit precision with their own hashes. Roughly three quarters of their samples fall between 8-bit levels, so they are not expanded 8-bit clips. They occupy about 4.5 GB.
+- **Separation:** the explorer lists 10-bit scenes separately, because curves are comparable only on identical samples.
+- **Bit depth check:** the probe and the scored stream must be 10-bit. FFmpeg can otherwise reduce the depth silently, as it does for H.264 VideoToolbox.
+- **Scoring:** PSNR uses the 10-bit peak of 1023, and CAMBI, the banding metric, receives a 10-bit encode depth.
+
+| Codec | 10-bit software | 10-bit hardware, when available |
+| --- | --- | --- |
+| HEVC Main 10 | x265 fast, medium, slow, veryslow | NVENC, Quick Sync, VideoToolbox, AMD AMF, AMD VAAPI |
+| AV1 | SVT-AV1 2, 4, 6, 8, 10 and libaom good cpu-used 6 | NVENC, Quick Sync, AMD AMF, AMD VAAPI |
+| VVC (H.266) | VVenC faster, fast, medium | — |
+
+VVenC only accepts 10-bit input, so it has no 8-bit results. It keeps its default perceptual optimization (QPA), which can lower PSNR in favor of visual quality. The recipe sets a 60-frame intra period and `poc0idr=1`; otherwise VVenC places its first intra frame at the end of the first group of pictures. Only VideoToolbox has been tested among the 10-bit hardware recipes.
+
+VVenC is slow. On an Apple M4, one 240-frame encode at 5 Mbps took about 23 seconds with `faster` and 63 seconds with `fast`.
 
 ### SVT-AV1 repeatability
 

@@ -6,7 +6,7 @@ import platform
 import re
 import shutil
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .sources import Suite
@@ -142,7 +142,7 @@ class Encoder:
     ):
         conversion = BT709
         if self.name.endswith("_vaapi"):
-            conversion += ",format=nv12,hwupload"
+            conversion += f",format={'p010' if suite.depth == 10 else 'nv12'},hwupload"
         return [
             exe,
             "-nostdin",
@@ -192,6 +192,9 @@ def amd_devices():
 PRESET_SETS = ("all", "baseline", "supplemental")
 COMPARISON_PROFILES = ("offline", "realtime")
 PROFILE_PROTOCOL = "sdr1080-v4"
+# The 10-bit suite is an Offline method with its own protocol, sources and recipes.
+TEN_BIT = "offline-10bit"
+TEN_BIT_PROTOCOL = "sdr1080-10bit-v1"
 RTC_RATES = (2, 5, 8)
 
 
@@ -249,9 +252,49 @@ def realtime_recipes():
     )
 
 
+def ten_bit_recipes(amd_nodes, nvenc_gpu):
+    pixels = ("-pix_fmt", "yuv420p10le")
+    for codec, name, presets in (
+        ("hevc", "libx265", ("fast", "medium", "slow", "veryslow")),
+        ("av1", "libsvtav1", ("10", "8", "6", "4", "2")),
+    ):
+        for preset in presets:
+            yield Encoder(codec, name, preset, ("-preset", preset, *pixels))
+    yield Encoder("av1", "libaom-av1", "good-6", ("-usage", "good", "-cpu-used", "6", *pixels))
+    for preset in ("faster", "fast", "medium"):
+        # Without poc0idr, VVenC places its first intra frame at the end of the first GOP.
+        # QPA is its default perceptual tuning.
+        yield Encoder(
+            "vvc",
+            "libvvenc",
+            preset,
+            (
+                "-preset",
+                preset,
+                "-qpa",
+                "1",
+                "-vvenc-params",
+                "intraperiod=60:poc0idr=1",
+                *pixels,
+            ),
+        )
+    for recipe in baseline_recipes(amd_nodes, nvenc_gpu):
+        if recipe.codec == "h264" or recipe.name.startswith("lib"):
+            continue
+        options = tuple("p010le" if option == "nv12" else option for option in recipe.options)
+        if "-pix_fmt" not in options and not recipe.name.endswith("_vaapi"):
+            options += ("-pix_fmt", "p010le")
+        if recipe.codec == "hevc":
+            options += ("-profile:v", "main10")
+        yield replace(recipe, options=options)
+
+
 def recipes(*, amd_nodes=None, nvenc_gpu=None, preset_set="all"):
     if preset_set == "realtime":
         yield from realtime_recipes()
+        return
+    if preset_set == TEN_BIT:
+        yield from ten_bit_recipes(amd_nodes, nvenc_gpu)
         return
     if preset_set == "offline":
         yield from (
@@ -363,6 +406,14 @@ def baseline_recipes(amd_nodes, nvenc_gpu):
             )
 
 
+def verify_pixel_format(tool: str, path: Path, suite: Suite):
+    """Reject encoders that silently reduce the bit depth."""
+    args = ("-v", "error", "-select_streams", "v:0", "-show_entries", "stream=pix_fmt")
+    actual = execute([tool, *args, "-of", "default=nk=1:nw=1", str(path)]).stdout.strip()
+    if actual != suite.pixel_format:
+        raise ValueError(f"Encoder produced {actual} instead of {suite.pixel_format}")
+
+
 def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
     args = [
         tool,
@@ -381,7 +432,16 @@ def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
     ]
     data = json.loads(execute(args).stdout)
     stream = data["streams"][0]
-    expected = (suite.width, suite.height, "yuv420p", codec, "tv", "bt709", "bt709", "bt709")
+    expected = (
+        suite.width,
+        suite.height,
+        suite.pixel_format,
+        codec,
+        "tv",
+        "bt709",
+        "bt709",
+        "bt709",
+    )
     keys = (
         "width",
         "height",

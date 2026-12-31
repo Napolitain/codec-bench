@@ -11,12 +11,21 @@ from itertools import pairwise
 from pathlib import Path
 from statistics import fmean
 
-from .encoders import COMPARISON_PROFILES, PRESET_SETS, PROFILE_PROTOCOL, Encoder, execute, recipes
+from .encoders import (
+    COMPARISON_PROFILES,
+    PRESET_SETS,
+    PROFILE_PROTOCOL,
+    TEN_BIT,
+    TEN_BIT_PROTOCOL,
+    Encoder,
+    execute,
+    recipes,
+)
 from .latency import CONTRACT, summary
 from .metrics import MODEL0, MODEL1, MODELS, NAMES, worst_window
 from .rtc_probe import validate_settings
-from .runner import LEGACY_PROTOCOL, PROTOCOL, digest, select_rates
-from .sources import FULL, GOLDEN, SEEDS
+from .runner import LEGACY_PROTOCOL, PROTOCOL, digest, profile_metadata, select_rates, suite_for
+from .sources import FULL, SEEDS, reference_hashes
 
 REPO = "Napolitain/codec-bench"
 RUN_ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")
@@ -55,7 +64,7 @@ def read_detail(path):
     return json.loads(raw)
 
 
-def agrees_with_pool(key, samples, reported):
+def agrees_with_pool(key, samples, reported, suite=FULL):
     value = math.inf if reported is None else reported
     if "psnr" not in key:
         return math.isclose(value, fmean(samples), rel_tol=0, abs_tol=1.1e-6)
@@ -66,10 +75,10 @@ def agrees_with_pool(key, samples, reported):
     # FFmpeg prints 2 decimals per PSNR frame and 4 per XPSNR frame and summary.
     tolerance = 0.00011 if weighted else 0.00501
     if weighted:
-        pixels = FULL.width * FULL.height // (1 if key.endswith("_y") else 4)
+        pixels = suite.width * suite.height // (1 if key.endswith("_y") else 4)
         # FFmpeg falls back to mean dB for sub-unit mean root-weighted SSE.
         # Near that threshold, either formula is consistent with rounded frame logs.
-        root_sse = error * 255 * math.sqrt(pixels)
+        root_sse = error * ((1 << suite.depth) - 1) * math.sqrt(pixels)
         if root_sse <= 1.00001 and math.isclose(
             value, fmean(samples), rel_tol=0, abs_tol=tolerance
         ):
@@ -79,7 +88,7 @@ def agrees_with_pool(key, samples, reported):
     return math.isclose(value, pooled, rel_tol=0, abs_tol=tolerance)
 
 
-def check_detail(trace, frames, pooled):
+def check_detail(trace, frames, pooled, suite=FULL):
     require(set(trace["frames"]) == set(NAMES) == set(trace["worst"]), "Trace metrics differ")
     for key, series in trace["frames"].items():
         require(
@@ -87,7 +96,7 @@ def check_detail(trace, frames, pooled):
             "Invalid frame trace",
         )
         samples = [math.inf if x is None else x for x in series]
-        expected = worst_window(samples, FULL.fps, key == "cambi")
+        expected = worst_window(samples, suite.fps, key == "cambi")
         window = trace["worst"][key]
         avg = window["mean"]
         same_mean = (avg is None and expected["mean"] is None) or (
@@ -103,10 +112,12 @@ def check_detail(trace, frames, pooled):
             and same_mean,
             f"Invalid worst window for {key}",
         )
-        require(agrees_with_pool(key, samples, pooled[key]), f"Pooled {key} differs from frames")
+        require(
+            agrees_with_pool(key, samples, pooled[key], suite), f"Pooled {key} differs from frames"
+        )
 
 
-def check_point(p, directory, realtime=False):
+def check_point(p, directory, realtime=False, suite=FULL):
     require(
         set(p["metrics"]) == set(NAMES)
         and all(metric_value(k, v) for k, v in p["metrics"].items()),
@@ -122,7 +133,7 @@ def check_point(p, directory, realtime=False):
         keys
         and all(type(index) is int for index in keys)
         and keys[0] == 0
-        and all(0 < b - a <= 2 * FULL.fps for a, b in pairwise([*keys, FULL.frames])),
+        and all(0 < b - a <= 2 * suite.fps for a, b in pairwise([*keys, suite.frames])),
         "Invalid keyframes",
     )
     require(re.fullmatch(r"[a-f0-9]{64}", p["stream_sha256"]), "Invalid stream hash")
@@ -131,7 +142,7 @@ def check_point(p, directory, realtime=False):
         not trace.is_symlink() and digest(trace) == p["trace_sha256"], "Frame trace hash differs"
     )
     detail = read_detail(trace)
-    check_detail(detail, FULL.frames, p["metrics"])
+    check_detail(detail, suite.frames, p["metrics"], suite)
     require(
         ("paced" in p) == realtime and ("paced" in detail) == realtime, "Unexpected paced evidence"
     )
@@ -226,6 +237,15 @@ def measurement_curves(run, pilot):
 
 
 def run_method(run):
+    if run["protocol"] == TEN_BIT_PROTOCOL:
+        expected = profile_metadata(TEN_BIT)
+        require(
+            all(run.get(key) == value for key, value in expected.items())
+            and "preset_set" not in run
+            and "latency_contract" not in run,
+            "Invalid 10-bit comparison profile",
+        )
+        return TEN_BIT
     if run["protocol"] == PROFILE_PROTOCOL:
         method = run.get("comparison_profile")
         require(
@@ -258,12 +278,14 @@ def validate(directory: Path, *, pilot=False):
         "Incomplete or smoke run",
     )
     require(
-        (run["schema"], run["suite"]) == (1, asdict(FULL))
+        run["schema"] == 1
         and is_number(run["schema"])
-        and run["protocol"] in (PROFILE_PROTOCOL, PROTOCOL, LEGACY_PROTOCOL),
+        and run["protocol"] in (TEN_BIT_PROTOCOL, PROFILE_PROTOCOL, PROTOCOL, LEGACY_PROTOCOL),
         "Protocol differs",
     )
     method = run_method(run)
+    suite = suite_for(method)
+    require(run["suite"] == asdict(suite), "Protocol differs")
     rates = select_rates(method, run["rates"] if method == "realtime" else None)
     require(
         run["rates"] == list(rates)
@@ -271,7 +293,7 @@ def validate(directory: Path, *, pilot=False):
         and run["repetitions"] == 3,
         "Run settings differ",
     )
-    golden = json.loads(GOLDEN.read_text())["full"]
+    golden = reference_hashes(suite)
     scenes = set(run["references"])
     require(scenes and scenes <= set(SEEDS) if pilot else scenes == set(SEEDS), "Unexpected scenes")
     require(all(run["references"][s] == golden[s] for s in scenes), "Reference hashes differ")
@@ -303,7 +325,7 @@ def validate(directory: Path, *, pilot=False):
             and expected.pop(p["id"], None) == (p["scene"], p["encoder"], p["target_mbps"]),
             "Duplicate or unexpected point",
         )
-        check_point(p, directory, method == "realtime")
+        check_point(p, directory, method == "realtime", suite)
     allowed = {
         file,
         directory / "traces",

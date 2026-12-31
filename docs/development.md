@@ -36,7 +36,7 @@ A run follows this path: generate references → probe encoders → encode and t
 
 Example: another x265 preset, or a new FFmpeg hardware encoder.
 
-1. In `encoders.py`, add the `Encoder(codec, name, preset, options, device)` to the `offline` branch of `recipes()`, where libaom `good-6` is added. `baseline_recipes()` and the preset sets describe historical protocols, so leave them alone.
+1. In `encoders.py`, add the `Encoder(codec, name, preset, options, device)` to the `offline` branch of `recipes()`, where libaom `good-6` is added. 10-bit recipes go in `ten_bit_recipes()`. `baseline_recipes()` and the preset sets describe historical protocols, so leave them alone.
 2. `name` is the FFmpeg encoder name. `{name}-{preset}` becomes the public ID and must match `[A-Za-z0-9_-]{1,80}`.
 3. If the encoder needs hardware frames or a device argument, extend `Encoder.command()` and use the `device` field. `check_encoder` in `results.py` must also accept any host-specific argument, as it does for the NVENC index and VAAPI node.
 4. For a new backend, teach `device_label()` and `backend_device()` in `site.py` to name the device, and add a display name in `web/app.js`. A new codec also needs `ANCHORS` in `analysis.py` and `codecNames` in `web/app.js`.
@@ -56,16 +56,17 @@ Example: another x265 preset, or a new FFmpeg hardware encoder.
 
 ## Add a resolution, frame rate or pixel format
 
-The code currently assumes one full suite: 1920 × 1080, 240 frames, 30 fps, 8-bit 4:2:0, limited-range BT.709. These places depend on it:
+A *suite* fixes the geometry, frame count, frame rate and bit depth. The 10-bit suite is the example to follow: `FULL_10BIT` in `sources.py`, `TEN_BIT` with its protocol and recipes in `encoders.py`, and `suite_for()` and `profile_metadata()` in `runner.py`. `validate()` selects the suite from the protocol.
 
-- `Suite`, its Y4M header, `FULL` and `RATES` in `sources.py`. Higher resolutions need another bitrate ladder.
-- `validate()`, `check_point()` and `check_detail()` in `results.py`, which compare against `FULL`.
+Both suites are 1920 × 1080, 240 frames, 30 fps, 4:2:0, limited-range BT.709. The planned order for new formats is 4K SDR 10-bit, HDR10, then real clips. These places still depend on the shared assumptions:
+
+- `Suite`, its Y4M header and `RATES` in `sources.py`. New reference hashes go in `references.json` under a name in `REFERENCE_SETS`. Higher resolutions need another bitrate ladder.
 - `BT709`, the color flags in `Encoder.command()` and the stream checks in `inspect_stream()`.
 - `ten_bit()`, the PSNR and XPSNR pooling constants and the VMAF models in `metrics.py`. The v1 model is for 1080p at three screen heights. HDR needs different metrics.
 - `CONTRACT` and the 60-frame GOP options for real-time profiles.
 - Explorer grouping in `web/catalog.mjs`. Curves are comparable only on identical samples.
 
-Make the suite part of a new protocol, let validation select it from the manifest, and add tests that a mixed bundle is rejected.
+Give the suite a new protocol and add tests that a mixed bundle is rejected.
 
 ## Add decoder benchmarks
 

@@ -55,7 +55,7 @@ def ten_bit(exe, source, dest):
     )
 
 
-def perceptual(tools, ref10, distorted, directory):
+def perceptual(tools, ref10, distorted, directory, bit_depth=8):
     candidate = directory / "distorted.y4m"
     ten_bit(tools.ffmpeg, distorted, candidate)
     for name in (MODEL0, MODEL1):
@@ -70,11 +70,11 @@ def perceptual(tools, ref10, distorted, directory):
             "--model",
             f"path={MODEL0}:name=vmaf_neg",
             "--model",
-            f"path={MODEL1}:name=vmaf_v1:cambi.enc_bitdepth=8",
+            f"path={MODEL1}:name=vmaf_v1:cambi.enc_bitdepth={bit_depth}",
             "--feature",
             "float_ms_ssim",
             "--feature",
-            "cambi=full_ref=true:enc_bitdepth=8",
+            f"cambi=full_ref=true:enc_bitdepth={bit_depth}",
             "--threads",
             "6",
             "--quiet",
@@ -166,7 +166,7 @@ def worst_window(series, fps, higher_is_worse):
 
 
 def score(tools: Tools, source, ref10, distorted, directory, suite):
-    traces, pooled = perceptual(tools, ref10, distorted, directory)
+    traces, pooled = perceptual(tools, ref10, distorted, directory, suite.depth)
     other, means = fidelity(tools, source, distorted, directory, suite.fps)
     traces.update(other)
     pooled.update(means)

@@ -30,7 +30,9 @@ jobs:
       - if: runner.os != 'Windows'
         run: |
           nix develop -c uv run --locked codec-bench generate
+          nix develop -c uv run --locked codec-bench generate --ten-bit
           nix develop -c uv run --locked codec-bench run --smoke
+          nix develop -c uv run --locked codec-bench run --smoke --ten-bit
           nix develop -c uv run --locked codec-bench run --smoke --comparison-profile realtime
       - if: runner.os == 'Windows'
         shell: pwsh
@@ -38,4 +40,6 @@ jobs:
           ./setup.ps1
           ./setup.ps1 -SkipSmoke
           uv run --locked codec-bench generate
+          uv run --locked codec-bench generate --ten-bit
+          uv run --locked codec-bench run --smoke --ten-bit
           uv run --locked codec-bench run --smoke --comparison-profile realtime

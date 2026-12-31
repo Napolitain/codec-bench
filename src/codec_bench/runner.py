@@ -20,16 +20,28 @@ from .encoders import (
     COMPARISON_PROFILES,
     PROFILE_PROTOCOL,
     RTC_RATES,
+    TEN_BIT,
+    TEN_BIT_PROTOCOL,
     Tools,
     execute,
     host,
     inspect_stream,
     recipes,
+    verify_pixel_format,
 )
 from .latency import CONTRACT, paced_encode
 from .metrics import MODEL0, MODEL1, MODELS, score, ten_bit
 from .rtc_probe import observed_settings
-from .sources import FULL, GOLDEN, RATES, SEEDS, SMOKE, reference
+from .sources import (
+    FULL,
+    FULL_10BIT,
+    RATES,
+    SEEDS,
+    SMOKE,
+    SMOKE_10BIT,
+    reference,
+    reference_hashes,
+)
 
 PROTOCOL = "sdr1080-v3"
 LEGACY_PROTOCOL = "sdr1080-v2"
@@ -91,6 +103,8 @@ def probe(tools, source, suite, directory, preset_set="all", observed=None, sele
                 )
             )
             recipe.verify_probe(result.stderr)
+            if suite.depth > 8:
+                verify_pixel_format(tools.ffprobe, directory / "probe.mkv", suite)
             if preset_set == "realtime" and observed is not None:
                 observed[recipe.id] = observed_settings(recipe, result.stderr)
             available.append(recipe)
@@ -208,7 +222,7 @@ def matrix(tools, sources, suite, available, rates, directory, run, scratch, str
     save(directory / "run.json", run)
 
 
-def verify_alignment(tools, sample, scratch):
+def verify_alignment(tools, sample, scratch, suite=SMOKE):
     wrapped = scratch / "lossless.mkv"
     execute(
         [
@@ -227,7 +241,7 @@ def verify_alignment(tools, sample, scratch):
     )
     ref10 = scratch / "sample10.y4m"
     ten_bit(tools.ffmpeg, sample, ref10)
-    _, _, traces = score(tools, sample, ref10, wrapped, scratch, SMOKE)
+    _, _, traces = score(tools, sample, ref10, wrapped, scratch, suite)
     for name, series in traces.items():
         if "psnr" in name and any(value is not None for value in series):
             raise ValueError(f"Lossless alignment check failed for {name}")
@@ -251,7 +265,15 @@ def select_rates(preset_set, custom_rates):
     return rates
 
 
+def suite_for(preset_set, smoke=False):
+    if preset_set == TEN_BIT:
+        return SMOKE_10BIT if smoke else FULL_10BIT
+    return SMOKE if smoke else FULL
+
+
 def profile_metadata(preset_set):
+    if preset_set == TEN_BIT:
+        return {"protocol": TEN_BIT_PROTOCOL, "comparison_profile": "offline"}
     if preset_set in COMPARISON_PROFILES:
         method = {"protocol": PROFILE_PROTOCOL, "comparison_profile": preset_set}
         if preset_set == "realtime":
@@ -325,7 +347,7 @@ def benchmark(
         raise ValueError("Archived v3 measurements require a full, resumable offline run")
     rates = select_rates(preset_set, rtc_rates)
     selected = select_encoders(preset_set, encoders)
-    suite = SMOKE if smoke else FULL
+    suite = suite_for(preset_set, smoke)
     profile = "smoke" if smoke else "full"
     cache = cache.resolve()
     cache.mkdir(parents=True, exist_ok=True)
@@ -351,7 +373,7 @@ def benchmark(
             "suite": asdict(suite),
             "host": host(),
             "tools": provenance(tools),
-            "references": {s: json.loads(GOLDEN.read_text())[profile][s] for s in scenes},
+            "references": {s: reference_hashes(suite)[s] for s in scenes},
             "encoders": {r.id: asdict(r) for r in available},
             "unavailable": skipped,
             "rates": list(rates),
@@ -369,8 +391,9 @@ def benchmark(
             count = carry_points(cache, original, old, directory, run, keep_streams)
             print(f"Reused {count} archived points from {old['id']}", flush=True)
         if not smoke and not run["complete"]:
-            sample = reference(cache / "references", "mandelbrot", SMOKE)
-            verify_alignment(tools, sample, scratch)
+            small = suite_for(preset_set, smoke=True)
+            sample = reference(cache / "references", "mandelbrot", small)
+            verify_alignment(tools, sample, scratch, small)
         streams = cache / "streams" / run["id"] if keep_streams else None
         if streams is not None:
             streams.mkdir(parents=True, exist_ok=True)

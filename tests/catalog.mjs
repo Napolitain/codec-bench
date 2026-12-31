@@ -113,3 +113,7 @@ assert.deepEqual(
     encoderCatalog(combined, "all").map((g) => [g.encoder, g.runs.map((r) => r.id)]),
     [["x264-medium", ["later", "first"]], ["videotoolbox", ["later", "first"]], ["svt", ["later"]]],
 );
+
+// Newer 10-bit runs stay separate and do not replace the 8-bit default source.
+const deep = { ...mac, id: "deep", protocol: "sdr1080-10bit-v1", suite: { ...mac.suite, bit_depth: 10 } };
+assert.deepEqual(sourceCatalog([deep, mac]).map((s) => s.entries[0].id), ["mac", "deep"]);

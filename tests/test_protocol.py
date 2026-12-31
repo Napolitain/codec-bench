@@ -1,6 +1,9 @@
 import json
 import math
+from dataclasses import asdict
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -228,3 +231,54 @@ def test_realtime_av1_recipe_settings():
         ):
             with pytest.raises(RuntimeError, match="SVT probe"):
                 recipe.verify_probe(wrong)
+
+
+@pytest.mark.parametrize("scene", sources.SEEDS)
+def test_ten_bit_references_use_native_precision(tmp_path, scene):
+    suite = sources.SMOKE_10BIT
+    path = sources.reference(tmp_path, scene, suite)
+    data = path.read_bytes()
+    assert data.startswith(suite.header) and b"C420p10" in suite.header
+    assert len(data) == len(suite.header) + suite.frames * (6 + 320 * 180 * 3)
+    start = len(suite.header) + 6
+    frame = np.frombuffer(data[start : start + suite.frame_bytes], "<u2")
+    luma = frame[: 320 * 180]
+    assert luma.min() >= 64 and luma.max() <= 940
+    # Codes between 8-bit levels show that this is not an expanded 8-bit clip.
+    assert (frame % 4 != 0).mean() > 0.5
+    eight = np.frombuffer(next(sources.frames(scene, sources.SMOKE)), "u1")
+    assert np.abs(frame / 4 - eight).max() <= 4
+
+
+def test_only_ten_bit_manifests_record_a_bit_depth():
+    assert "bit_depth" not in asdict(sources.FULL)
+    assert asdict(sources.FULL_10BIT) == {**asdict(sources.FULL), "bit_depth": 10}
+
+
+def test_ten_bit_recipes_request_ten_bit_output():
+    recipes = list(
+        encoders.recipes(
+            amd_nodes=["/dev/dri/renderD128"], nvenc_gpu="0", preset_set=encoders.TEN_BIT
+        )
+    )
+    assert len({r.id for r in recipes}) == len(recipes)
+    assert {r.codec for r in recipes} == {"hevc", "av1", "vvc"}
+    assert {r.preset for r in recipes if r.codec == "vvc"} == {"faster", "fast", "medium"}
+    for recipe in recipes:
+        args = recipe.command("ffmpeg", Path("ref"), sources.FULL_10BIT, 5, Path("out"))
+        assert "nv12" not in " ".join(args)
+        if recipe.name.endswith("_vaapi"):
+            assert "format=p010,hwupload" in args[args.index("-vf") + 1]
+        else:
+            expected = "yuv420p10le" if recipe.name.startswith("lib") else "p010le"
+            assert args[args.index("-pix_fmt") + 1] == expected
+        if recipe.codec == "hevc" and not recipe.name.startswith("lib"):
+            assert args[args.index("-profile:v") + 1] == "main10"
+
+
+def test_silent_bit_depth_reduction_is_rejected(monkeypatch):
+    actual = Mock(return_value=SimpleNamespace(stdout="yuv420p\n"))
+    monkeypatch.setattr(encoders, "execute", actual)
+    encoders.verify_pixel_format("ffprobe", Path("probe.mkv"), sources.SMOKE)
+    with pytest.raises(ValueError, match="yuv420p instead of yuv420p10le"):
+        encoders.verify_pixel_format("ffprobe", Path("probe.mkv"), sources.SMOKE_10BIT)

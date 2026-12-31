@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from .encoders import COMPARISON_PROFILES, host, recipes
+from .encoders import COMPARISON_PROFILES, TEN_BIT, TEN_BIT_PROTOCOL, host, recipes
 from .sources import SEEDS
 
 MACHINE = ("cpu", "os", "arch")
@@ -22,6 +22,8 @@ def published(root: Path):
             profile = run.get("comparison_profile")
             if profile not in COMPARISON_PROFILES:
                 continue
+            if run["protocol"] == TEN_BIT_PROTOCOL:
+                profile = TEN_BIT
             curves = found.setdefault((machine(run["host"]), profile), {})
             for point in run["points"]:
                 curves.setdefault(point["encoder"], set()).add(point["scene"])
@@ -35,7 +37,7 @@ def status(root: Path):
         print(f"  {' / '.join(device)}, {profile}: {len(curves)} encoders")
     here = machine(host())
     print(f"This machine: {' / '.join(here)}")
-    for profile in COMPARISON_PROFILES:
+    for profile in (*COMPARISON_PROFILES, TEN_BIT):
         curves = found.get((here, profile), {})
         print(f"  {profile}")
         for recipe in recipes(preset_set=profile):

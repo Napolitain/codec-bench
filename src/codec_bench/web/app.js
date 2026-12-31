@@ -32,13 +32,14 @@ const scenes = {
         "Moving edges and thin lines cross a smooth color ramp.",
     ],
 };
-const codecNames = { h264: "H.264 / AVC", hevc: "H.265 / HEVC", av1: "AV1" };
+const codecNames = { h264: "H.264 / AVC", hevc: "H.265 / HEVC", av1: "AV1", vvc: "H.266 / VVC" };
 function encoderName(id) {
     if (!id) return "";
     return id
         .replace(/^libx(264|265)-/, "x$1 · ")
         .replace(/^libaom-av1-good-/, "libaom · good · cpu-used ")
         .replace(/^libaom-av1-realtime-/, "libaom · realtime · cpu-used ")
+        .replace(/^libvvenc-/, "VVenC · ")
         .replace(/^libsvtav1-rtc-/, "SVT-AV1 · RTC · preset ")
         .replace(/^libsvtav1-/, "SVT-AV1 · preset ")
         .replace(/^(h264|hevc|av1)_nvenc-/, "NVENC · ")
@@ -104,7 +105,7 @@ function shortDevice(text) {
         .replace(/^NVIDIA GeForce /, "GeForce ");
 }
 function shortCodec(codec) {
-    return { h264: "H.264", hevc: "HEVC", av1: "AV1" }[codec] || codec;
+    return { h264: "H.264", hevc: "HEVC", av1: "AV1", vvc: "VVC" }[codec] || codec;
 }
 function sideName(index) {
     const side = sides[index],
@@ -729,6 +730,7 @@ async function loadPair() {
             run.suite.width + " × " + run.suite.height,
             run.suite.fps + " FPS",
             run.suite.frames + " frames",
+            depth(source) + "-bit",
         ].map((t) => node("span", t)),
     );
     el("quality").setAttribute("aria-busy", "false");
@@ -742,6 +744,10 @@ function report(e) {
     el("loading").hidden = false;
     el("loading").textContent = e.message;
     el("status").textContent = e.message;
+}
+const depth = (s) => s.entries[0].suite.bit_depth || 8;
+function sourceName(s) {
+    return (scenes[s.scene]?.[0] || s.scene) + (depth(s) > 8 ? " · " + depth(s) + "-bit" : "");
 }
 function chooseMethod(catalog, method, scene, preferred, codec) {
     sources = sourceCatalog(
@@ -760,8 +766,8 @@ function chooseMethod(catalog, method, scene, preferred, codec) {
         el("scene"),
         sources.map((s) => [
             s.key,
-            (scenes[s.scene]?.[0] || s.scene) +
-                (sources.some((t) => t !== s && t.scene === s.scene)
+            sourceName(s) +
+                (sources.some((t) => t !== s && t.scene === s.scene && depth(t) === depth(s))
                     ? " · " +
                       s.hash.slice(0, 8) + " · " + (s.entries[0].rates || []).join("/") + " Mbps" +
                       " · " +

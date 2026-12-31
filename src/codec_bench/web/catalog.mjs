@@ -39,7 +39,9 @@ export function sourceCatalog(entries) {
             groups.get(key).entries.push(scoped);
         }
     }
-    return [...groups.values()];
+    // Keep 8-bit sources first so that they stay the default for each scene.
+    const depth = (group) => group.entries[0].suite.bit_depth || 8;
+    return [...groups.values()].sort((a, b) => depth(a) - depth(b));
 }
 
 export function encoderCatalog(source, codec) {

@@ -8,6 +8,7 @@ from scipy.interpolate import PchipInterpolator
 ANCHORS = {
     "h264": ("libx264-medium", "libx264-slow"),
     "hevc": ("libx265-medium", "libx265-slow"),
+    "vvc": ("libvvenc-fast", "libvvenc-medium"),
     "av1": ("libsvtav1-6", "libsvtav1-4"),
 }
 
