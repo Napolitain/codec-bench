@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Reproducible hardware and software video encoder comparisons"
 readme = "README.md"
 requires-python = ">=3.15"
-dependencies = ["numpy>=2.4", "scipy>=1.17", "filelock>=3.20"]
+dependencies = [
+    "numpy>=2.4",
+    "scipy>=1.17",
+    "filelock>=3.20",
+    "protobuf>=7.35.1",
+]
 
 [project.scripts]
 codec-bench = "codec_bench.cli:main"
@@ -29,6 +34,8 @@ line-length = 100
 fix = true
 unsafe-fixes = true
 show-fixes = true
+extend-exclude = ["traces_pb2.py", "traces_pb2.pyi"]
+force-exclude = true
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -50,6 +57,7 @@ addopts = ["-ra", "--strict-markers", "--cov", "--cov-report=term-missing", "--c
 [tool.coverage.run]
 source = ["codec_bench"]
 branch = true
+omit = ["*/traces_pb2.py"]
 
 [tool.coverage.report]
 show_missing = true

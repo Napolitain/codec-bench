@@ -15,6 +15,7 @@ from pathlib import Path
 
 from filelock import FileLock
 
+from . import traces
 from .encoders import (
     BT709,
     COMPARISON_PROFILES,
@@ -142,7 +143,7 @@ def measure(tools, recipe, scene, rate, source, ref10, directory, suite, repetit
         execute(args)
         times.append(time.perf_counter() - start)
     size, keys = inspect_stream(tools.ffprobe, candidate, suite, recipe.codec)
-    pooled, windows, traces = score(tools, source, ref10, candidate, directory, suite)
+    pooled, windows, frames = score(tools, source, ref10, candidate, directory, suite)
     point = {
         "id": identifier(scene, recipe, rate),
         "scene": scene,
@@ -154,7 +155,7 @@ def measure(tools, recipe, scene, rate, source, ref10, directory, suite, repetit
         "metrics": pooled,
         "stream_sha256": digest(candidate),
     }
-    return point, {"worst": windows, "frames": traces}
+    return point, {"worst": windows, "frames": frames}
 
 
 def checkpoint(report_dir, point, detail):
@@ -168,6 +169,21 @@ def checkpoint(report_dir, point, detail):
     tmp.write_bytes(data)
     tmp.replace(trace)
     point["trace_sha256"] = hashlib.sha256(data).hexdigest()
+
+
+def read_checkpoint(path, expected):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError(f"Checkpoint hash differs for {path.name}")
+    return json.loads(gzip.decompress(data))
+
+
+def finalize(directory, run):
+    """Pack a complete run. Each step leaves a readable run if the next one is interrupted."""
+    if "traces" not in run:
+        traces.pack(directory, run, read_checkpoint)
+        save(directory / "run.json", run)
+    traces.remove_checkpoints(directory, run)
 
 
 def without_log(encoder):
@@ -256,8 +272,8 @@ def verify_alignment(tools, sample, scratch, suite=SMOKE):
     )
     ref10 = scratch / "sample10.y4m"
     ten_bit(tools.ffmpeg, sample, ref10)
-    _, _, traces = score(tools, sample, ref10, wrapped, scratch, suite)
-    for name, series in traces.items():
+    _, _, frames = score(tools, sample, ref10, wrapped, scratch, suite)
+    for name, series in frames.items():
         if "psnr" in name and any(value is not None for value in series):
             raise ValueError(f"Lossless alignment check failed for {name}")
         if name.startswith("ssim_") and any(value != 1 for value in series):
@@ -327,8 +343,8 @@ def carry_points(cache, original, old, directory, run, keep_streams):
     output = streams / directory.name
     if keep_streams:
         output.mkdir(parents=True, exist_ok=True)
-    traces = directory / "traces"
-    traces.mkdir(exist_ok=True)
+    folder = directory / "traces"
+    folder.mkdir(exist_ok=True)
     existing = {p["id"] for p in run["points"]}
     copied = 0
     for p in old["points"]:
@@ -344,7 +360,7 @@ def carry_points(cache, original, old, directory, run, keep_streams):
             copy_verified(video, output / video.name, p["stream_sha256"])
         elif video.is_file() and digest(video) != p["stream_sha256"]:
             raise ValueError(f"Archived evidence hash differs for {video.name}")
-        copy_verified(trace, traces / trace.name, p["trace_sha256"])
+        copy_verified(trace, folder / trace.name, p["trace_sha256"])
         run["points"].append({**p, "measurement_source_run": old["id"]})
         run["errors"].pop(name, None)
         save(directory / "run.json", run)
@@ -420,6 +436,7 @@ def benchmark(
         matrix(tools, sources, suite, available, rates, directory, run, scratch, streams)
         if not run["complete"]:
             raise ValueError(f"Run has failures. See {directory / 'run.json'}")
+        finalize(directory, run)
         if not smoke:
             save(cache / "latest.json", {"id": run["id"]})
         print(directory / "run.json", flush=True)

@@ -18,6 +18,7 @@ A run follows this path: generate references → probe encoders → encode and t
 | `latency.py` | Paced real-time pass and its latency summary |
 | `metrics.py` | PSNR, SSIM, XPSNR, VMAF and CAMBI scoring |
 | `reported.py` | Encoder library versions and effective settings, read from the encoders' own output |
+| `traces.py`, `traces.proto` | Packed frame traces of a complete run |
 | `results.py` | Validation of published bundles, and pull request submission |
 | `analysis.py` | BD-rate, the average bitrate difference at equal quality |
 | `site.py`, `web/` | Catalog generation and the explorer |
@@ -68,6 +69,25 @@ Both suites are 1920 × 1080, 240 frames, 30 fps, 4:2:0, limited-range BT.709. T
 - Explorer grouping in `web/catalog.mjs`. Curves are comparable only on identical samples.
 
 Give the suite a new protocol and add tests that a mixed bundle is rejected.
+
+## Change the trace format
+
+A running benchmark checkpoints one exact JSON file per point, so it can resume. When the run is complete, `runner.finalize()` replaces them with one gzip-compressed protobuf file per curve, and `run.json` lists the file hashes under `traces`. The explorer reads the same files through `web/traces.mjs`.
+
+- **Published files depend on the schema.** Add fields to `traces.proto`, but never renumber or reuse them. A change that old readers would misread needs a new `VERSION`, and both readers must keep the old one.
+- **Generated code:** after editing the schema, regenerate `traces_pb2.py` and `traces_pb2.pyi`:
+
+  ```sh
+  uv run --no-project --python 3.14 --with grpcio-tools python -m grpc_tools.protoc -Isrc/codec_bench --python_out=src/codec_bench --pyi_out=src/codec_bench traces.proto
+  ```
+
+- **Why this format:** on 324 published points, delta-coded integers with gzip took 6.05 KB per point against 9.7 KB for JSON with gzip. zstd saved only 0.3% more, and most browsers cannot read it. The chosen rounding reduces it further. SSIM keeps 6 decimals because rounding it would turn near-perfect frames into perfect ones.
+
+## Storage limits
+
+Git holds manifests and traces. Videos and encoded streams stay out of it. The first limit is the number of files on the site: Cloudflare's free plan allows 20,000 per deployment. GitHub recommends keeping a repository below 1 GB. Where to store real source clips is undecided; see [the issue](https://github.com/Napolitain/codec-bench/issues/13).
+
+Plan about 250 points per format and machine. Storage and run time both grow with scenes × encoders × bitrates, so give new scenes a few representative presets.
 
 ## Add decoder benchmarks
 

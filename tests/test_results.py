@@ -531,12 +531,13 @@ def test_detect_edited_summary_and_trace(bundle):
     trace = results.read_detail(bundle / "traces" / (point["id"] + ".json.gz"))
     point["metrics"]["vmaf_v1"] = 70.0
     with pytest.raises(ValueError, match="Pooled vmaf_v1 differs"):
-        results.check_point(point, bundle)
+        results.check_point(point, trace)
     point["metrics"]["vmaf_v1"] = trace["frames"]["vmaf_v1"][0]
     trace["worst"]["vmaf_v1"]["start"] = 1
     runner.checkpoint(bundle, point, trace)
+    runner.save(file, run)
     with pytest.raises(ValueError, match="Invalid worst window"):
-        results.check_point(point, bundle)
+        results.validate(bundle)
 
 
 def test_portable_gpu_recipe_evidence():

@@ -129,7 +129,7 @@ def render_explorer(dest):
     page = dest / "index.html"
     html = page.read_text(encoding="utf-8")
     app = (dest / "app.js").read_text(encoding="utf-8")
-    for name in ("catalog.mjs", "catalog.json"):
+    for name in ("catalog.mjs", "traces.mjs", "catalog.json"):
         url = f"./{name}"
         app = app.replace(f'"{url}"', f'"{url}?v={digest(dest / name)[:16]}"')
     module = '<script type="module" src="./app.js"></script>'

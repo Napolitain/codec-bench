@@ -9,6 +9,7 @@ from pathlib import Path
 
 from codec_bench.results import RUN_ID, validate
 from codec_bench.runner import save
+from codec_bench.traces import filename
 
 
 def completed_curves(run):
@@ -20,6 +21,16 @@ def completed_curves(run):
         for scene in run["references"]
         if (names := [e for e in run["encoders"] if sorted(rates[scene, e]) == run["rates"]])
     }
+
+
+def trace_files(run):
+    """List the selected trace files and drop the hashes of curves that are not selected."""
+    if "traces" not in run:
+        return [p["id"] + ".json.gz" for p in run["points"]]
+    curves = {f"{p['scene']}_{p['encoder']}" for p in run["points"]}
+    hashes = run["traces"]["sha256"]
+    run["traces"]["sha256"] = {curve: hashes[curve] for curve in hashes if curve in curves}
+    return [filename(curve) for curve in curves]
 
 
 def extract(source, output, scene=None, encoders=()):
@@ -43,10 +54,9 @@ def extract(source, output, scene=None, encoders=()):
     with tempfile.TemporaryDirectory(dir=output) as temp:
         pilot = Path(temp) / run["id"]
         (pilot / "traces").mkdir(parents=True)
-        save(pilot / "run.json", run)
-        for p in points:
-            name = p["id"] + ".json.gz"
+        for name in trace_files(run):
             shutil.copyfile(source / "traces" / name, pilot / "traces" / name)
+        save(pilot / "run.json", run)
         validate(pilot, pilot=True)
         pilot.rename(dest)
     return dest

@@ -38,10 +38,11 @@ def test_native_encoder_checkpoint(tmp_path, native, monkeypatch):
     assert point["bytes"] > 0 and point["keyframes"] == [0]
     assert set(point["metrics"]) == set(metrics.NAMES)
     assert 0 < point["metrics"]["vmaf_v1"] <= 100
-    original = runner.digest(directory / "traces" / (point["id"] + ".json.gz"))
+    trace = directory / "traces" / f"mandelbrot_{software.id}.pb.gz"
+    original = runner.digest(trace)
     monkeypatch.setattr(runner, "measure", lambda *args: pytest.fail("completed point repeated"))
     assert runner.benchmark(tmp_path, smoke=True) == directory
-    assert runner.digest(directory / "traces" / (point["id"] + ".json.gz")) == original
+    assert runner.digest(trace) == original
 
 
 def test_native_controls(tmp_path, native, monkeypatch):
@@ -179,7 +180,13 @@ def test_full_run_selects_all_sources_rates_and_repetitions(tmp_path, monkeypatc
         assert suite == sources.FULL and repetitions == 3
         assert source == tmp_path / "references" / f"{scene}-1920.y4m"
         measured.append((scene, rate))
-        return {"id": runner.identifier(scene, encoder, rate)}, {}
+        point = {
+            "id": runner.identifier(scene, encoder, rate),
+            "scene": scene,
+            "encoder": encoder.id,
+            "target_mbps": rate,
+        }
+        return point, {"frames": {name: [0.5] * suite.frames for name in metrics.NAMES}}
 
     monkeypatch.setattr(runner, "measure", measure)
     directory = runner.benchmark(tmp_path)
@@ -189,7 +196,8 @@ def test_full_run_selects_all_sources_rates_and_repetitions(tmp_path, monkeypatc
     assert run["rates"] == [1, 2, 3, 5, 8, 12] and run["repetitions"] == 3
     expected = {(s, r) for s in ("mandelbrot", "terrain", "gradients") for r in run["rates"]}
     assert len(measured) == 18 and set(measured) == expected
-    assert len(list((directory / "traces").glob("*.json.gz"))) == 18
+    names = {f"{scene}_{recipe.id}.pb.gz" for scene in sources.SEEDS}
+    assert {file.name for file in (directory / "traces").iterdir()} == names
     assert json.loads((tmp_path / "latest.json").read_text())["id"] == run["id"]
     alignment.assert_called_once_with(
         tools, tmp_path / "references/mandelbrot-320.y4m", ANY, sources.SMOKE

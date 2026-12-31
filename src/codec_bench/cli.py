@@ -21,11 +21,12 @@ from .encoders import (
     recipes,
 )
 from .metrics import frame_clock
-from .results import run_method, submit, validate
+from .results import read_detail, run_method, submit, validate
 from .runner import benchmark, suite_for
 from .site import build
 from .sources import SEEDS, reference
 from .status import status
+from .traces import decode
 
 
 def replay(cache, manifest, point_id, anchor):
@@ -121,6 +122,8 @@ def parser():
     pub.add_argument("directory", nargs="?", type=Path)
     check = sub.add_parser("validate", help="Validate public measurement bundles")
     check.add_argument("directory", nargs="*", type=Path)
+    trace = sub.add_parser("trace", help="Print a frame trace file as JSON")
+    trace.add_argument("file", type=Path)
     site = sub.add_parser("site", help="Build the static Pages artifact")
     site.add_argument("--results", type=Path, default=Path("results"))
     site.add_argument("--output", type=Path, default=Path("_site"))
@@ -156,6 +159,18 @@ def check_bundles(directories):
         validate(item if item.is_dir() else item.parent)
 
 
+def show_trace(path):
+    packed = path.name.endswith(".pb.gz")
+    print(json.dumps(decode(path.read_bytes()) if packed else read_detail(path)))
+
+
+def inspect(args):
+    if args.command == "trace":
+        show_trace(args.file)
+    else:
+        check_bundles(args.directory)
+
+
 def collect(args, cache):
     benchmark(
         cache,
@@ -185,8 +200,8 @@ def dispatch(args, cache):
                 or cache / "runs" / json.loads((cache / "latest.json").read_text())["id"]
             )
             print(submit(directory))
-        case "validate":
-            check_bundles(args.directory)
+        case "validate" | "trace":
+            inspect(args)
         case "site":
             build(args.results, args.output, cache)
         case "diagnose":

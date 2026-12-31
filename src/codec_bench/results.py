@@ -7,10 +7,12 @@ import re
 import shutil
 import tempfile
 from dataclasses import asdict
+from functools import lru_cache
 from itertools import pairwise
 from pathlib import Path
 from statistics import fmean
 
+from . import traces
 from .encoders import (
     COMPARISON_PROFILES,
     PRESET_SETS,
@@ -64,31 +66,32 @@ def read_detail(path):
     return json.loads(raw)
 
 
-def agrees_with_pool(key, samples, reported, suite=FULL):
+def agrees_with_pool(key, samples, reported, suite=FULL, slack=0.0):
     value = math.inf if reported is None else reported
     if "psnr" not in key:
-        return math.isclose(value, fmean(samples), rel_tol=0, abs_tol=1.1e-6)
+        return math.isclose(value, fmean(samples), rel_tol=0, abs_tol=1.1e-6 + slack)
     weighted = key.startswith("xpsnr_")
     factor = 20 if weighted else 10
     error = fmean(10 ** (-score / factor) for score in samples)
     pooled = -factor * math.log10(error) if error else math.inf
     # FFmpeg prints 2 decimals per PSNR frame and 4 per XPSNR frame and summary.
-    tolerance = 0.00011 if weighted else 0.00501
+    tolerance = (0.00011 if weighted else 0.00501) + slack
     if weighted:
         pixels = suite.width * suite.height // (1 if key.endswith("_y") else 4)
         # FFmpeg falls back to mean dB for sub-unit mean root-weighted SSE.
         # Near that threshold, either formula is consistent with rounded frame logs.
         root_sse = error * ((1 << suite.depth) - 1) * math.sqrt(pixels)
-        if root_sse <= 1.00001 and math.isclose(
+        margin = 0.00001 + slack * math.log(10) / factor
+        if root_sse <= 1 + margin and math.isclose(
             value, fmean(samples), rel_tol=0, abs_tol=tolerance
         ):
             return True
-        if root_sse < 0.99999:
+        if root_sse < 1 - margin:
             return False
     return math.isclose(value, pooled, rel_tol=0, abs_tol=tolerance)
 
 
-def check_detail(trace, frames, pooled, suite=FULL):
+def check_detail(trace, frames, pooled, suite=FULL, *, packed=False):
     require(set(trace["frames"]) == set(NAMES) == set(trace["worst"]), "Trace metrics differ")
     for key, series in trace["frames"].items():
         require(
@@ -113,11 +116,61 @@ def check_detail(trace, frames, pooled, suite=FULL):
             f"Invalid worst window for {key}",
         )
         require(
-            agrees_with_pool(key, samples, pooled[key], suite), f"Pooled {key} differs from frames"
+            agrees_with_pool(
+                key, samples, pooled[key], suite, traces.rounding(key) if packed else 0.0
+            ),
+            f"Pooled {key} differs from frames",
         )
 
 
-def check_point(p, directory, realtime=False, suite=FULL):
+def check_traces(run, directory):
+    """Return the expected trace files and a function that reads one point's detail."""
+    folder = directory / "traces"
+    if "traces" not in run:
+
+        def read_point(p):
+            file = folder / (p["id"] + ".json.gz")
+            require(
+                not file.is_symlink() and digest(file) == p["trace_sha256"],
+                "Frame trace hash differs",
+            )
+            return read_detail(file)
+
+        return {folder / (p["id"] + ".json.gz") for p in run["points"]}, read_point
+
+    record = run["traces"]
+    require(
+        isinstance(record, dict)
+        and record.keys() == {"format", "sha256"}
+        and record["format"] == traces.FORMAT
+        and isinstance(record["sha256"], dict)
+        and all("trace_sha256" not in p for p in run["points"]),
+        "Unsupported trace format",
+    )
+    rates = {}
+    for p in run["points"]:
+        rates.setdefault(f"{p['scene']}_{p['encoder']}", []).append(p["target_mbps"])
+    require(record["sha256"].keys() == rates.keys(), "Trace curves differ from the points")
+
+    @lru_cache(maxsize=1)
+    def read_curve(curve):
+        file = folder / traces.filename(curve)
+        require(
+            not file.is_symlink() and digest(file) == record["sha256"][curve],
+            "Frame trace hash differs",
+        )
+        require(file.stat().st_size < 500_000, "Trace exceeds size limit")
+        details = traces.decode(file.read_bytes())
+        require(list(details) == sorted(rates[curve]), "Trace bitrates differ from the points")
+        return details
+
+    def read_packed(p):
+        return read_curve(f"{p['scene']}_{p['encoder']}")[p["target_mbps"]]
+
+    return {folder / traces.filename(curve) for curve in rates}, read_packed
+
+
+def check_point(p, detail, realtime=False, suite=FULL, *, packed=False):
     require(
         set(p["metrics"]) == set(NAMES)
         and all(metric_value(k, v) for k, v in p["metrics"].items()),
@@ -137,12 +190,7 @@ def check_point(p, directory, realtime=False, suite=FULL):
         "Invalid keyframes",
     )
     require(re.fullmatch(r"[a-f0-9]{64}", p["stream_sha256"]), "Invalid stream hash")
-    trace = directory / "traces" / (p["id"] + ".json.gz")
-    require(
-        not trace.is_symlink() and digest(trace) == p["trace_sha256"], "Frame trace hash differs"
-    )
-    detail = read_detail(trace)
-    check_detail(detail, suite.frames, p["metrics"], suite)
+    check_detail(detail, suite.frames, p["metrics"], suite, packed=packed)
     require(
         ("paced" in p) == realtime and ("paced" in detail) == realtime, "Unexpected paced evidence"
     )
@@ -328,6 +376,7 @@ def validate(directory: Path, *, pilot=False):
         f"{s}_{e}_{r}M": (s, e, r) for s, e in measurement_curves(run, pilot) for r in rates
     }
     require(len(run["points"]) == len(expected), "Incomplete measurement matrix")
+    files, read_trace = check_traces(run, directory)
     for p in run["points"]:
         if "measurement_source_run" in p:
             source = p["measurement_source_run"]
@@ -344,12 +393,8 @@ def validate(directory: Path, *, pilot=False):
             and expected.pop(p["id"], None) == (p["scene"], p["encoder"], p["target_mbps"]),
             "Duplicate or unexpected point",
         )
-        check_point(p, directory, method == "realtime", suite)
-    allowed = {
-        file,
-        directory / "traces",
-        *(directory / "traces" / (p["id"] + ".json.gz") for p in run["points"]),
-    }
+        check_point(p, read_trace(p), method == "realtime", suite, packed="traces" in run)
+    allowed = {file, directory / "traces", *files}
     require(
         set(directory.rglob("*")) == allowed and not (directory / "traces").is_symlink(),
         "Unexpected result files",

@@ -1,0 +1,37 @@
+// Frame traces of one curve: every target bitrate of one encoder on one scene.
+// Published files depend on this schema. Add fields; never renumber or reuse them.
+syntax = "proto3";
+
+package codec_bench;
+
+message Curve {
+  uint32 version = 1;
+  repeated Point points = 2;
+}
+
+message Point {
+  uint32 target_mbps = 1;
+  repeated Series series = 2;
+  Paced paced = 3;
+}
+
+// score[i] = (deltas[0] + ... + deltas[i]) / 10^decimals
+message Series {
+  string metric = 1;
+  uint32 decimals = 2;
+  repeated sint32 deltas = 3;
+  // Frames with an infinite score. Their delta is 0.
+  repeated uint32 infinite = 4;
+  uint32 worst_start = 5;
+  uint32 worst_frames = 6;
+  // Absent when the mean is infinite.
+  optional double worst_mean = 7;
+}
+
+// Real-time evidence, stored exactly.
+message Paced {
+  repeated sint64 submitted_ns_deltas = 1;
+  repeated sint64 packet_ns_deltas = 2;
+  repeated uint32 packet_bytes = 3;
+  optional double child_cpu_seconds = 4;
+}

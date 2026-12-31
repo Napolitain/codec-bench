@@ -1,4 +1,5 @@
 import { compareCurves, encoderCatalog, linkedSession, methodNames, otherMachines, sourceCatalog } from "./catalog.mjs";
+import { readCurve } from "./traces.mjs";
 const el = (id) => document.getElementById(id);
 const metricNames = {
     psnr_y: "PSNR · luma (dB)",
@@ -542,6 +543,11 @@ function render() {
     if (tracePoint) showDetail(tracePoint).catch(report);
     syncUrl();
 }
+const traceUrl = (run, p) =>
+    "./runs/" +
+    run.id +
+    "/traces/" +
+    (run.traces ? p.scene + "_" + p.encoder + ".pb.gz" : p.id + ".json.gz");
 async function loadTrace(url) {
     const res = await fetch(url);
     if (!res.ok) throw Error("Could not load frame trace");
@@ -553,12 +559,14 @@ async function loadTrace(url) {
                   blob.stream().pipeThrough(new DecompressionStream("gzip")),
               )
             : new Response(blob);
-    return response.json();
+    return url.endsWith(".pb.gz")
+        ? readCurve(new Uint8Array(await response.arrayBuffer()))
+        : response.json();
 }
 async function showDetail(p) {
     const inspected = sides[p.side].run;
     const token = ++selectionVersion,
-        url = "./runs/" + inspected.id + "/traces/" + p.id + ".json.gz";
+        url = traceUrl(inspected, p);
     el("window").textContent = "Loading frame scores…";
     el("trace").removeAttribute("href");
     if (!traceCache.has(url))
@@ -571,7 +579,7 @@ async function showDetail(p) {
         );
     const trace = await traceCache.get(url);
     if (token !== selectionVersion) return;
-    detail = trace;
+    detail = inspected.traces ? trace[p.target_mbps] : trace;
     activePoint = p;
     el("detail").hidden = false;
     el("point-title").textContent =
