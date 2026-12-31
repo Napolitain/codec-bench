@@ -94,6 +94,10 @@ uv run python -m http.server --directory _site 8000
 
 Mutation testing runs once at final release acceptance with the **Final mutation check** workflow or `prek run --all-files --hook-stage manual mutmut`. Ordinary iterations use the regular prek gates.
 
+## Deliver a change
+
+Commit development work to `main` and push it once the checks above pass. Benchmark data goes through a pull request instead, as described in [usage.md](usage.md#add-results-from-this-machine). Keep the two in separate commits.
+
 ## Site and CI
 
 Pushes to `main` build the site and deploy it to a Cloudflare Worker configured in [`wrangler.jsonc`](../wrangler.jsonc). The workflow needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The site build embeds the explorer controls’ JavaScript in its HTML and versions the catalog URLs so a cached mobile session can load a consistent release. The site build verifies its pinned Chart.js download and serves the bundle locally. SciPy computes one PCHIP antiderivative per measurable curve. The browser uses those coefficients to integrate the selected pair over its shared quality interval. The Nix shell includes Node.js for browser calculation and catalog tests. CI checks the source hashes on Linux, macOS and Windows. GPU support is established by the recorded device probes and successful full runs.

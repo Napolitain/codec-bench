@@ -17,6 +17,14 @@ Two rules apply to both. Published runs must stay valid, so add recipes and
 protocols instead of editing them. Submitting results is public, so summarize the
 validated run, recommend a pull request and wait for the user's approval.
 
+Delivery depends on the kind of change:
+
+- **Development work** (code, tests, documentation, build, CI) is committed and
+  pushed directly to `main` once the required checks pass. Do not open a pull request.
+- **Benchmark data** (`results/` and `pilots/`) always goes through a pull request.
+
+Every push to `main` deploys the site, so confirm that CI and the deployment pass.
+
 ## Vocabulary
 
 In every reply, teach the user the standard terminology and domain-specific
