@@ -13,6 +13,7 @@ A run follows this path: generate references → probe encoders → encode and t
 | `encoders.py` | Encoder recipes, FFmpeg commands, tool discovery and host inventory |
 | `rtc_probe.py` | Settings that each real-time encoder must confirm |
 | `runner.py` | Probing, timing, checkpoints, resume and the run manifest |
+| `control.py` | x264 control encode compared with a published run |
 | `latency.py` | Paced real-time pass and its latency summary |
 | `metrics.py` | PSNR, SSIM, XPSNR, VMAF and CAMBI scoring |
 | `results.py` | Validation of published bundles, and pull request submission |

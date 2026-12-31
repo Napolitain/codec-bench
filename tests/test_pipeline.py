@@ -257,6 +257,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     for handler in (
         "reference",
         "benchmark",
+        "control",
         "submit",
         "validate",
         "build",
@@ -271,6 +272,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         ["run", "--preset-set", "supplemental"],
         ["run", "--comparison-profile", "realtime", "--rtc-rates", "1", "8"],
         ["run", "--reuse-offline", str(tmp_path)],
+        ["check"],
         ["submit"],
         ["validate", str(tmp_path)],
         ["site"],
@@ -294,6 +296,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
             None,
             reuse=(tmp_path, handlers.validate.return_value),
         ),
+        call.control(cache, Path("results")),
         call.submit(cache / "runs" / "latest"),
         call.validate(tmp_path),
         call.build(Path("results"), Path("_site"), cache),

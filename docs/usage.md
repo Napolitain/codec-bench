@@ -32,7 +32,8 @@ Run everything from the repository root. On Linux and macOS, prefix commands wit
 
 2. **Check the machine.** Connect it to power, close other heavy work and prevent sleep. On macOS, start the run under `caffeinate -i`. Only one benchmark can hold a cache directory at a time.
 3. **Smoke test.** `uv run codec-bench run --smoke` exercises every available encoder on 12 frames. It prints the available recipes, and its `run.json` explains the others under `unavailable`. Smoke results cannot be published.
-4. **Measure.** Choose one profile:
+4. **Check against a published machine.** `uv run codec-bench check` encodes and scores each scene once with x264 `medium` at 5 Mbps, then compares size and quality with the published Core i7-14700K run. It takes about a minute and exits with an error if they differ. Do not publish until a failure is explained. See [Control check](#control-check).
+5. **Measure.** Choose one profile:
 
    ```sh
    uv run codec-bench run                                  # Offline: quality and throughput
@@ -40,11 +41,19 @@ Run everything from the repository root. On Linux and macOS, prefix commands wit
    ```
 
    Progress prints as `[done/total] point`. Rerun the same command after an interruption or a failed point to resume. A changed host, toolchain or recipe list starts a new run. Use `--fresh` for an independent repeat.
-5. **Validate.** The last line printed is the manifest path. Run `uv run codec-bench validate .codec-bench/runs/RUN_ID`.
-6. **Report, then ask.** Summarize the host, profile, available and unavailable encoders, point count, and anything unusual. Recommend a pull request and wait for approval: submitting is public, and merging deploys the site.
-7. **Publish after approval.** `uv run codec-bench submit .codec-bench/runs/RUN_ID` opens the pull request.
+6. **Validate.** The last line printed is the manifest path. Run `uv run codec-bench validate .codec-bench/runs/RUN_ID`.
+7. **Report, then ask.** Summarize the control check, host, profile, available and unavailable encoders, point count, and anything unusual. Recommend a pull request and wait for approval: submitting is public, and merging deploys the site.
+8. **Publish after approval.** `uv run codec-bench submit .codec-bench/runs/RUN_ID` opens the pull request.
 
 Never edit a measured value, and never commit smoke results or `.codec-bench/`.
+
+### Control check
+
+The check uses x264 as a *control*: a software encoder whose output should not depend on the machine. A match shows that the references, FFmpeg, x264 and the scorers behave as they do on the published host. It says nothing about speed or about hardware encoders.
+
+The thread count must match too. By default x264 chooses it from the number of CPU cores, and *frame threading* (encoding several frames in parallel) changes how rate control distributes bits. The check therefore forces 34 threads, which reproduces the published run. On an Apple M4 the largest differences were 0.05% in size, 0.041 VMAF and 0.126 dB PSNR. With the M4's default of 15 threads, size differed by 0.9–6.7%.
+
+The normal x264 recipes keep the default thread count, so their results legitimately differ between machines: up to 14% in size and 2.5 dB in luma PSNR between the published i7 and M4 runs. If the check fails, first compare the FFmpeg and x264 versions with the published manifest: a different x264 release can change its output.
 
 ### Current limits
 

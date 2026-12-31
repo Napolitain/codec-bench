@@ -9,6 +9,7 @@ from pathlib import Path
 
 from filelock import Timeout
 
+from .control import control
 from .diagnostics import diagnostics
 from .encoders import COMPARISON_PROFILES, PRESET_SETS, Tools, execute, inspect_stream, recipes
 from .metrics import frame_clock
@@ -95,6 +96,7 @@ def parser():
         metavar="V3_RUN",
         help="Fill an offline run from verified v3 evidence and measure the missing points",
     )
+    sub.add_parser("check", help="Compare an x264 control encode with a published run")
     pub = sub.add_parser("submit", help="Open a GitHub results pull request")
     pub.add_argument("directory", nargs="?", type=Path)
     check = sub.add_parser("validate", help="Validate public measurement bundles")
@@ -124,11 +126,15 @@ def main(argv=None):
     return 0
 
 
+def generate(cache, smoke):
+    for scene in SEEDS:
+        print(reference(cache / "references", scene, SMOKE if smoke else FULL))
+
+
 def dispatch(args, cache):
     match args.command:
         case "generate":
-            for scene in SEEDS:
-                print(reference(cache / "references", scene, SMOKE if args.smoke else FULL))
+            generate(cache, args.smoke)
         case "run":
             benchmark(
                 cache,
@@ -141,6 +147,8 @@ def dispatch(args, cache):
                 if args.reuse_offline
                 else None,
             )
+        case "check":
+            control(cache, Path("results"))
         case "submit":
             directory = (
                 args.directory
