@@ -50,9 +50,7 @@ def bundle(tmp_path, request):
                 key: {"version": "unit test tool 1.0", "binary_sha256": "c" * 64}
                 for key in ("ffmpeg", "ffprobe", "vmaf")
             },
-            "models": {
-                m: runner.digest(metrics.MODELS / m) for m in (metrics.MODEL0, metrics.MODEL1)
-            },
+            "models": metrics.model_digests(),
         },
     }
     directory, run = runner.begin(tmp_path, run, False)
@@ -206,6 +204,24 @@ def test_reject_invalid_run(bundle, change, reason):
     runner.save(file, run)
     with pytest.raises(ValueError, match=reason):
         results.validate(bundle)
+
+
+def test_accept_models_recorded_from_a_crlf_checkout(bundle):
+    file = bundle / "run.json"
+    run = json.loads(file.read_text())
+    windows = metrics.model_digests(b"\r\n")
+    assert windows != run["tools"]["models"]
+    run["tools"]["models"] = windows
+    runner.save(file, run)
+    assert results.validate(bundle)["tools"]["models"] == windows
+
+
+def test_model_digests_ignore_checkout_line_endings(tmp_path, monkeypatch):
+    expected = metrics.model_digests()
+    for name in expected:
+        (tmp_path / name).write_bytes(metrics.model_bytes(name).replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(metrics, "MODELS", tmp_path)
+    assert metrics.model_digests() == expected
 
 
 @pytest.mark.parametrize("bundle", ["h264_nvenc-p6"], indirect=True)

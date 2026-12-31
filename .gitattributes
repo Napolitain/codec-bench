@@ -1,0 +1,5 @@
+# Hashes and scoring inputs must be identical on every platform.
+* text=auto eol=lf
+*.gz binary
+*.webp binary
+*.woff2 binary

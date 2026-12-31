@@ -81,7 +81,7 @@ The normal x264 recipes keep the default thread count, so their results legitima
 
 ### Native tooling
 
-A native installation can supply uv, FFmpeg, ffprobe and the upstream v3.2.1 VMAF executable. FFmpeg needs the software encoders, PSNR, SSIM and XPSNR. The standalone scorer supplies both VMAF models independently of FFmpeg's build. The tagged v3.2.1 source reports 3.2.0 internally. Each run records executable and model hashes. The Windows and Nix FFmpeg distributions have their own build configurations.
+A native installation can supply uv, FFmpeg, ffprobe and the upstream v3.2.1 VMAF executable. FFmpeg needs the software encoders, PSNR, SSIM and XPSNR. The standalone scorer supplies both VMAF models independently of FFmpeg's build. The tagged v3.2.1 source reports 3.2.0 internally. Each run records executable and model hashes. Model hashes use LF line endings on every platform; validation also accepts the CRLF hashes that earlier Windows checkouts recorded. The Windows and Nix FFmpeg distributions have their own build configurations.
 
 Use the global `--cache DIRECTORY` option before the subcommand or set `CODEC_BENCH_CACHE` to move the local cache. `CODEC_BENCH_FFMPEG`, `CODEC_BENCH_FFPROBE` and `CODEC_BENCH_VMAF` select explicit executables. Use `CODEC_BENCH_NVENC_GPU` to select the NVIDIA device index (default 0). GPU drivers and device permissions come from the host.
 

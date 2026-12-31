@@ -30,7 +30,7 @@ from .encoders import (
     verify_pixel_format,
 )
 from .latency import CONTRACT, paced_encode
-from .metrics import MODEL0, MODEL1, MODELS, score, ten_bit
+from .metrics import model_digests, score, ten_bit
 from .rtc_probe import observed_settings
 from .sources import (
     FULL,
@@ -66,7 +66,7 @@ def provenance(tools):
         result[name] = {"version": info[0], "binary_sha256": digest(Path(path))}
         if name == "ffmpeg":
             result[name]["build"] = info[1:]
-    result["models"] = {m: digest(MODELS / m) for m in (MODEL0, MODEL1)}
+    result["models"] = model_digests()
     return result
 
 

@@ -22,7 +22,7 @@ from .encoders import (
     recipes,
 )
 from .latency import CONTRACT, summary
-from .metrics import MODEL0, MODEL1, MODELS, NAMES, worst_window
+from .metrics import NAMES, model_digests, worst_window
 from .rtc_probe import validate_settings
 from .runner import LEGACY_PROTOCOL, PROTOCOL, digest, profile_metadata, select_rates, suite_for
 from .sources import FULL, SEEDS, reference_hashes
@@ -191,8 +191,10 @@ def check_toolchain(tools):
             and re.fullmatch(r"[a-f0-9]{64}", binary_hash),
             f"Invalid {name} provenance",
         )
+    # Windows checkouts used to convert the models to CRLF. The JSON content is the same,
+    # so runs recorded with those hashes stay valid.
     require(
-        tools["models"] == {m: digest(MODELS / m) for m in (MODEL0, MODEL1)},
+        tools["models"] in (model_digests(), model_digests(b"\r\n")),
         "Scoring models differ",
     )
 

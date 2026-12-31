@@ -1,9 +1,9 @@
 """Score aligned 8-bit samples with FFmpeg and an exact 10-bit expansion for VMAF."""
 
+import hashlib
 import json
 import math
 import re
-import shutil
 from pathlib import Path
 
 from .encoders import BT709, Tools, execute
@@ -25,6 +25,18 @@ NAMES = (
     *(f"xpsnr_{p}" for p in PLANES),
 )
 FIELDS = re.compile(r"([A-Za-z_]+):\s*(-?[\d.]+|inf)\b")
+
+
+def model_bytes(name):
+    """Read a scoring model with LF endings, whatever the checkout's Git settings."""
+    return (MODELS / name).read_bytes().replace(b"\r\n", b"\n")
+
+
+def model_digests(newline=b"\n"):
+    return {
+        name: hashlib.sha256(model_bytes(name).replace(b"\n", newline)).hexdigest()
+        for name in (MODEL0, MODEL1)
+    }
 
 
 def values(line):
@@ -59,7 +71,7 @@ def perceptual(tools, ref10, distorted, directory, bit_depth=8):
     candidate = directory / "distorted.y4m"
     ten_bit(tools.ffmpeg, distorted, candidate)
     for name in (MODEL0, MODEL1):
-        shutil.copyfile(MODELS / name, directory / name)
+        (directory / name).write_bytes(model_bytes(name))
     execute(
         [
             tools.vmaf,
