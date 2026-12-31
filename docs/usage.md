@@ -22,14 +22,7 @@ The benchmark measures **encoders**. It decodes only to score quality and does n
 
 Run everything from the repository root. On Linux and macOS, prefix commands with `nix develop --command` or work inside `nix develop`, because runs record the exact tools they used.
 
-1. **See what exists.** Each published run is a directory in `results/` or `pilots/`. List hosts, profiles and point counts with:
-
-   ```sh
-   uv run python -c "import json,pathlib
-   for f in sorted(pathlib.Path().glob('[rp]*s/*/run.json')):
-       r = json.loads(f.read_text()); print(f.parent, r['host']['cpu'], r.get('comparison_profile'), len(r['points']))"
-   ```
-
+1. **See what exists.** `uv run codec-bench status` lists the published machines, then every encoder recipe with its state on this machine. A recipe that is not published may also be unavailable here.
 2. **Check the machine.** Connect it to power, close other heavy work and prevent sleep. On macOS, start the run under `caffeinate -i`. Only one benchmark can hold a cache directory at a time.
 3. **Smoke test.** `uv run codec-bench run --smoke` exercises every available encoder on 12 frames. It prints the available recipes, and its `run.json` explains the others under `unavailable`. Smoke results cannot be published.
 4. **Check against a published machine.** `uv run codec-bench check` encodes and scores each scene once with x264 `medium` at 5 Mbps, then compares size and quality with the published Core i7-14700K run. It takes about a minute and exits with an error if they differ. Do not publish until a failure is explained. See [Control check](#control-check).
@@ -40,12 +33,30 @@ Run everything from the repository root. On Linux and macOS, prefix commands wit
    uv run codec-bench run --comparison-profile realtime    # Real-time: adds paced latency
    ```
 
+   Add `--encoders` to measure a subset. See [Partial results](#partial-results).
+
    Progress prints as `[done/total] point`. Rerun the same command after an interruption or a failed point to resume. A changed host, toolchain or recipe list starts a new run. Use `--fresh` for an independent repeat.
 6. **Validate.** The last line printed is the manifest path. Run `uv run codec-bench validate .codec-bench/runs/RUN_ID`.
 7. **Report, then ask.** Summarize the control check, host, profile, available and unavailable encoders, point count, and anything unusual. Recommend a pull request and wait for approval: submitting is public, and merging deploys the site.
 8. **Publish after approval.** `uv run codec-bench submit .codec-bench/runs/RUN_ID` opens the pull request.
 
 Never edit a measured value, and never commit smoke results or `.codec-bench/`.
+
+### Partial results
+
+A machine does not need every encoder. Select recipes with shell-style patterns, quoted so that the shell does not expand them:
+
+```sh
+# First visit: hardware encoders, x264 and x265
+uv run codec-bench run --encoders 'libx264-*' 'libx265-*' '*_nvenc-*' '*_qsv-*' '*_amf-*' '*_vaapi-*' '*_videotoolbox-*'
+
+# Later: add SVT-AV1 without its slowest preset
+uv run codec-bench run --encoders 'libsvtav1-[468]' 'libsvtav1-10'
+```
+
+Each selection is its own run, with its own validation and pull request. It appears in the normal Offline or Real-time view, not as a pilot. Repeat the same selection to resume it.
+
+Published runs are never merged on disk. The site groups encoders by CPU, operating system, architecture and encoding device, so runs from one machine appear together. If a later run measures an encoder again, the newer finished run is shown first and the older one stays available under **Measurement sessions**. Two computers with the same CPU model, operating system and encoding device are shown as one machine.
 
 ### Control check
 
@@ -57,8 +68,8 @@ The normal x264 recipes keep the default thread count, so their results legitima
 
 ### Current limits
 
-- A run always covers all scenes and all available recipes. Encoders and scenes cannot be selected. Only the real-time profile accepts a shorter bitrate ladder, through `--rtc-rates`.
-- `submit` accepts only complete full runs. Pilots are exported with `tools/pilot.py` and committed by hand.
+- Every selected encoder is measured on all scenes at all bitrates, because the site compares complete curves. Scenes cannot be selected. Only the real-time profile accepts a shorter bitrate ladder, through `--rtc-rates`.
+- `submit` accepts only finished runs. The finished curves of an interrupted run can be exported as a pilot with `tools/pilot.py` and committed by hand.
 - An Offline run takes hours. The timed encodes alone took about 1.6 hours for 306 points on a Core i7-14700K and 5.1 hours for 282 points on an Apple M4, before scoring.
 
 ## Command details

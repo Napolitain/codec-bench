@@ -104,3 +104,12 @@ assert.equal(linkedSession(catalog, archive.id, "gradients", "videotoolbox"), un
 assert.ok(otherMachines(all, all.find(g => g.cpu === mac.cpu)).every(g => g.cpu === original.cpu));
 assert.deepEqual(otherMachines([all[0]], all[0]), [all[0]]);
 assert.equal(otherMachines(all, null), all);
+
+// Runs with different encoders from one machine merge, and a later run leads its group.
+const hardwareFirst = { ...mac, id: "first" };
+const everything = { ...mac, id: "later", encoders: { ...mac.encoders, svt: { codec: "av1", device: mac.cpu } } };
+const [combined] = sourceCatalog([everything, hardwareFirst]);
+assert.deepEqual(
+    encoderCatalog(combined, "all").map((g) => [g.encoder, g.runs.map((r) => r.id)]),
+    [["x264-medium", ["later", "first"]], ["videotoolbox", ["later", "first"]], ["svt", ["later"]]],
+);

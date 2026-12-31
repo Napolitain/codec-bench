@@ -258,6 +258,7 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         "reference",
         "benchmark",
         "control",
+        "status",
         "submit",
         "validate",
         "build",
@@ -272,6 +273,8 @@ def test_cli_entry_points(tmp_path, monkeypatch):
         ["run", "--preset-set", "supplemental"],
         ["run", "--comparison-profile", "realtime", "--rtc-rates", "1", "8"],
         ["run", "--reuse-offline", str(tmp_path)],
+        ["run", "--encoders", "libx264-*", "*_nvenc-*"],
+        ["status"],
         ["check"],
         ["submit"],
         ["validate", str(tmp_path)],
@@ -283,9 +286,9 @@ def test_cli_entry_points(tmp_path, monkeypatch):
     cache = tmp_path.resolve()
     assert handlers.mock_calls == [
         *(call.reference(cache / "references", scene, sources.SMOKE) for scene in sources.SEEDS),
-        call.benchmark(cache, False, True, True, "offline", None, reuse=None),
-        call.benchmark(cache, False, False, False, "supplemental", None, reuse=None),
-        call.benchmark(cache, False, False, False, "realtime", [1, 8], reuse=None),
+        call.benchmark(cache, False, True, True, "offline", None, reuse=None, encoders=()),
+        call.benchmark(cache, False, False, False, "supplemental", None, reuse=None, encoders=()),
+        call.benchmark(cache, False, False, False, "realtime", [1, 8], reuse=None, encoders=()),
         call.validate(tmp_path),
         call.benchmark(
             cache,
@@ -295,7 +298,19 @@ def test_cli_entry_points(tmp_path, monkeypatch):
             "offline",
             None,
             reuse=(tmp_path, handlers.validate.return_value),
+            encoders=(),
         ),
+        call.benchmark(
+            cache,
+            False,
+            False,
+            False,
+            "offline",
+            None,
+            reuse=None,
+            encoders=["libx264-*", "*_nvenc-*"],
+        ),
+        call.status(Path()),
         call.control(cache, Path("results")),
         call.submit(cache / "runs" / "latest"),
         call.validate(tmp_path),
@@ -309,3 +324,35 @@ def test_cli_entry_points(tmp_path, monkeypatch):
 
     monkeypatch.setattr(cli, "benchmark", broken)
     assert cli.main(["run"]) == 1
+
+
+def test_encoder_patterns_select_recipes_of_the_profile():
+    selected = runner.select_encoders("offline", ["libx264-*", "*_videotoolbox-*"])
+    assert selected == {
+        "libx264-fast",
+        "libx264-medium",
+        "libx264-slow",
+        "libx264-veryslow",
+        "h264_videotoolbox-offline",
+        "hevc_videotoolbox-offline",
+    }
+    assert "libsvtav1-2" in runner.select_encoders("offline", ())
+    with pytest.raises(ValueError, match=r"No encoder matches libsvtav1-rtc-\*"):
+        runner.select_encoders("offline", ["libx264-*", "libsvtav1-rtc-*"])
+
+
+def test_unselected_encoders_are_recorded_without_a_probe(tmp_path, monkeypatch, capsys):
+    a, b = list(encoders.recipes())[:2]
+    monkeypatch.setattr(runner, "recipes", lambda **_: [a, b])
+    execute = Mock(return_value=SimpleNamespace(stdout=f" V....D {a.name} Encoder", stderr=""))
+    monkeypatch.setattr(runner, "execute", execute)
+    tools = SimpleNamespace(ffmpeg="ffmpeg")
+    ok, skipped = runner.probe(
+        tools, tmp_path / "ref", sources.SMOKE, tmp_path, "offline", None, {a.id}
+    )
+    assert ok == [a] and skipped == {b.id: "Not selected for this run"}
+    assert execute.call_count == 2
+    runner.announce(ok, skipped, {a.id})
+    assert "Unavailable" not in capsys.readouterr().out
+    with pytest.raises(ValueError, match="No device"):
+        runner.announce([], {a.id: "No device"}, {a.id})

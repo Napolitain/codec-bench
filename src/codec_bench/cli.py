@@ -17,6 +17,7 @@ from .results import submit, validate
 from .runner import benchmark
 from .site import build
 from .sources import FULL, SEEDS, SMOKE, reference
+from .status import status
 
 
 def replay(cache, manifest, point_id, anchor):
@@ -89,6 +90,13 @@ def parser():
         action="store_true",
         help="Keep scored video files locally for repeatable analysis",
     )
+    run.add_argument(
+        "--encoders",
+        nargs="+",
+        default=(),
+        metavar="PATTERN",
+        help="Measure only matching encoders, e.g. 'libx264-*' '*_videotoolbox-*'",
+    )
     run.add_argument("--fresh", action="store_true", help="Start a new independent run")
     run.add_argument(
         "--reuse-offline",
@@ -96,6 +104,7 @@ def parser():
         metavar="V3_RUN",
         help="Fill an offline run from verified v3 evidence and measure the missing points",
     )
+    sub.add_parser("status", help="Show published encoders and gaps for this machine")
     sub.add_parser("check", help="Compare an x264 control encode with a published run")
     pub = sub.add_parser("submit", help="Open a GitHub results pull request")
     pub.add_argument("directory", nargs="?", type=Path)
@@ -131,22 +140,32 @@ def generate(cache, smoke):
         print(reference(cache / "references", scene, SMOKE if smoke else FULL))
 
 
+def check_bundles(directories):
+    for item in directories or sorted(Path("results").glob("*/run.json")):
+        validate(item if item.is_dir() else item.parent)
+
+
+def collect(args, cache):
+    benchmark(
+        cache,
+        args.smoke,
+        args.fresh,
+        args.keep_streams,
+        args.comparison_profile or args.preset_set or "offline",
+        args.rtc_rates,
+        reuse=(args.reuse_offline, validate(args.reuse_offline)) if args.reuse_offline else None,
+        encoders=args.encoders,
+    )
+
+
 def dispatch(args, cache):
     match args.command:
         case "generate":
             generate(cache, args.smoke)
         case "run":
-            benchmark(
-                cache,
-                args.smoke,
-                args.fresh,
-                args.keep_streams,
-                args.comparison_profile or args.preset_set or "offline",
-                args.rtc_rates,
-                reuse=(args.reuse_offline, validate(args.reuse_offline))
-                if args.reuse_offline
-                else None,
-            )
+            collect(args, cache)
+        case "status":
+            status(Path())
         case "check":
             control(cache, Path("results"))
         case "submit":
@@ -156,8 +175,7 @@ def dispatch(args, cache):
             )
             print(submit(directory))
         case "validate":
-            for item in args.directory or sorted(Path("results").glob("*/run.json")):
-                validate(item if item.is_dir() else item.parent)
+            check_bundles(args.directory)
         case "site":
             build(args.results, args.output, cache)
         case "diagnose":

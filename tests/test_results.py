@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from codec_bench import analysis, cli, encoders, metrics, results, runner, site, sources
+from codec_bench import analysis, cli, encoders, metrics, results, runner, site, sources, status
 
 
 def test_published_svt_repetitions_match_their_frame_evidence():
@@ -612,3 +612,50 @@ def test_validate_paced_trace_and_profile_provenance(bundle):
     runner.save(manifest, run)
     with pytest.raises(ValueError, match="legacy comparison"):
         results.validate(bundle)
+
+
+def test_separate_encoder_runs_from_one_machine_are_published_together(
+    bundle, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(site, "chart_assets", lambda dest, cache: (dest / "chart.js").touch())
+    root = tmp_path / "public"
+    svt = next(r for r in encoders.recipes(preset_set="offline") if r.id == "libsvtav1-2")
+    names = ("20261203T000000Z-a1b2c3d4", "20261204T000000Z-a1b2c3d4")
+    for name, recipe in zip(names, (None, svt), strict=True):
+        folder = root / "results" / name
+        shutil.copytree(bundle, folder)
+        run = json.loads((folder / "run.json").read_text())
+        run.update(runner.profile_metadata("offline"), id=name)
+        if recipe:
+            run["encoders"] = {recipe.id: asdict(recipe)}
+            for point in run["points"]:
+                trace = folder / "traces" / (point["id"] + ".json.gz")
+                point["encoder"] = recipe.id
+                point["id"] = runner.identifier(point["scene"], recipe, point["target_mbps"])
+                trace.rename(folder / "traces" / (point["id"] + ".json.gz"))
+        runner.save(folder / "run.json", run)
+    site.build(root / "results", tmp_path / "site", tmp_path)
+    catalog = json.loads((tmp_path / "site/catalog.json").read_text())
+    assert [(e["id"], list(e["encoders"])) for e in catalog] == [
+        (names[1], ["libsvtav1-2"]),
+        (names[0], ["libx264-medium"]),
+    ]
+
+    monkeypatch.setattr(status, "host", lambda: {"cpu": "Unit CPU"})
+    status.status(root)
+    lines = [line.split() for line in capsys.readouterr().out.splitlines()]
+    assert ["libsvtav1-2", "published"] in lines
+    assert ["libx264-medium", "published"] in lines
+    assert ["libsvtav1-4", "not", "published"] in lines
+
+
+def test_status_reports_curves_with_missing_scenes(bundle, tmp_path, monkeypatch, capsys):
+    folder = tmp_path / "root/pilots" / bundle.name
+    shutil.copytree(bundle, folder)
+    run = json.loads((folder / "run.json").read_text())
+    run.update(runner.profile_metadata("offline"))
+    run["points"] = [p for p in run["points"] if p["scene"] == "terrain"]
+    runner.save(folder / "run.json", run)
+    monkeypatch.setattr(status, "host", lambda: run["host"])
+    status.status(tmp_path / "root")
+    assert "1/3 scenes" in capsys.readouterr().out

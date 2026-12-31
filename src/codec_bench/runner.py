@@ -10,6 +10,7 @@ import time
 import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from filelock import FileLock
@@ -57,11 +58,23 @@ def provenance(tools):
     return result
 
 
-def probe(tools, source, suite, directory, preset_set="all", observed=None):
+def select_encoders(preset_set, patterns):
+    """Resolve shell-style patterns to the profile's recipe IDs."""
+    names = [r.id for r in recipes(preset_set=preset_set)]
+    unmatched = [p for p in patterns if not any(fnmatchcase(n, p) for n in names)]
+    if unmatched:
+        raise ValueError(f"No encoder matches {', '.join(unmatched)}. Choose from {names}")
+    return {n for n in names if not patterns or any(fnmatchcase(n, p) for p in patterns)}
+
+
+def probe(tools, source, suite, directory, preset_set="all", observed=None, selected=None):
     installed = execute([tools.ffmpeg, "-hide_banner", "-encoders"]).stdout
     names = {fields[1] for line in installed.splitlines() if len(fields := line.split()) >= 2}
     available, unavailable = [], {}
     for recipe in recipes(preset_set=preset_set):
+        if selected is not None and recipe.id not in selected:
+            unavailable[recipe.id] = "Not selected for this run"
+            continue
         if recipe.name not in names:
             unavailable[recipe.id] = "Encoder absent from FFmpeg build"
             continue
@@ -84,6 +97,15 @@ def probe(tools, source, suite, directory, preset_set="all", observed=None):
         except (ValueError, RuntimeError) as error:
             unavailable[recipe.id] = str(error).replace(str(directory), "<workspace>")[-700:]
     return available, unavailable
+
+
+def announce(available, unavailable, selected):
+    missing = {name: unavailable[name] for name in sorted(selected & unavailable.keys())}
+    if not available:
+        raise ValueError(f"No working video encoders: {missing}")
+    print("Available: " + ", ".join(r.id for r in available), flush=True)
+    if missing:
+        print("Unavailable: " + ", ".join(missing), flush=True)
 
 
 def identifier(scene, recipe, rate):
@@ -297,10 +319,12 @@ def benchmark(
     rtc_rates=None,
     *,
     reuse=None,
+    encoders=(),
 ):
     if reuse is not None and (preset_set != "offline" or smoke or fresh):
         raise ValueError("Archived v3 measurements require a full, resumable offline run")
     rates = select_rates(preset_set, rtc_rates)
+    selected = select_encoders(preset_set, encoders)
     suite = SMOKE if smoke else FULL
     profile = "smoke" if smoke else "full"
     cache = cache.resolve()
@@ -315,11 +339,9 @@ def benchmark(
         scratch = Path(temp)
         observed = {}
         available, skipped = probe(
-            tools, next(iter(sources.values())), suite, scratch, preset_set, observed
+            tools, next(iter(sources.values())), suite, scratch, preset_set, observed, selected
         )
-        if not available:
-            raise ValueError(f"No working video encoders: {skipped}")
-        print("Available: " + ", ".join(r.id for r in available), flush=True)
+        announce(available, skipped, selected)
         # Probe included an untimed encode on each backend.
         rates = (rates[0] if rtc_rates else 2,) if smoke else rates
         meta = {

@@ -14,6 +14,7 @@ A run follows this path: generate references → probe encoders → encode and t
 | `rtc_probe.py` | Settings that each real-time encoder must confirm |
 | `runner.py` | Probing, timing, checkpoints, resume and the run manifest |
 | `control.py` | x264 control encode compared with a published run |
+| `status.py` | Published encoders and gaps for this machine |
 | `latency.py` | Paced real-time pass and its latency summary |
 | `metrics.py` | PSNR, SSIM, XPSNR, VMAF and CAMBI scoring |
 | `results.py` | Validation of published bundles, and pull request submission |
@@ -29,7 +30,7 @@ A run follows this path: generate references → probe encoders → encode and t
 
 - **Add, never edit.** Changing the options of a published recipe invalidates its runs. Give changed settings a new preset name.
 - **Version the method.** A change to sources, scoring, timing or rate control needs a new protocol name next to `PROFILE_PROTOCOL`. Keep accepting the old names, and do not pool results across protocols.
-- **Finish open runs first.** The resume identity includes the recipe list, host and toolchain. Adding a recipe that is available on a host makes its next `run` start again from zero.
+- **Finish open runs first.** The resume identity includes the recipe list, host and toolchain. Adding a recipe that is available on a host makes its next unfiltered `run` start again from zero. Use `--encoders` to measure only the new recipe.
 
 ## Add an encoder or preset
 
