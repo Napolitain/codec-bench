@@ -59,7 +59,7 @@ Example: another x265 preset, or a new FFmpeg hardware encoder.
 
 A *suite* fixes the geometry, frame count, frame rate and bit depth. The 10-bit suite is the example to follow: `FULL_10BIT` in `sources.py`, `TEN_BIT` with its protocol and recipes in `encoders.py`, and `suite_for()` and `profile_metadata()` in `runner.py`. `validate()` selects the suite from the protocol.
 
-Both suites are 1920 × 1080, 240 frames, 30 fps, 4:2:0, limited-range BT.709. The planned order for new formats is 4K SDR 10-bit, HDR10, then real clips. These places still depend on the shared assumptions:
+Both suites are 1920 × 1080, 240 frames, 30 fps, 4:2:0, limited-range BT.709. The planned order for new formats is [4K SDR 10-bit](https://github.com/Napolitain/codec-bench/issues/28), [HDR10](https://github.com/Napolitain/codec-bench/issues/29), then [real clips](https://github.com/Napolitain/codec-bench/issues/13). Their issues hold the agreed settings and open questions, so read them first and record new decisions there. These places still depend on the shared assumptions:
 
 - `Suite`, its Y4M header and `RATES` in `sources.py`. New reference hashes go in `references.json` under a name in `REFERENCE_SETS`. Higher resolutions need another bitrate ladder.
 - `BT709`, the color flags in `Encoder.command()` and the stream checks in `inspect_stream()`.
