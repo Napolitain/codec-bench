@@ -31,6 +31,7 @@ from .encoders import (
 )
 from .latency import CONTRACT, paced_encode
 from .metrics import model_digests, score, ten_bit
+from .reported import executable, report
 from .rtc_probe import observed_settings
 from .sources import (
     FULL,
@@ -63,9 +64,11 @@ def provenance(tools):
     for name, path in asdict(tools).items():
         output = execute([path, "--version" if name == "vmaf" else "-version"])
         info = (output.stdout or output.stderr).strip().splitlines()
-        result[name] = {"version": info[0], "binary_sha256": digest(Path(path))}
+        result[name] = {"version": info[0], "binary_sha256": digest(executable(Path(path)))}
         if name == "ffmpeg":
             result[name]["build"] = info[1:]
+    if result["ffmpeg"]["binary_sha256"] == result["vmaf"]["binary_sha256"]:
+        raise ValueError("FFmpeg and VMAF resolve to the same launcher, not to their programs")
     result["models"] = model_digests()
     return result
 
@@ -105,8 +108,11 @@ def probe(tools, source, suite, directory, preset_set="all", observed=None, sele
             recipe.verify_probe(result.stderr)
             if suite.depth > 8:
                 verify_pixel_format(tools.ffprobe, directory / "probe.mkv", suite)
-            if preset_set == "realtime" and observed is not None:
-                observed[recipe.id] = observed_settings(recipe, result.stderr)
+            if observed is not None:
+                record = {"reported": report(tools, recipe, source, suite, directory)}
+                if preset_set == "realtime":
+                    record["probe_2mbps"] = observed_settings(recipe, result.stderr)
+                observed[recipe.id] = record
             available.append(recipe)
         except (ValueError, RuntimeError) as error:
             unavailable[recipe.id] = str(error).replace(str(directory), "<workspace>")[-700:]
@@ -164,8 +170,17 @@ def checkpoint(report_dir, point, detail):
     point["trace_sha256"] = hashlib.sha256(data).hexdigest()
 
 
+def without_log(encoder):
+    """Identify an encoder by its recipe and library, not by the wording of its log."""
+    record = {k: v for k, v in encoder.items() if k != "reported"}
+    if "reported" in encoder:
+        record["library"] = encoder["reported"]["library"]
+    return record
+
+
 def begin(cache, meta, fresh):
     identity = {k: v for k, v in meta.items() if k != "unavailable"}
+    identity["encoders"] = {k: without_log(v) for k, v in meta["encoders"].items()}
     fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
     state = cache / ("current-" + fingerprint)
     if not fresh and state.is_file():
@@ -300,9 +315,14 @@ def carry_points(cache, original, old, directory, run, keep_streams):
     ):
         raise ValueError("Only sdr1080-v3 measurements can seed the offline profile")
     keys = ("host", "tools", "suite", "references", "rates", "repetitions")
-    if any(old[key] != run[key] for key in keys):
+    # Runs archived before the logical CPU count was recorded remain reusable.
+    current = {**run, "host": {k: v for k, v in run["host"].items() if k in old["host"]}}
+    if any(old[key] != current[key] for key in keys):
         raise ValueError("Source measurements must match host, tools and measurement settings")
-    recipes_by_id = json.loads(json.dumps(run["encoders"]))
+    recipes_by_id = {
+        name: {k: v for k, v in record.items() if k != "reported"}
+        for name, record in json.loads(json.dumps(run["encoders"])).items()
+    }
     streams = cache / "streams"
     output = streams / directory.name
     if keep_streams:
@@ -382,8 +402,8 @@ def benchmark(
         if preset_set == "realtime":
             affinity = getattr(os, "sched_getaffinity", None)
             meta["host"]["cpu_affinity"] = sorted(affinity(0)) if affinity else None
-        for name, settings in observed.items():
-            meta["encoders"][name]["probe_2mbps"] = settings
+        for name, record in observed.items():
+            meta["encoders"][name].update(record)
         meta.update(profile_metadata(preset_set))
         directory, run = begin(cache, meta, fresh)
         if reuse is not None:

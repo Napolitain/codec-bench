@@ -17,6 +17,7 @@ A run follows this path: generate references → probe encoders → encode and t
 | `status.py` | Published encoders and gaps for this machine |
 | `latency.py` | Paced real-time pass and its latency summary |
 | `metrics.py` | PSNR, SSIM, XPSNR, VMAF and CAMBI scoring |
+| `reported.py` | Encoder library versions and effective settings, read from the encoders' own output |
 | `results.py` | Validation of published bundles, and pull request submission |
 | `analysis.py` | BD-rate, the average bitrate difference at equal quality |
 | `site.py`, `web/` | Catalog generation and the explorer |

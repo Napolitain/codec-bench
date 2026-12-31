@@ -174,8 +174,25 @@ def check_encoder(label, record, preset_set="all"):
         and actual in recipes(amd_nodes=nodes, nvenc_gpu=gpu, preset_set=preset_set),
         "Encoder settings differ from the protocol",
     )
+    if "reported" in record:
+        check_reported(record["reported"])
     if preset_set == "realtime":
         validate_settings(actual, record.get("probe_2mbps"))
+
+
+def check_reported(reported):
+    require(
+        isinstance(reported, dict)
+        and reported.keys() == {"library", "command", "settings"}
+        and isinstance(reported["library"], str)
+        and all(
+            isinstance(reported[key], list)
+            and len(reported[key]) <= 400
+            and all(isinstance(x, str) and len(x) <= 8000 for x in reported[key])
+            for key in ("command", "settings")
+        ),
+        "Invalid reported encoder settings",
+    )
 
 
 def check_toolchain(tools):

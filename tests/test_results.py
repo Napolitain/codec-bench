@@ -216,6 +216,20 @@ def test_accept_models_recorded_from_a_crlf_checkout(bundle):
     assert results.validate(bundle)["tools"]["models"] == windows
 
 
+@pytest.mark.parametrize("change", [{}, {"settings": "threads=4"}, {"library": 4}, {"x": 1}])
+def test_reported_settings_are_optional_and_checked(bundle, change):
+    file = bundle / "run.json"
+    run = json.loads(file.read_text())
+    record = {"library": "core 165", "command": ["ffmpeg"], "settings": ["threads=4"]}
+    run["encoders"]["libx264-medium"]["reported"] = record | change
+    runner.save(file, run)
+    if not change:
+        assert results.validate(bundle)
+        return
+    with pytest.raises(ValueError, match="reported encoder settings"):
+        results.validate(bundle)
+
+
 def test_model_digests_ignore_checkout_line_endings(tmp_path, monkeypatch):
     expected = metrics.model_digests()
     for name in expected:

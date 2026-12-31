@@ -89,6 +89,7 @@ def host():
         "release": platform.release(),
         "arch": platform.machine(),
         "cpu": cpu,
+        "logical_cpus": os.cpu_count(),
         "graphics": graphics,
         "nvidia": nvidia,
     }
