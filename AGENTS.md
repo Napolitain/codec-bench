@@ -1,7 +1,21 @@
 # Codec Bench Instructions
 
 This policy applies to this repository and to projects created from this template.
-Keep these instructions aligned with the README, hooks, build configuration and CI.
+Keep these instructions aligned with the README, `docs/`, hooks, build configuration and CI.
+
+## Start Here
+
+This repository benchmarks software and hardware video **encoders** through FFmpeg.
+Pick the guide that matches the request and read it before acting:
+
+- **Add or refresh results on this machine**: follow [docs/usage.md](docs/usage.md),
+  starting at "Add results from this machine". No source changes are needed.
+- **Extend or fix the harness** (encoders, presets, scenes, formats, decoders,
+  explorer): follow [docs/development.md](docs/development.md).
+
+Two rules apply to both. Published runs must stay valid, so add recipes and
+protocols instead of editing them. Submitting results is public, so summarize the
+validated run, recommend a pull request and wait for the user's approval.
 
 ## Vocabulary
 
@@ -13,10 +27,10 @@ work as context. Distinguish project-specific names from widely used terms.
 
 ## Working Policy
 
-Read `README.md`, the relevant source, build configuration, hooks and CI before
-editing. Inspect the branch and worktree; preserve unrelated user changes and
-keep the work focused on the requested outcome. Finish implementation,
-verification and documentation together.
+Read `README.md`, the matching guide in `docs/`, the relevant source, build
+configuration, hooks and CI before editing. Inspect the branch and worktree;
+preserve unrelated user changes and keep the work focused on the requested
+outcome. Finish implementation, verification and documentation together.
 
 Prefer small, clear changes that fit the existing design. Keep entry points thin,
 put reusable behavior in testable modules, and refactor excessive complexity
