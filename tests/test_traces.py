@@ -96,7 +96,7 @@ def test_reject_unreadable_oversized_and_unknown_data():
     data = traces.encode({1: flat()}, FPS)
     raw = gzip.decompress(data)
     for broken in (b"", b"text", data[:-12], gzip.compress(raw[:-3])):
-        with pytest.raises(ValueError, match="Unreadable|version 0"):
+        with pytest.raises(ValueError, match=r"Unreadable|version 0"):
             traces.decode(broken)
     with pytest.raises(ValueError, match="size limit"):
         traces.decode(gzip.compress(bytes(traces.LIMIT + 1)))
