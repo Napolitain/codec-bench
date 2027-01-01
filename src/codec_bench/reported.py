@@ -13,10 +13,16 @@ LIBRARY = re.compile(
     r"|libvvenc version: \S+"
     r"|264 - core \d+(?: r\d+)?(?: \w{7,})?"
     r"|Loaded Nvenc version \S+"
+    r"|MFX session: implementation version is \d+\.\d+"
     r"|com\.apple\.videotoolbox\.\S+"
     r"|(?<=\[libaom-av1\] )v?\d+\.\d+\S*"
 )
 NATIVE = re.compile(r"(?:x265|vvenc) \[|Svt\[")
+# FFmpeg logs these under the device, not the encoder. AMF's own trace shares its prefix and is
+# unbounded, so only the session setup is kept.
+SESSION = re.compile(
+    r"\[QSV\] (?:Use Intel|Initialize MFX session)|\[AMF\] AMF initialisation succeeded"
+)
 # libaom prints its configuration as indented lines without a prefix.
 AOM_VALUE = re.compile(r"\s+\w+:\s*-?\d+\s*$")
 STATISTICS = re.compile(r"\] frame[ =]|\]: frame |Total Frames")
@@ -42,7 +48,7 @@ def settings(name, log, stream=b""):
             if lines:
                 break
             continue
-        own = line.startswith(f"[{name}] ") or NATIVE.match(line)
+        own = line.startswith(f"[{name}] ") or NATIVE.match(line) or SESSION.match(line)
         if own or (name == "libaom-av1" and AOM_VALUE.match(line)):
             lines.append(line)
     if embedded := EMBEDDED.search(stream):

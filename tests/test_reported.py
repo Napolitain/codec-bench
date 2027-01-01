@@ -1,9 +1,11 @@
 import json
 import shutil
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from codec_bench import encoders, reported, runner, sources
+from codec_bench import encoders, reported, results, runner, sources
 
 
 def test_launcher_resolves_to_its_program(tmp_path):
@@ -46,6 +48,47 @@ def test_settings_keep_configuration_and_drop_addresses_and_statistics():
     assert len(reported.settings("libaom-av1", aom)) == 2
     sei = b"\x00x265 (build 216) - 4.2:[x] - options: frame-threads=3 wpp\x80\x00"
     assert reported.settings("libx265", "", sei)[-1].endswith("frame-threads=3 wpp")
+
+
+QSV_LOG = """\
+[QSV @ 0x6124f40c0280] Use Intel(R) oneVPL to create MFX session, API version is 2.16, \
+the required implementation version is 1.3
+[QSV @ 0x6124f40c0280] Initialize MFX session: implementation version is 2.13
+[matroska @ 0x1] unrelated
+[hevc_qsv @ 0x7f01] Using the variable bitrate (VBR) ratecontrol method
+[hevc_qsv @ 0x7f01] GopPicSize: 60; GopRefDist: 4; GopOptFlag:; IdrInterval: 1
+[hevc_qsv @ 0x7f01] TargetUsage: 3; RateControlMethod: VBR
+"""
+AMF_LOG = """\
+[AMF @ 0x5c40] AMF initialisation succeeded via D3D11.
+[AMF @ 0x5c40] 2027-01-01 10:00:00.000 4A10 [AMFEncoderHEVC] Debug: SubmitInput()
+[hevc_amf @ 0x7f02] rate control mode is vbr_peak but max_rate is not set, \
+default max_rate will be applied.
+"""
+
+
+@pytest.mark.parametrize(
+    ("name", "log", "library", "lines"),
+    [
+        ("hevc_qsv-slow", QSV_LOG, "MFX session: implementation version is 2.13", 5),
+        ("hevc_amf-quality", AMF_LOG, "", 2),
+    ],
+)
+def test_gpu_runtime_logs(tmp_path, monkeypatch, name, log, library, lines):
+    """The logs follow FFmpeg 9.0.2's format strings; no such GPU has run them yet."""
+
+    def encode(args):
+        Path(args[-1]).write_bytes(b"")
+        return SimpleNamespace(stderr=log)
+
+    monkeypatch.setattr(reported, "execute", encode)
+    tools = encoders.Tools("ffmpeg", "ffprobe", "vmaf")
+    recipe = next(r for r in encoders.recipes(preset_set="offline") if r.id == name)
+    record = reported.report(tools, recipe, tmp_path / "ref", sources.SMOKE, tmp_path)
+    assert record["library"] == library
+    assert len(record["settings"]) == lines
+    assert not any("0x" in line or "SubmitInput" in line for line in record["settings"])
+    results.check_reported(record)
 
 
 def test_resume_ignores_log_wording_but_not_the_library(tmp_path):
