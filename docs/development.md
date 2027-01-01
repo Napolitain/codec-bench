@@ -42,7 +42,7 @@ Example: another x265 preset, or a new FFmpeg hardware encoder.
 2. `name` is the FFmpeg encoder name. `{name}-{preset}` becomes the public ID and must match `[A-Za-z0-9_-]{1,80}`.
 3. If the encoder needs hardware frames or a device argument, extend `Encoder.command()` and use the `device` field. `check_encoder` in `results.py` must also accept any host-specific argument, as it does for the NVENC index and VAAPI node.
 4. For a new backend, teach `device_label()` and `backend_device()` in `site.py` to name the device, and add a display name in `web/app.js`. A new codec also needs `ANCHORS` in `analysis.py` and `codecNames` in `web/app.js`.
-5. Extend `test_method_matrices_and_encoder_settings` in `tests/test_profiles.py` and `test_adapter_arguments` in `tests/test_protocol.py`. Use `tests/test_catalog.py` for device labels.
+5. Extend `test_method_matrices_and_encoder_settings` in `tests/test_profiles.py` and `test_adapter_arguments` in `tests/test_protocol.py`. Use `tests/test_catalog.py` for device labels. Quick Sync and AMF recipes are pinned in `tests/test_gpu_recipes.py`, which also checks each option against the installed FFmpeg, without needing the GPU.
 6. Run `uv run codec-bench run --smoke`. Check that the recipe is listed as available, or that `unavailable` gives a sensible reason.
 7. Update the encoder coverage table in [usage.md](usage.md#encoder-coverage).
 
