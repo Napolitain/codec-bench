@@ -81,7 +81,7 @@ The normal x264 recipes keep the default thread count, so their results legitima
 
 ### Native tooling
 
-For each encoder, `run.json` also stores a `reported` record: `library` is the encoder library's version, `command` is the FFmpeg command at 2 Mbps, and `settings` holds the lines in which the encoder states its effective configuration, including the thread count it chose. x264, x265, SVT-AV1, libaom and VVenC report these in detail. VideoToolbox only names its encoder, so its settings are the recorded command and OS build. Runs published before this record was added remain valid without it.
+For each encoder, `run.json` also stores a `reported` record: `library` is the encoder library's version, `command` is the FFmpeg command at 2 Mbps, and `settings` holds the lines in which the encoder states its effective configuration, including the thread count it chose. x264, x265, SVT-AV1, libaom and VVenC report these in detail. VideoToolbox only names its encoder, so its settings are the recorded command and OS build. Quick Sync reports its effective settings, and its `library` is the version of the Intel runtime. AMF reports only how its session started and a few rate-control messages, so `library` is empty; on Windows the driver version is in the host's `graphics` record. Runs published before this record was added remain valid without it.
 
 A native installation can supply uv, FFmpeg, ffprobe and the upstream v3.2.1 VMAF executable. FFmpeg needs the software encoders, PSNR, SSIM and XPSNR. The standalone scorer supplies both VMAF models independently of FFmpeg's build. The tagged v3.2.1 source reports 3.2.0 internally. Each run records executable and model hashes. On Windows these are the hashes of the programs, not of their Scoop launchers; run `20261231T103143Z-1066c256` predates this and holds the launcher hash. Model hashes use LF line endings on every platform; validation also accepts the CRLF hashes that earlier Windows checkouts recorded. The Windows and Nix FFmpeg distributions have their own build configurations.
 
@@ -141,6 +141,32 @@ The SVT-AV1 4.1.0 build maps random-access preset 12 to 11 at 1080p. Its RTC imp
 Compare presets on the same machine and scene using achieved bitrate, quality and median encoding FPS. For a bitrate cap and minimum acceptable quality, compare the FPS of the measured points that meet both. Preset labels are specific to an implementation. Higher numbered SVT-AV1 presets are faster. [SVT-AV1 options](https://ffmpeg.org/ffmpeg-codecs.html#libsvtav1) · [x265 presets](https://x265.readthedocs.io/en/stable/presets.html)
 
 NVENC uses p6/HQ/VBR, QSV uses slow on a hardware session, AMF uses quality/peak-constrained VBR, and VideoToolbox uses offline hardware encoding. AMD VAAPI uses a detected AMD render node and requests VBR. Each available recipe gets a real untimed probe. Each point then gets three sequential timed FFmpeg processes. Reported FPS is frame count divided by the median wall time, including startup, input reads, upload and muxing. The first timed output supplies the quality scores and packet-byte measurement. Source generation, decoding for scoring, and metric computation occur outside the timer.
+
+### Intel Quick Sync and AMD AMF
+
+**Status:** no Intel or AMD GPU has completed a run yet. Automated tests cover the recipes, the options of the FFmpeg build, the log records and publication checks, but not an encode. Start with a smoke test, which takes 12 frames per recipe:
+
+```sh
+uv run codec-bench run --smoke --encoders '*_qsv-*' '*_amf-*'
+uv run codec-bench run --smoke --ten-bit --encoders '*_qsv-*' '*_amf-*'
+```
+
+If a recipe is missing, read its reason under `unavailable` in `run.json`. The usual causes are:
+
+| Message | Meaning |
+| --- | --- |
+| `Encoder absent from FFmpeg build` | The FFmpeg in use lacks this backend, as on macOS |
+| `Error creating a MFX session: -9` | FFmpeg found no Intel *runtime*, the library that drives the GPU. On Linux install Intel's VPL GPU runtime (`vpl-gpu-rt` in nixpkgs), which needs 11th-generation Core graphics or newer. Older GPUs need the discontinued Media SDK, which has known vulnerabilities |
+| `Failed to find d3d11va adapter by vendor id 0x8086` | Windows exposes no Intel GPU. An integrated GPU can be disabled in the firmware when a graphics card is installed |
+| `DLL libamfrt64.so.1 failed to open` or `amfrt64.dll` | The AMD AMF runtime is missing. It ships with AMD's Windows driver and its proprietary Linux packages |
+
+Three details matter when reading results:
+
+- **Peak bitrate:** the recipes set a target but no maximum, so the driver chooses the peak.
+- **AV1 on AMF:** FFmpeg 9.0.2 logs `Rate control turned to CBR` after it has already applied the requested peak-constrained VBR. The message does not describe the encode.
+- **1082 lines:** some AMD GPUs code 1080p AV1 as 1082 lines and store a crop in the container. The harness checks and scores the 1080 displayed lines.
+
+[FFmpeg AMF AV1 source](https://github.com/FFmpeg/FFmpeg/blob/n9.0.2/libavcodec/amfenc_av1.c) · [Intel VPL GPU runtime](https://github.com/intel/vpl-gpu-rt)
 
 ### 10-bit suite
 
