@@ -234,6 +234,18 @@ def test_bad_alignment(monkeypatch, tmp_path):
     monkeypatch.setattr(encoders, "execute", lambda *a: SimpleNamespace(stdout=json.dumps(data)))
     args = ("probe", tmp_path / "x", sources.SMOKE, "h264")
     assert encoders.inspect_stream(*args) == (70, [0])
+    # What ffprobe reports when AMD hardware codes 1080 lines as 1082 and crops the rest.
+    stream["height"] += 2
+    with pytest.raises(ValueError, match="format"):
+        encoders.inspect_stream(*args)
+    cropping = {"side_data_type": "Frame Cropping", "crop_top": 0, "crop_bottom": 2}
+    stream["side_data_list"] = [{"side_data_type": "CPB properties"}, cropping]
+    assert encoders.inspect_stream(*args) == (70, [0])
+    cropping["crop_bottom"] = 8
+    with pytest.raises(ValueError, match="format"):
+        encoders.inspect_stream(*args)
+    stream["height"] -= 2
+    del stream["side_data_list"]
     frames[0]["key_frame"] = 0
     with pytest.raises(ValueError, match="keyframe"):
         encoders.inspect_stream(*args)

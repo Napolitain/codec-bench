@@ -415,6 +415,19 @@ def verify_pixel_format(tool: str, path: Path, suite: Suite):
         raise ValueError(f"Encoder produced {actual} instead of {suite.pixel_format}")
 
 
+def displayed_size(stream):
+    """Apply container cropping, as decoders do. AV1 hardware can code 1080 lines as 1082."""
+    crop = {}
+    for entry in stream.get("side_data_list", ()):
+        if entry.get("side_data_type") == "Frame Cropping":
+            crop = entry
+    edges = {side: int(crop.get("crop_" + side, 0)) for side in ("left", "right", "top", "bottom")}
+    return (
+        stream["width"] - edges["left"] - edges["right"],
+        stream["height"] - edges["top"] - edges["bottom"],
+    )
+
+
 def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
     args = [
         tool,
@@ -426,7 +439,7 @@ def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
         "-show_packets",
         "-show_frames",
         "-show_entries",
-        "stream=width,height,pix_fmt,codec_name,color_range,color_space,color_transfer,color_primaries:packet=size:frame=best_effort_timestamp_time,key_frame",
+        "stream=width,height,pix_fmt,codec_name,color_range,color_space,color_transfer,color_primaries:stream_side_data:packet=size:frame=best_effort_timestamp_time,key_frame",
         "-of",
         "json",
         str(path),
@@ -444,8 +457,6 @@ def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
         "bt709",
     )
     keys = (
-        "width",
-        "height",
         "pix_fmt",
         "codec_name",
         "color_range",
@@ -453,7 +464,7 @@ def inspect_stream(tool: str, path: Path, suite: Suite, codec: str):
         "color_transfer",
         "color_primaries",
     )
-    if tuple(stream.get(k) for k in keys) != expected:
+    if (*displayed_size(stream), *(stream.get(k) for k in keys)) != expected:
         raise ValueError(f"Unexpected stream format: {stream}")
     records = data["packets_and_frames"]
     pts = [r for r in records if r["type"] == "frame"]
